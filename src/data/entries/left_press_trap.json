@@ -1,0 +1,329 @@
+{
+  "conflicts_with": [],
+  "definition": {
+    "citations": [
+      {
+        "locator": "Section 5, A worked example",
+        "quote": "opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball",
+        "source_id": "carleton_program_2026"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "cardinality": "1",
+        "description": "Opponent who plays the build-up pass that opens the window.",
+        "name": "opp_passer",
+        "team": "opponent"
+      },
+      {
+        "cardinality": "1+",
+        "description": "Our players applying pressure actions during the window.",
+        "name": "presser",
+        "team": "us"
+      },
+      {
+        "cardinality": "1",
+        "description": "Our player who completes the regain.",
+        "name": "regainer",
+        "team": "us"
+      },
+      {
+        "cardinality": ">=3",
+        "description": "Our players positioned ahead of the ball at the instant of the regain.",
+        "name": "ahead_of_ball",
+        "team": "us"
+      }
+    ],
+    "text": "The opponent plays a pass inside their left build-up third; we apply one or more pressure actions; and we regain possession in the opponent half within eight game-clock seconds of that pass, with at least three of our players positioned ahead of the ball at the moment of the regain.",
+    "thresholds": [
+      {
+        "comparator": "lte",
+        "name": "regain_window",
+        "unit": "seconds",
+        "value": 8.0
+      },
+      {
+        "comparator": "gte",
+        "name": "players_ahead_of_ball",
+        "unit": "count",
+        "value": 3.0
+      }
+    ],
+    "time_window": {
+      "anchor": "the opponent build-up pass inside their left third",
+      "clock": "game_clock",
+      "duration": 8.0,
+      "unit": "seconds"
+    }
+  },
+  "evidence": {
+    "availability": "tracking_only",
+    "datasets": [
+      "idsse",
+      "metrica"
+    ],
+    "notes": "Tier B: requires tracking to count players ahead of the ball, so no provider flag can supply it. Neither IDSSE nor Metrica ships video, so verification uses 2-D top-view animations rendered from the tracking. Sampled verification supports agreement figures only and does not estimate full-corpus recall.",
+    "provider_flag": null,
+    "tier": "B"
+  },
+  "family": "pressing",
+  "pattern_id": "left_press_trap",
+  "phrasings": [
+    {
+      "authored": false,
+      "citation": {
+        "locator": "Section 5, A worked example",
+        "quote": null,
+        "source_id": "carleton_program_2026"
+      },
+      "source_register": "academic",
+      "text": "The opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "coaching_education",
+      "text": "We funnel their build-up into the left channel, swarm it, and win the ball back high with bodies already beyond it."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "broadcast_transcript",
+      "text": "They get trapped down that side, lose it high up the pitch, and suddenly there are three shirts ahead of the ball."
+    }
+  ],
+  "query": {
+    "evaluator": null,
+    "open_questions": [
+      "Game clock or wall clock for the eight-second window? Recorded here as game clock; needs confirmation with the language-design owner.",
+      "Is 'ahead of the ball' measured at the regain or at the next pass? Recorded here as at the regain.",
+      "Does 'regain' mean any touch, or established control? The regain() macro's definition is not yet fixed.",
+      "Is the '+' repetition operator on pressure events greedy, and does it permit intervening opponent events?"
+    ],
+    "pitchql": "PATTERN left_press_trap ON match M:\n  b : event(type = Pass, team = OPP,\n            zone(b.loc) IN LeftBuildupThird);\n  p : event(type = Pressure, team = US)+\n  r : regain(team = US)\n      WHERE zone(r.loc) IN OppHalf\n      AND   gameclock(r) - gameclock(b) <= 8s\n      AND   count(players(US) WHERE x > ball.x AT r.t) >= 3\nRETURN clip(b.t - 2s, r.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "status": "unresolved_syntax"
+  },
+  "related": [
+    "counterpress"
+  ],
+  "review": {
+    "disagreements": null,
+    "resolution_notes": null,
+    "reviewers": [],
+    "rubric_version": null,
+    "status": "draft",
+    "windows_reviewed": null
+  },
+  "schema_version": "0.2.0",
+  "sketch": {
+    "arrows": [
+      {
+        "arrow_id": "buildup_pass",
+        "from": {
+          "x": 0.78,
+          "y": 0.22
+        },
+        "kind": "pass",
+        "marker_id": "opp_passer",
+        "order": 1,
+        "to": {
+          "x": 0.86,
+          "y": 0.4
+        }
+      },
+      {
+        "arrow_id": "press_1",
+        "from": {
+          "x": 0.566,
+          "y": 0.256
+        },
+        "kind": "movement",
+        "marker_id": "presser_1",
+        "order": 2,
+        "to": {
+          "x": 0.76,
+          "y": 0.22
+        }
+      },
+      {
+        "arrow_id": "press_2",
+        "from": {
+          "x": 0.72,
+          "y": 0.34
+        },
+        "kind": "movement",
+        "marker_id": "presser_2",
+        "order": 2,
+        "to": {
+          "x": 0.81,
+          "y": 0.4
+        }
+      },
+      {
+        "arrow_id": "regain_step",
+        "from": {
+          "x": 0.8,
+          "y": 0.45
+        },
+        "kind": "movement",
+        "marker_id": "regainer",
+        "order": 3,
+        "to": {
+          "x": 0.855,
+          "y": 0.41
+        }
+      }
+    ],
+    "caption": "Build-up pass into the opponent's left third, two pressure actions, regain in the opponent half inside eight seconds with three players beyond the ball. Frame: we attack left to right.",
+    "markers": [
+      {
+        "at": {
+          "x": 0.78,
+          "y": 0.22
+        },
+        "label": "passer",
+        "marker_id": "opp_passer",
+        "number": 5,
+        "participant": "opp_passer",
+        "team": "opponent"
+      },
+      {
+        "at": {
+          "x": 0.86,
+          "y": 0.4
+        },
+        "label": "receiver",
+        "marker_id": "opp_receiver",
+        "number": 6,
+        "participant": null,
+        "team": "opponent"
+      },
+      {
+        "at": {
+          "x": 0.566,
+          "y": 0.256
+        },
+        "label": "presser",
+        "marker_id": "presser_1",
+        "number": 8,
+        "participant": "presser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.72,
+          "y": 0.34
+        },
+        "label": null,
+        "marker_id": "presser_2",
+        "number": 6,
+        "participant": "presser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.8,
+          "y": 0.45
+        },
+        "label": "regain",
+        "marker_id": "regainer",
+        "number": 4,
+        "participant": "regainer",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.88,
+          "y": 0.6
+        },
+        "label": null,
+        "marker_id": "ahead_1",
+        "number": 11,
+        "participant": "ahead_of_ball",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.9,
+          "y": 0.35
+        },
+        "label": null,
+        "marker_id": "ahead_2",
+        "number": 9,
+        "participant": "ahead_of_ball",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.84,
+          "y": 0.72
+        },
+        "label": null,
+        "marker_id": "ahead_3",
+        "number": 7,
+        "participant": "ahead_of_ball",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.879,
+          "y": 0.218
+        },
+        "label": null,
+        "marker_id": "ball",
+        "number": null,
+        "participant": null,
+        "team": "ball"
+      }
+    ],
+    "zones": [
+      {
+        "label": "opponent left build-up third",
+        "polygon": [
+          {
+            "x": 0.67,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.33
+          },
+          {
+            "x": 0.67,
+            "y": 0.33
+          }
+        ],
+        "zone_id": "left_buildup_third"
+      },
+      {
+        "label": "opponent half",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          }
+        ],
+        "zone_id": "opponent_half"
+      }
+    ]
+  },
+  "title": "Left-side press trap and regain"
+}

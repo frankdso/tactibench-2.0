@@ -1,0 +1,35 @@
+{
+  "name": "tactibench-2",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "gen:types": "json2ts --input src/data/entry.schema.json --output src/generated/entry.ts --bannerComment \"/* Generated from src/data/entry.schema.json by 'pnpm gen:types'. Do not edit by hand: change the schema and regenerate. */\"",
+    "shot": "node scripts/shot.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "playwright": "^1.64.1",
+    "pngjs": "^7.0.0",
+    "typescript": "~6.0.3",
+    "vite": "^6.4.5",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22.9.0"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "conflicts_with": [],
+  "definition": {
+    "citations": [
+      {
+        "locator": "Event specification: counterpress attribute on Pressure events",
+        "quote": null,
+        "source_id": "statsbomb_spec"
+      },
+      {
+        "locator": "Section 5, Background: why a language",
+        "quote": "counterpress = pressure within 5 s of an open-play turnover",
+        "source_id": "carleton_program_2026"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "cardinality": "1+",
+        "description": "Player from the team that just lost possession who applies the pressure action.",
+        "name": "presser",
+        "team": "us"
+      },
+      {
+        "cardinality": "1",
+        "description": "Opponent in possession immediately after the turnover.",
+        "name": "carrier",
+        "team": "opponent"
+      }
+    ],
+    "text": "A pressure action by the team that has just lost possession, applied within five seconds of an open-play turnover. The window runs on the game clock from the turnover event. Set-piece restarts are excluded because the turnover must occur in open play.",
+    "thresholds": [
+      {
+        "comparator": "lte",
+        "name": "press_window",
+        "unit": "seconds",
+        "value": 5.0
+      }
+    ],
+    "time_window": {
+      "anchor": "the open-play turnover that ended our possession",
+      "clock": "game_clock",
+      "duration": 5.0,
+      "unit": "seconds"
+    }
+  },
+  "evidence": {
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Tier A target: reproduce the provider flag from raw primitives (turnover and Pressure events plus the game clock). The flag itself must never enter the rule. Flags and primitives share a provider, so agreement measures specification conformance, not independent recognition of the physical event. Not yet executed: no evaluator exists, so no agreement figure is claimed.",
+    "provider_flag": "counterpress",
+    "tier": "A"
+  },
+  "family": "pressing",
+  "pattern_id": "counterpress",
+  "phrasings": [
+    {
+      "authored": false,
+      "citation": {
+        "locator": "Event specification: counterpress",
+        "quote": null,
+        "source_id": "statsbomb_spec"
+      },
+      "source_register": "provider_spec",
+      "text": "A pressure action occurring within five seconds of an open-play turnover."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "coaching_education",
+      "text": "The instant we lose the ball, the nearest players close the carrier down rather than dropping into shape."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "broadcast_transcript",
+      "text": "They give it away and go straight back after it, no time to settle."
+    }
+  ],
+  "query": {
+    "evaluator": null,
+    "open_questions": [],
+    "pitchql": "PATTERN counterpress ON match M:\n  t : turnover(team = US, phase = OpenPlay);\n  p : event(type = Pressure, team = US)\n      WHERE gameclock(p) - gameclock(t) <= 5s\nRETURN clip(t.t - 2s, p.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "status": "specification_reviewed"
+  },
+  "related": [
+    "left_press_trap"
+  ],
+  "review": {
+    "disagreements": null,
+    "resolution_notes": null,
+    "reviewers": [],
+    "rubric_version": null,
+    "status": "draft",
+    "windows_reviewed": null
+  },
+  "schema_version": "0.2.0",
+  "sketch": {
+    "arrows": [
+      {
+        "arrow_id": "press_run_1",
+        "from": {
+          "x": 0.52,
+          "y": 0.46
+        },
+        "kind": "movement",
+        "marker_id": "presser_1",
+        "order": 1,
+        "to": {
+          "x": 0.585,
+          "y": 0.49
+        }
+      },
+      {
+        "arrow_id": "press_run_2",
+        "from": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "kind": "movement",
+        "marker_id": "presser_2",
+        "order": 1,
+        "to": {
+          "x": 0.575,
+          "y": 0.55
+        }
+      }
+    ],
+    "caption": "Within five seconds of losing the ball, the nearest players press the new carrier. Frame: we attack left to right.",
+    "markers": [
+      {
+        "at": {
+          "x": 0.52,
+          "y": 0.46
+        },
+        "label": "presser",
+        "marker_id": "presser_1",
+        "number": 8,
+        "participant": "presser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "label": null,
+        "marker_id": "presser_2",
+        "number": 6,
+        "participant": "presser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "label": "carrier",
+        "marker_id": "carrier",
+        "number": 5,
+        "participant": "carrier",
+        "team": "opponent"
+      },
+      {
+        "at": {
+          "x": 0.605,
+          "y": 0.52
+        },
+        "label": null,
+        "marker_id": "ball",
+        "number": null,
+        "participant": null,
+        "team": "ball"
+      }
+    ],
+    "zones": []
+  },
+  "title": "Counterpress"
+}

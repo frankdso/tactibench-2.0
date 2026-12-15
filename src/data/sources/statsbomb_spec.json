@@ -1,0 +1,9 @@
+{
+  "source_id": "statsbomb_spec",
+  "kind": "provider_spec",
+  "title": "StatsBomb Open Data: event, 360, matches and lineups specifications",
+  "publisher": "Hudl / StatsBomb",
+  "url": "https://github.com/hudl/open-data",
+  "accessed": "2026-10-23",
+  "rights": "StatsBomb open data: attribution required, non-commercial use only. Not redistributed by this release; see docs/data.md for acquisition."
+}

@@ -1,0 +1,204 @@
+{
+  "conflicts_with": [
+    "cross_tracking_based"
+  ],
+  "definition": {
+    "citations": [
+      {
+        "locator": "Event specification: pass.cross",
+        "quote": null,
+        "source_id": "statsbomb_spec"
+      },
+      {
+        "locator": "Discussion of inter-provider definitional disagreement",
+        "quote": null,
+        "source_id": "bischofberger_2024"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "cardinality": "1",
+        "description": "Player delivering the pass from the wide area.",
+        "name": "crosser",
+        "team": "us"
+      },
+      {
+        "cardinality": "1+",
+        "description": "Intended recipients inside the penalty area.",
+        "name": "target",
+        "team": "us"
+      }
+    ],
+    "text": "A pass that originates in a wide area of the attacking half and is delivered into the penalty area, classified from the pass origin and end coordinates recorded on the event alone, with no reference to ball height or flight.",
+    "thresholds": [],
+    "time_window": null
+  },
+  "evidence": {
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Provider labels for crosses do exist, so a Tier A conformance run is possible once the rule is authored and the spec wording verified. The entry sits in the Tier C contested set because its definition is incompatible with cross_tracking_based: the two disagree on whether a ground pass into the box counts. Both interpretations are preserved rather than reconciled.",
+    "provider_flag": null,
+    "tier": "C"
+  },
+  "family": "passing_combination",
+  "pattern_id": "cross_event_based",
+  "phrasings": [
+    {
+      "authored": false,
+      "citation": {
+        "locator": "Event specification: pass.cross",
+        "quote": null,
+        "source_id": "statsbomb_spec"
+      },
+      "source_register": "provider_spec",
+      "text": "A pass from a wide position in the attacking half into the penalty area."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "coaching_education",
+      "text": "We get round the back and put it into the box from the flank."
+    },
+    {
+      "authored": true,
+      "citation": null,
+      "source_register": "broadcast_transcript",
+      "text": "He whips it in from the right-hand side."
+    }
+  ],
+  "query": {
+    "evaluator": null,
+    "open_questions": [
+      "The definition wording here is our paraphrase of the StatsBomb spec and has not been checked against the spec text; the locator names the section to verify before this entry leaves draft.",
+      "Are WideAttackingArea and PenaltyArea zone macros in the PitchQL standard library, or must each entry define its polygons inline?"
+    ],
+    "pitchql": "PATTERN cross_event_based ON match M:\n  c : event(type = Pass, team = US,\n            zone(c.from) IN WideAttackingArea,\n            zone(c.to) IN PenaltyArea)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "status": "unresolved_syntax"
+  },
+  "related": [],
+  "review": {
+    "disagreements": null,
+    "resolution_notes": null,
+    "reviewers": [],
+    "rubric_version": null,
+    "status": "draft",
+    "windows_reviewed": null
+  },
+  "schema_version": "0.2.0",
+  "sketch": {
+    "arrows": [
+      {
+        "arrow_id": "cross_delivery",
+        "from": {
+          "x": 0.752,
+          "y": 0.136
+        },
+        "kind": "pass",
+        "marker_id": "crosser",
+        "order": 1,
+        "to": {
+          "x": 0.93,
+          "y": 0.5
+        }
+      }
+    ],
+    "caption": "Classified by origin and end point only: wide attacking area into the penalty area. Frame: we attack left to right.",
+    "markers": [
+      {
+        "at": {
+          "x": 0.752,
+          "y": 0.136
+        },
+        "label": "crosser",
+        "marker_id": "crosser",
+        "number": 7,
+        "participant": "crosser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.92,
+          "y": 0.44
+        },
+        "label": null,
+        "marker_id": "target_1",
+        "number": 9,
+        "participant": "target",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.95,
+          "y": 0.58
+        },
+        "label": null,
+        "marker_id": "target_2",
+        "number": 11,
+        "participant": "target",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.914,
+          "y": 0.089
+        },
+        "label": null,
+        "marker_id": "ball",
+        "number": null,
+        "participant": null,
+        "team": "ball"
+      }
+    ],
+    "zones": [
+      {
+        "label": "wide attacking area",
+        "polygon": [
+          {
+            "x": 0.67,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.21
+          },
+          {
+            "x": 0.67,
+            "y": 0.21
+          }
+        ],
+        "zone_id": "wide_attacking_area"
+      },
+      {
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.84,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.84,
+            "y": 0.8
+          }
+        ],
+        "zone_id": "penalty_area"
+      }
+    ]
+  },
+  "title": "Cross (event-record definition)"
+}

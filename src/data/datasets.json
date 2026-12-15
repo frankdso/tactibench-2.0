@@ -1,0 +1,98 @@
+{
+  "statsbomb_open": {
+    "dataset": "statsbomb_open",
+    "title": "StatsBomb open data",
+    "has_events": true,
+    "has_tracking": false,
+    "ships_video": false,
+    "coverage": "thousands of matches; events, lineups, matches, plus a 360 subset",
+    "access": "open, attribution required, non-commercial",
+    "source_id": "statsbomb_spec",
+    "notes": "Carries counterpress and play_pattern flags, which is what makes Tier A possible. The 360 subset gives freeze-frame positions but not continuous tracking.",
+    "verification_mode": "animation"
+  },
+  "wyscout": {
+    "dataset": "wyscout",
+    "title": "Wyscout public event data",
+    "has_events": true,
+    "has_tracking": false,
+    "ships_video": false,
+    "coverage": "~1,900 matches (WC18, Euro16, 2017/18 top-5 leagues)",
+    "access": "open",
+    "source_id": null,
+    "notes": "Useful for paraphrase coverage across a second event vocabulary, which is itself evidence of definitional disagreement.",
+    "verification_mode": "animation"
+  },
+  "metrica": {
+    "dataset": "metrica",
+    "title": "Metrica Sports sample data",
+    "has_events": true,
+    "has_tracking": true,
+    "ships_video": false,
+    "coverage": "3 anonymised matches, synchronised 25 Hz tracking plus events",
+    "access": "open",
+    "source_id": null,
+    "notes": "No raw video, so verification is by 2-D animation.",
+    "verification_mode": "animation"
+  },
+  "skillcorner": {
+    "dataset": "skillcorner",
+    "title": "SkillCorner open broadcast tracking",
+    "has_events": false,
+    "has_tracking": true,
+    "ships_video": false,
+    "coverage": "10 matches (A-League 2024/25)",
+    "access": "open",
+    "source_id": null,
+    "notes": "Broadcast tracking, so players off camera are missing. Patterns that count all 22 players should prefer IDSSE.",
+    "verification_mode": "animation"
+  },
+  "idsse": {
+    "dataset": "idsse",
+    "title": "IDSSE integrated spatiotemporal and event dataset",
+    "has_events": true,
+    "has_tracking": true,
+    "ships_video": false,
+    "coverage": "7 Bundesliga / 2. Bundesliga matches, official DFL TRACAB positions plus events",
+    "access": "open, see repository licence",
+    "source_id": "idsse_2025",
+    "notes": "The program's default independent ground truth, because its positions and events do not derive from each other.",
+    "verification_mode": "animation"
+  },
+  "pff_wc2022": {
+    "dataset": "pff_wc2022",
+    "title": "PFF FC 2022 World Cup",
+    "has_events": true,
+    "has_tracking": true,
+    "ships_video": false,
+    "coverage": "all 64 World Cup 2022 matches, broadcast tracking plus events",
+    "access": "free on access request",
+    "source_id": null,
+    "notes": "Largest tracking corpus available to us. Access request must be filed before it can be planned into a deadline.",
+    "verification_mode": "animation"
+  },
+  "soccertrack": {
+    "dataset": "soccertrack",
+    "title": "SoccerTrack / TeamTrack",
+    "has_events": false,
+    "has_tracking": true,
+    "ships_video": true,
+    "coverage": "full-pitch fisheye (8K) and drone (4K) video with GNSS ground truth",
+    "access": "open",
+    "source_id": null,
+    "notes": "One of the few sources that permits true video verification rather than animation.",
+    "verification_mode": "video"
+  },
+  "impect": {
+    "dataset": "impect",
+    "title": "Impect open data",
+    "has_events": true,
+    "has_tracking": false,
+    "ships_video": false,
+    "coverage": "see repository; not itemised in the program document",
+    "access": "open",
+    "source_id": null,
+    "notes": "Contents not confirmed. Verify before planning an entry against it.",
+    "verification_mode": "animation"
+  }
+}
