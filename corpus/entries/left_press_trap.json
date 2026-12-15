@@ -11,50 +11,62 @@
         "source_id": "carleton_program_2026"
       }
     ],
-    "coordinate_convention": "statsbomb_120x80",
+    "coordinate_convention": "metres_105x68",
     "participants": [
       {
-        "cardinality": "1",
-        "description": "Opponent who plays the build-up pass that opens the window.",
         "name": "opp_passer",
-        "team": "opponent"
-      },
-      {
-        "cardinality": "1+",
-        "description": "Our players applying pressure actions during the window.",
-        "name": "presser",
-        "team": "us"
-      },
-      {
+        "team": "opponent",
         "cardinality": "1",
-        "description": "Our player who completes the regain.",
-        "name": "regainer",
-        "team": "us"
+        "description": "Opponent on the ball in the left build-up zone."
       },
       {
-        "cardinality": ">=3",
-        "description": "Our players positioned ahead of the ball at the instant of the regain.",
+        "name": "presser",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Our players getting within 3 m of the ball during the window."
+      },
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our player who completes the regain."
+      },
+      {
         "name": "ahead_of_ball",
-        "team": "us"
+        "team": "us",
+        "cardinality": ">=3",
+        "description": "Our outfield players ahead of the ball at the regain."
       }
     ],
-    "text": "The opponent plays a pass inside their left build-up third; we apply one or more pressure actions; and we regain possession in the opponent half within eight game-clock seconds of that pass, with at least three of our players positioned ahead of the ball at the moment of the regain.",
+    "text": "The opponent has the ball within 35 m of their own goal line on our left (the top third of the pitch as we attack left to right); within 8 seconds at least one of our players gets within 3 m of the ball and we regain possession in the opponent half with at least three of our outfield players ahead of the ball.",
     "thresholds": [
       {
+        "name": "build_up_depth",
         "comparator": "lte",
-        "name": "regain_window",
-        "unit": "seconds",
-        "value": 8.0
+        "value": 35,
+        "unit": "metres"
       },
       {
-        "comparator": "gte",
+        "name": "regain_window",
+        "comparator": "lte",
+        "value": 8,
+        "unit": "seconds"
+      },
+      {
+        "name": "press_distance",
+        "comparator": "lte",
+        "value": 3,
+        "unit": "metres"
+      },
+      {
         "name": "players_ahead_of_ball",
-        "unit": "count",
-        "value": 3.0
+        "comparator": "gte",
+        "value": 3,
+        "unit": "count"
       }
     ],
     "time_window": {
-      "anchor": "the opponent build-up pass inside their left third",
+      "anchor": "the first frame the opponent has the ball in the left build-up zone",
       "clock": "game_clock",
       "duration": 8.0
     }
@@ -290,64 +302,67 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN left_press_trap ON match M:\n  b : event(type = Pass, team = OPP,\n            zone(b.loc) IN LeftBuildupThird);\n  p : event(type = Pressure, team = US)+\n  r : regain(team = US)\n      WHERE zone(r.loc) IN OppHalf\n      AND   gameclock(r) - gameclock(b) <= 8s\n      AND   count(players(US) WHERE x > ball.x AT r.t) >= 3\nRETURN clip(b.t - 2s, r.t + 5s);",
+    "pitchql": "PATTERN left_press_trap ON match M FOR team US:\n  b : frame(tracking) WHERE possession = OPP AND dist(ball, goal_line(OPP)) <= build_up_depth\n      AND zone(ball) IN OurLeftThird;\n  r : change(possession, OPP -> US) WITHIN regain_window AFTER b\n      WHERE ball.x >= halfway\n      AND exists(frame IN [b, r] WHERE count(players(US) WHERE dist(p, ball) <= press_distance) >= 1)\n      AND count(outfield(US) WHERE x > ball.x AT r) >= players_ahead_of_ball\nRETURN clip(b.t - 3s, r.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
           "name": "b",
-          "source": "event",
+          "source": "tracking",
           "match": {
-            "type": "Pass",
-            "team": "opponent"
-          }
-        },
-        {
-          "name": "p",
-          "source": "event",
-          "match": {
-            "type": "Pressure",
-            "team": "us",
-            "repeat": "1+"
+            "possession": "opponent",
+            "zone": "our_left_third"
           }
         },
         {
           "name": "r",
           "source": "derived",
           "match": {
-            "kind": "regain",
-            "team": "us"
+            "kind": "possession_change",
+            "from": "opponent",
+            "to": "us"
           }
         }
       ],
       "conditions": [
-        "zone(b.loc) in LeftBuildupThird",
-        "zone(r.loc) in OppHalf",
-        "gameclock(r) - gameclock(b) <= regain_window",
-        "count(players(us) where x > ball.x at r) >= players_ahead_of_ball"
+        "dist(ball, opponent goal line) at b <= build_up_depth",
+        "r.t - b.t <= regain_window",
+        "some frame in [b, r] has one of ours within press_distance of the ball",
+        "ball in the opponent half at r",
+        "count(our outfield players with x > ball.x at r) >= players_ahead_of_ball"
       ],
-      "returns": "clip(b - 2s, r + 5s)"
+      "returns": "clip(b - 3s, r + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
     "open_questions": [
-      "Game clock or wall clock for the eight-second window? Recorded here as game clock; needs confirmation with the language-design owner.",
-      "Is 'ahead of the ball' measured at the regain or at the next pass? Recorded here as at the regain.",
-      "Does 'regain' mean any touch, or established control? The regain() macro's definition is not yet fixed.",
-      "Is the '+' repetition operator on pressure events greedy, and does it permit intervening opponent events?"
+      "\"On the left\" is read as our left (the sketch's top third), not the opponent's own left; the program text doesn't say which.",
+      "The program says 'our press forces a back-pass'; tracking can't see a back-pass, so the rule asks for a player within 3 m of the ball instead.",
+      "Does 'regain' mean any touch, or established control? The rule uses IDSSE's possession flag."
     ]
   },
   "evidence": {
     "tier": "B",
     "availability": "tracking",
     "datasets": [
-      "idsse",
-      "metrica"
+      "idsse"
     ],
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: requires tracking to count players ahead of the ball, so no provider flag can supply it. Neither IDSSE nor Metrica ships video, so verification uses 2-D top-view animations rendered from the tracking. Sampled verification supports agreement figures only and does not estimate full-corpus recall."
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition comes from the lab program's worked example; the 35 m and 3 m values are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 140,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
   },
   "review": {
     "status": "draft",
@@ -356,6 +371,7 @@
   },
   "conflicts_with": [],
   "related": [
-    "counterpress"
+    "counterpress",
+    "high_press"
   ]
 }

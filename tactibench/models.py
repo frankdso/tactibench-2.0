@@ -222,6 +222,19 @@ class Result(Strict):
     results_file: Optional[str] = None
 
 
+class Verification(Strict):
+    dataset: str
+    matches: int = Field(ge=1)
+    hits_found: int = Field(ge=0)
+    hits_sampled: int = Field(ge=0)
+    near_misses_sampled: int = Field(ge=0)
+    sample_file: str
+    raters: list[str] = []
+    precision: Optional[float] = Field(default=None, ge=0, le=1)
+    kappa: Optional[float] = Field(default=None, ge=-1, le=1)
+    report_file: Optional[str] = None
+
+
 class Evidence(Strict):
     tier: Tier
     availability: Availability
@@ -229,6 +242,7 @@ class Evidence(Strict):
     competitions: list[str] = []
     provider_flag: Optional[str] = None
     results: list[Result] = []
+    verification: Optional[Verification] = None
     notes: Optional[str] = None
 
     @model_validator(mode="after")

@@ -1,0 +1,315 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "high_press",
+  "title": "High press on the opponent's build-up",
+  "family": "pressing",
+  "definition": {
+    "text": "While the opponent has the ball within 35 m of their own goal line, at least five of our outfield players are in the opponent's half and at least two are within 10 m of the ball, and this lasts at least 2 seconds.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function high_press",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent player on the ball in their build-up zone."
+      },
+      {
+        "name": "presser",
+        "team": "us",
+        "cardinality": ">=2",
+        "description": "Our players within 10 m of the ball."
+      },
+      {
+        "name": "high_player",
+        "team": "us",
+        "cardinality": ">=5",
+        "description": "Our outfield players in the opponent's half."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "build_up_depth",
+        "comparator": "lte",
+        "value": 35,
+        "unit": "metres"
+      },
+      {
+        "name": "players_in_half",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "count"
+      },
+      {
+        "name": "press_radius",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "metres"
+      },
+      {
+        "name": "close_pressers",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "count"
+      },
+      {
+        "name": "min_duration",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "When their centre-backs have it, we go: two on the ball, the rest push up past halfway.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They're pressing really high here, bodies right up on the back line as they try to play out.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Sustained high pressure: five or more outfielders in the opposition half with two near the ball during the opponent's build-up.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Opponent centre-back on the ball deep in their half; two of ours close in, five are past halfway. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "opponent",
+        "at": {
+          "x": 0.88,
+          "y": 0.58
+        },
+        "participant": "carrier",
+        "number": 4,
+        "label": "carrier"
+      },
+      {
+        "marker_id": "opp_gk",
+        "team": "opponent",
+        "at": {
+          "x": 0.97,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "opp_cb",
+        "team": "opponent",
+        "at": {
+          "x": 0.88,
+          "y": 0.36
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "opp_dm",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "presser_1",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.6
+        },
+        "participant": "presser",
+        "number": 9,
+        "label": "presser"
+      },
+      {
+        "marker_id": "presser_2",
+        "team": "us",
+        "at": {
+          "x": 0.84,
+          "y": 0.45
+        },
+        "participant": "presser",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "high_1",
+        "team": "us",
+        "at": {
+          "x": 0.72,
+          "y": 0.3
+        },
+        "participant": "high_player",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "high_2",
+        "team": "us",
+        "at": {
+          "x": 0.72,
+          "y": 0.72
+        },
+        "participant": "high_player",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "high_3",
+        "team": "us",
+        "at": {
+          "x": 0.64,
+          "y": 0.5
+        },
+        "participant": "high_player",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.875,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "press_1",
+        "kind": "movement",
+        "from": {
+          "x": 0.8,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.86,
+          "y": 0.59
+        },
+        "marker_id": "presser_1",
+        "order": 1
+      },
+      {
+        "arrow_id": "press_2",
+        "kind": "movement",
+        "from": {
+          "x": 0.84,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.87,
+          "y": 0.53
+        },
+        "marker_id": "presser_2",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "build_up_zone",
+        "label": "opponent build-up zone (35 m)",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 0.667,
+            "y": 1
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN high_press ON match M FOR team US:\n  w : window(tracking) WHERE possession = OPP AND ball.in_play\n      AND dist(ball, goal_line(OPP)) <= build_up_depth\n      AND count(outfield(US) WHERE x > halfway) >= players_in_half\n      AND count(outfield(US) WHERE dist(p, ball) <= press_radius) >= close_pressers\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "opponent",
+            "ball": "in_play"
+          }
+        }
+      ],
+      "conditions": [
+        "dist(ball, opponent goal line) <= build_up_depth",
+        "count(our outfield players past halfway) >= players_in_half",
+        "count(our outfield players within press_radius of ball) >= close_pressers",
+        "all of the above hold for >= min_duration"
+      ],
+      "returns": "clip(w.start - 3s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 296,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "counterpress_swarm",
+    "left_press_trap"
+  ]
+}

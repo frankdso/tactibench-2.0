@@ -1,0 +1,250 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "high_line",
+  "title": "High defensive line",
+  "family": "other",
+  "definition": {
+    "text": "While the opponent has the ball in their own half, our deepest outfield player stays at least 40 m from our goal line for at least 3 seconds.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function high_line",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "last_defender",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our deepest outfield player."
+      },
+      {
+        "name": "carrier",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent on the ball in their half."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_line_height",
+        "comparator": "gte",
+        "value": 40,
+        "unit": "metres"
+      },
+      {
+        "name": "min_duration",
+        "comparator": "gte",
+        "value": 3,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Back four up to forty metres when they're in their own half, squeeze the pitch.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "What a high line this is, the defenders are almost on the halfway line.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Defensive line held at least 40 m from goal while the opponent is in its own half.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Our back four holds 40 m or more from goal while they have it in their own half. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "gk",
+        "team": "us",
+        "at": {
+          "x": 0.12,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "last_defender",
+        "team": "us",
+        "at": {
+          "x": 0.4,
+          "y": 0.42
+        },
+        "participant": "last_defender",
+        "number": 5,
+        "label": "deepest"
+      },
+      {
+        "marker_id": "d2",
+        "team": "us",
+        "at": {
+          "x": 0.41,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "d3",
+        "team": "us",
+        "at": {
+          "x": 0.42,
+          "y": 0.2
+        },
+        "participant": null,
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "d4",
+        "team": "us",
+        "at": {
+          "x": 0.42,
+          "y": 0.8
+        },
+        "participant": null,
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "mid",
+        "team": "us",
+        "at": {
+          "x": 0.56,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "opponent",
+        "at": {
+          "x": 0.7,
+          "y": 0.45
+        },
+        "participant": "carrier",
+        "number": 6,
+        "label": "carrier"
+      },
+      {
+        "marker_id": "opp_st",
+        "team": "opponent",
+        "at": {
+          "x": 0.36,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.695,
+          "y": 0.455
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [],
+    "zones": [
+      {
+        "zone_id": "line_height",
+        "label": "40 m from our goal",
+        "polygon": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0.381,
+            "y": 0
+          },
+          {
+            "x": 0.381,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN high_line ON match M FOR team US:\n  w : window(tracking) WHERE possession = OPP AND ball.in_play AND ball.x >= halfway\n      AND min_x(outfield(US)) >= min_line_height\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "opponent",
+            "ball": "in_play"
+          }
+        }
+      ],
+      "conditions": [
+        "ball in the opponent's half",
+        "x of our deepest outfield player >= min_line_height",
+        "both hold for >= min_duration"
+      ],
+      "returns": "clip(w.start - 3s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 722,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "low_block",
+    "high_press"
+  ]
+}

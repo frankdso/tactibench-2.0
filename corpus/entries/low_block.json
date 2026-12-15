@@ -1,0 +1,306 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "low_block",
+  "title": "Low defensive block",
+  "family": "other",
+  "definition": {
+    "text": "While the opponent has the ball in our half, at least nine of our outfield players are within 40 m of our own goal line and those nine span no more than 30 m from deepest to highest, for at least 5 seconds.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function low_block",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "block",
+        "team": "us",
+        "cardinality": ">=9",
+        "description": "Our outfield players inside the block."
+      },
+      {
+        "name": "carrier",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent on the ball in our half."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_block_height",
+        "comparator": "lte",
+        "value": 40,
+        "unit": "metres"
+      },
+      {
+        "name": "players_in_block",
+        "comparator": "gte",
+        "value": 9,
+        "unit": "count"
+      },
+      {
+        "name": "max_block_length",
+        "comparator": "lte",
+        "value": 30,
+        "unit": "metres"
+      },
+      {
+        "name": "min_duration",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Drop in, stay tight: nine of us inside forty metres, no more than thirty from back to front.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They've parked it deep now, everybody behind the ball and very little space between the lines.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Deep, compact defensive organisation: nine outfielders within 40 m of goal and a 30 m block length.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Two banks of four and a holding midfielder within 40 m of our goal while they keep the ball in front. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "gk",
+        "team": "us",
+        "at": {
+          "x": 0.03,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "b1",
+        "team": "us",
+        "at": {
+          "x": 0.14,
+          "y": 0.2
+        },
+        "participant": "block",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "b2",
+        "team": "us",
+        "at": {
+          "x": 0.13,
+          "y": 0.4
+        },
+        "participant": "block",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "b3",
+        "team": "us",
+        "at": {
+          "x": 0.13,
+          "y": 0.6
+        },
+        "participant": "block",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "b4",
+        "team": "us",
+        "at": {
+          "x": 0.14,
+          "y": 0.8
+        },
+        "participant": "block",
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "b5",
+        "team": "us",
+        "at": {
+          "x": 0.26,
+          "y": 0.22
+        },
+        "participant": "block",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "b6",
+        "team": "us",
+        "at": {
+          "x": 0.25,
+          "y": 0.42
+        },
+        "participant": "block",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "b7",
+        "team": "us",
+        "at": {
+          "x": 0.25,
+          "y": 0.58
+        },
+        "participant": "block",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "b8",
+        "team": "us",
+        "at": {
+          "x": 0.26,
+          "y": 0.78
+        },
+        "participant": "block",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "b9",
+        "team": "us",
+        "at": {
+          "x": 0.33,
+          "y": 0.5
+        },
+        "participant": "block",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "st",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "opponent",
+        "at": {
+          "x": 0.42,
+          "y": 0.62
+        },
+        "participant": "carrier",
+        "number": 6,
+        "label": "carrier"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.415,
+          "y": 0.625
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [],
+    "zones": [
+      {
+        "zone_id": "block_zone",
+        "label": "40 m from our goal",
+        "polygon": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0.381,
+            "y": 0
+          },
+          {
+            "x": 0.381,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN low_block ON match M FOR team US:\n  w : window(tracking) WHERE possession = OPP AND ball.in_play AND ball.x <= halfway\n      AND count(outfield(US) WHERE x <= max_block_height) >= players_in_block\n      AND span_x(deepest(outfield(US), players_in_block)) <= max_block_length\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "opponent",
+            "ball": "in_play"
+          }
+        }
+      ],
+      "conditions": [
+        "ball in our half",
+        "count(our outfield players with x <= max_block_height) >= players_in_block",
+        "length of our deepest players_in_block outfield players <= max_block_length",
+        "all of the above hold for >= min_duration"
+      ],
+      "returns": "clip(w.start - 3s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 155,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "high_line"
+  ]
+}

@@ -88,6 +88,16 @@ export type Recall = number;
 export type F1 = number;
 export type ResultsFile = string | null;
 export type Results = Result[];
+export type Dataset = string;
+export type Matches1 = number;
+export type HitsFound = number;
+export type HitsSampled = number;
+export type NearMissesSampled = number;
+export type SampleFile = string;
+export type Raters = string[];
+export type Precision1 = number | null;
+export type Kappa = number | null;
+export type ReportFile = string | null;
 export type Notes1 = string | null;
 export type Status1 = "draft" | "in_review" | "reviewed" | "frozen";
 export type Reviewers = string[];
@@ -213,6 +223,7 @@ export interface Evidence {
   competitions?: Competitions;
   provider_flag?: ProviderFlag;
   results?: Results;
+  verification?: Verification | null;
   notes?: Notes1;
 }
 export interface Result {
@@ -222,6 +233,18 @@ export interface Result {
   recall: Recall;
   f1: F1;
   results_file?: ResultsFile;
+}
+export interface Verification {
+  dataset: Dataset;
+  matches: Matches1;
+  hits_found: HitsFound;
+  hits_sampled: HitsSampled;
+  near_misses_sampled: NearMissesSampled;
+  sample_file: SampleFile;
+  raters?: Raters;
+  precision?: Precision1;
+  kappa?: Kappa;
+  report_file?: ReportFile;
 }
 export interface Review {
   status?: Status1;

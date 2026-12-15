@@ -1,0 +1,271 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "counterpress_swarm",
+  "title": "Counterpress swarm after losing the ball",
+  "family": "pressing",
+  "definition": {
+    "text": "Within 3 seconds of losing possession in open play, at least three of our outfield players are within 10 m of the ball at the same moment.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function counterpress_swarm",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "loser",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our player who loses the ball."
+      },
+      {
+        "name": "swarmer",
+        "team": "us",
+        "cardinality": ">=3",
+        "description": "Our players within 10 m of the ball."
+      },
+      {
+        "name": "winner",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent who wins the ball."
+      }
+    ],
+    "time_window": {
+      "duration": 3.0,
+      "clock": "game_clock",
+      "anchor": "the frame we lose possession"
+    },
+    "thresholds": [
+      {
+        "name": "swarm_window",
+        "comparator": "lte",
+        "value": 3,
+        "unit": "seconds"
+      },
+      {
+        "name": "swarm_radius",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "metres"
+      },
+      {
+        "name": "swarm_players",
+        "comparator": "gte",
+        "value": 3,
+        "unit": "count"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "We lose it, we hunt it: three of us on the ball inside three seconds.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Gives it away, but look at the reaction, three of them straight back around the ball.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Immediate collective pressure after a turnover: at least three outfielders within ten metres of the ball within three seconds.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "We lose it in midfield and three players collapse on the ball within three seconds. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "winner",
+        "team": "opponent",
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "participant": "winner",
+        "number": 8,
+        "label": "wins it"
+      },
+      {
+        "marker_id": "loser",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.47
+        },
+        "participant": "loser",
+        "number": 10,
+        "label": "lost it"
+      },
+      {
+        "marker_id": "swarm_1",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.4
+        },
+        "participant": "swarmer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "swarm_2",
+        "team": "us",
+        "at": {
+          "x": 0.66,
+          "y": 0.6
+        },
+        "participant": "swarmer",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "swarm_3",
+        "team": "us",
+        "at": {
+          "x": 0.54,
+          "y": 0.62
+        },
+        "participant": "swarmer",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "opp_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.5,
+          "y": 0.3
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.595,
+          "y": 0.505
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "close_1",
+        "kind": "movement",
+        "from": {
+          "x": 0.55,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.585,
+          "y": 0.47
+        },
+        "marker_id": "swarm_1",
+        "order": 1
+      },
+      {
+        "arrow_id": "close_2",
+        "kind": "movement",
+        "from": {
+          "x": 0.66,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.615,
+          "y": 0.53
+        },
+        "marker_id": "swarm_2",
+        "order": 1
+      },
+      {
+        "arrow_id": "close_3",
+        "kind": "movement",
+        "from": {
+          "x": 0.54,
+          "y": 0.62
+        },
+        "to": {
+          "x": 0.575,
+          "y": 0.54
+        },
+        "marker_id": "swarm_3",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN counterpress_swarm ON match M FOR team US:\n  l : change(possession, US -> OPP) WHERE ball.in_play;\n  s : frame(tracking) WITHIN swarm_window AFTER l\n      WHERE count(outfield(US) WHERE dist(p, ball) <= swarm_radius) >= swarm_players\nRETURN clip(l.t - 1s, l.t + swarm_window + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "l",
+          "source": "derived",
+          "match": {
+            "kind": "possession_change",
+            "from": "us",
+            "to": "opponent"
+          }
+        },
+        {
+          "name": "s",
+          "source": "tracking",
+          "match": {
+            "kind": "frame"
+          }
+        }
+      ],
+      "conditions": [
+        "s.t - l.t <= swarm_window",
+        "count(our outfield players within swarm_radius of ball at s) >= swarm_players"
+      ],
+      "returns": "clip(l - 1s, l + 6s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 1063,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "counterpress",
+    "high_press"
+  ]
+}

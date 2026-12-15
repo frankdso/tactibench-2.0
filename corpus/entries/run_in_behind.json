@@ -1,0 +1,238 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "run_in_behind",
+  "title": "Run in behind the defensive line",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball no deeper than 10 m inside our own half, one of our outfield players who is level with or behind the opponent's offside line (their second-deepest player, keeper included) is at least 2 m beyond that line 2 seconds later, reaching at least 6 m/s along the way, and we keep the ball throughout.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function run_in_behind",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "runner",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our player making the run."
+      },
+      {
+        "name": "line_defender",
+        "team": "opponent",
+        "cardinality": "2",
+        "description": "The opponent's two deepest players, which set the line."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "run_time",
+        "comparator": "lte",
+        "value": 2,
+        "unit": "seconds"
+      },
+      {
+        "name": "beyond_margin",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      },
+      {
+        "name": "min_speed",
+        "comparator": "gte",
+        "value": 6,
+        "unit": "m_per_s"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Stay on the shoulder, then go: two yards past their last man before they can turn.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He's gone in behind! Timed that run perfectly off the shoulder of the last defender.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Penetrative off-ball run from an onside position to at least 2 m beyond the defensive line at sprint speed.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Our striker starts onside and is two metres past the last line two seconds later. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.76,
+          "y": 0.42
+        },
+        "participant": "runner",
+        "number": 9,
+        "label": "runner"
+      },
+      {
+        "marker_id": "line_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.78,
+          "y": 0.5
+        },
+        "participant": "line_defender",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "line_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.78,
+          "y": 0.3
+        },
+        "participant": "line_defender",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "gk",
+        "team": "opponent",
+        "at": {
+          "x": 0.96,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.55
+        },
+        "participant": null,
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.605,
+          "y": 0.555
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.76,
+          "y": 0.42
+        },
+        "to": {
+          "x": 0.86,
+          "y": 0.38
+        },
+        "marker_id": "runner",
+        "order": 1
+      },
+      {
+        "arrow_id": "ball_in",
+        "kind": "pass",
+        "from": {
+          "x": 0.605,
+          "y": 0.555
+        },
+        "to": {
+          "x": 0.87,
+          "y": 0.4
+        },
+        "marker_id": null,
+        "order": 2
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN run_in_behind ON match M FOR team US:\n  r : player(outfield(US)) AT t0 WHERE possession = US AND x <= offside_line(OPP);\n  e : r AT t0 + run_time WHERE x >= offside_line(OPP) + beyond_margin\n      AND max(speed(r) DURING [t0, e.t]) >= min_speed AND possession = US DURING [t0, e.t]\nRETURN clip(t0 - 3s, e.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "tracking",
+          "match": {
+            "possession": "us",
+            "onside": true
+          }
+        },
+        {
+          "name": "e",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.t - r.t = run_time",
+        "runner x at e >= offside line + beyond_margin",
+        "runner reaches min_speed between r and e",
+        "we keep the ball between r and e"
+      ],
+      "returns": "clip(r - 3s, e + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": [
+      "The 6 m/s floor is ours; the literature usually puts sprinting at 7 m/s (25 km/h). Recorded for the team to settle."
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 62,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "through_ball"
+  ]
+}

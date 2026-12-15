@@ -1,0 +1,206 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "overlapping_run",
+  "title": "Overlapping run around the ball carrier",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball in the opponent's half at least 15 m from the middle of the pitch, a teammate who starts more than 2 m behind the ball runs past it on the outside: within 4 seconds they are more than 2 m ahead of the ball and wider than it on the same side, reaching at least 4 m/s, and we keep the ball throughout.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function overlapping_run",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our player on the ball out wide."
+      },
+      {
+        "name": "overlapper",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our teammate who overlaps."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "carrier_wide",
+        "comparator": "gte",
+        "value": 15,
+        "unit": "metres"
+      },
+      {
+        "name": "overlap_time",
+        "comparator": "lte",
+        "value": 4,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_speed",
+        "comparator": "gte",
+        "value": 4,
+        "unit": "m_per_s"
+      },
+      {
+        "name": "overlap_margin",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Winger holds it, full-back goes round the outside, give him the ball on the overlap.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "And here comes the full-back on the overlap, flying past on the outside.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Overlapping run: a teammate moves from behind to ahead of the ball carrier on the outside channel within four seconds.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "The full-back starts behind the winger and finishes ahead of the ball and outside it. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.7,
+          "y": 0.18
+        },
+        "participant": "carrier",
+        "number": 7,
+        "label": "carrier"
+      },
+      {
+        "marker_id": "overlapper",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.2
+        },
+        "participant": "overlapper",
+        "number": 2,
+        "label": "overlaps"
+      },
+      {
+        "marker_id": "defender",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.2
+        },
+        "participant": null,
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.705,
+          "y": 0.19
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "overlap",
+        "kind": "movement",
+        "from": {
+          "x": 0.6,
+          "y": 0.2
+        },
+        "to": {
+          "x": 0.8,
+          "y": 0.06
+        },
+        "marker_id": "overlapper",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN overlapping_run ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t <= s.t + overlap_time WHERE x > ball.x + overlap_margin AND wider_than(ball, same_side)\n      AND max(speed(o)) >= min_speed AND possession = US DURING [s.t, e.t]\nRETURN clip(s.t - 3s, e.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "s",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        },
+        {
+          "name": "e",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "ball in the opponent's half at least carrier_wide from the middle at s",
+        "overlapper more than overlap_margin behind the ball at s",
+        "e.t - s.t <= overlap_time",
+        "overlapper more than overlap_margin ahead of the ball and wider than it at e",
+        "overlapper reaches min_speed between s and e"
+      ],
+      "returns": "clip(s - 3s, e + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 208,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "wide_overload"
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "wide_overload",
+  "title": "Wide overload in the attacking half",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball in the opponent's half and it is at least 20 m from the middle of the pitch, we have at least two more outfield players than the opponent within 15 m of the ball, for at least 1 second.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function wide_overload",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our player on the ball out wide."
+      },
+      {
+        "name": "support",
+        "team": "us",
+        "cardinality": ">=2",
+        "description": "Our other players near the ball."
+      },
+      {
+        "name": "defender",
+        "team": "opponent",
+        "cardinality": "1+",
+        "description": "Opponent outfield players near the ball."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "wide_channel",
+        "comparator": "gte",
+        "value": 20,
+        "unit": "metres"
+      },
+      {
+        "name": "overload_radius",
+        "comparator": "lte",
+        "value": 15,
+        "unit": "metres"
+      },
+      {
+        "name": "overload_margin",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "count"
+      },
+      {
+        "name": "min_duration",
+        "comparator": "gte",
+        "value": 1,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Get numbers to the ball side: if it's out wide, we want two spare bodies there.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They've flooded that flank, four of them against two defenders.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Local numerical superiority of two or more players within 15 m of the ball in a wide attacking zone.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Four of ours against two of theirs around the ball on the flank. We attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.72,
+          "y": 0.1
+        },
+        "participant": "carrier",
+        "number": 7,
+        "label": "carrier"
+      },
+      {
+        "marker_id": "s1",
+        "team": "us",
+        "at": {
+          "x": 0.66,
+          "y": 0.18
+        },
+        "participant": "support",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "s2",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.22
+        },
+        "participant": "support",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "s3",
+        "team": "us",
+        "at": {
+          "x": 0.76,
+          "y": 0.06
+        },
+        "participant": "support",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "d1",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.14
+        },
+        "participant": "defender",
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "d2",
+        "team": "opponent",
+        "at": {
+          "x": 0.8,
+          "y": 0.28
+        },
+        "participant": "defender",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "d3",
+        "team": "opponent",
+        "at": {
+          "x": 0.84,
+          "y": 0.45
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.725,
+          "y": 0.11
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "move_s2",
+        "kind": "movement",
+        "from": {
+          "x": 0.78,
+          "y": 0.22
+        },
+        "to": {
+          "x": 0.82,
+          "y": 0.16
+        },
+        "marker_id": "s2",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "wide_channel",
+        "label": "wide channel (20 m from the middle)",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0.206
+          },
+          {
+            "x": 0.5,
+            "y": 0.206
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN wide_overload ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.in_play AND ball.x >= halfway\n      AND abs(ball.y - middle) >= wide_channel\n      AND count(outfield(US) WHERE dist(p, ball) <= overload_radius)\n        - count(outfield(OPP) WHERE dist(p, ball) <= overload_radius) >= overload_margin\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "us",
+            "ball": "in_play"
+          }
+        }
+      ],
+      "conditions": [
+        "ball in the opponent's half",
+        "abs(ball.y - middle) >= wide_channel",
+        "ours minus theirs within overload_radius of ball >= overload_margin",
+        "holds for >= min_duration"
+      ],
+      "returns": "clip(w.start - 3s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 50,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "overlapping_run"
+  ]
+}

@@ -230,6 +230,17 @@
           "title": "Results",
           "type": "array"
         },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "notes": {
           "anyOf": [
             {
@@ -772,6 +783,97 @@
         "anchor"
       ],
       "title": "TimeWindow",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "title": "Dataset",
+          "type": "string"
+        },
+        "matches": {
+          "minimum": 1,
+          "title": "Matches",
+          "type": "integer"
+        },
+        "hits_found": {
+          "minimum": 0,
+          "title": "Hits Found",
+          "type": "integer"
+        },
+        "hits_sampled": {
+          "minimum": 0,
+          "title": "Hits Sampled",
+          "type": "integer"
+        },
+        "near_misses_sampled": {
+          "minimum": 0,
+          "title": "Near Misses Sampled",
+          "type": "integer"
+        },
+        "sample_file": {
+          "title": "Sample File",
+          "type": "string"
+        },
+        "raters": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Raters",
+          "type": "array"
+        },
+        "precision": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precision"
+        },
+        "kappa": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kappa"
+        },
+        "report_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report File"
+        }
+      },
+      "required": [
+        "dataset",
+        "matches",
+        "hits_found",
+        "hits_sampled",
+        "near_misses_sampled",
+        "sample_file"
+      ],
+      "title": "Verification",
       "type": "object"
     },
     "Zone": {
