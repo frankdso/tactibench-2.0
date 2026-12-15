@@ -1,5 +1,8 @@
 {
-  "conflicts_with": [],
+  "schema_version": "2.0",
+  "pattern_id": "counterpress",
+  "title": "Counterpress",
+  "family": "pressing",
   "definition": {
     "citations": [
       {
@@ -40,64 +43,31 @@
     "time_window": {
       "anchor": "the open-play turnover that ended our possession",
       "clock": "game_clock",
-      "duration": 5.0,
-      "unit": "seconds"
+      "duration": 5.0
     }
   },
-  "evidence": {
-    "availability": "provider_labels",
-    "datasets": [
-      "statsbomb_open"
-    ],
-    "notes": "Tier A target: reproduce the provider flag from raw primitives (turnover and Pressure events plus the game clock). The flag itself must never enter the rule. Flags and primitives share a provider, so agreement measures specification conformance, not independent recognition of the physical event. Not yet executed: no evaluator exists, so no agreement figure is claimed.",
-    "provider_flag": "counterpress",
-    "tier": "A"
-  },
-  "family": "pressing",
-  "pattern_id": "counterpress",
   "phrasings": [
     {
-      "authored": false,
+      "text": "A pressure action occurring within five seconds of an open-play turnover.",
+      "source_register": "provider_spec",
+      "origin": "cited",
       "citation": {
         "locator": "Event specification: counterpress",
         "quote": null,
         "source_id": "statsbomb_spec"
-      },
-      "source_register": "provider_spec",
-      "text": "A pressure action occurring within five seconds of an open-play turnover."
+      }
     },
     {
-      "authored": true,
-      "citation": null,
-      "source_register": "coaching_education",
-      "text": "The instant we lose the ball, the nearest players close the carrier down rather than dropping into shape."
+      "text": "The instant we lose the ball, the nearest players close the carrier down rather than dropping into shape.",
+      "source_register": "coaching",
+      "origin": "written"
     },
     {
-      "authored": true,
-      "citation": null,
-      "source_register": "broadcast_transcript",
-      "text": "They give it away and go straight back after it, no time to settle."
+      "text": "They give it away and go straight back after it, no time to settle.",
+      "source_register": "broadcast",
+      "origin": "written"
     }
   ],
-  "query": {
-    "evaluator": null,
-    "open_questions": [],
-    "pitchql": "PATTERN counterpress ON match M:\n  t : turnover(team = US, phase = OpenPlay);\n  p : event(type = Pressure, team = US)\n      WHERE gameclock(p) - gameclock(t) <= 5s\nRETURN clip(t.t - 2s, p.t + 3s);",
-    "pitchql_version": "0.1.0",
-    "status": "specification_reviewed"
-  },
-  "related": [
-    "left_press_trap"
-  ],
-  "review": {
-    "disagreements": null,
-    "resolution_notes": null,
-    "reviewers": [],
-    "rubric_version": null,
-    "status": "draft",
-    "windows_reviewed": null
-  },
-  "schema_version": "0.2.0",
   "sketch": {
     "arrows": [
       {
@@ -178,5 +148,59 @@
     ],
     "zones": []
   },
-  "title": "Counterpress"
+  "query": {
+    "pitchql": "PATTERN counterpress ON match M:\n  t : turnover(team = US, phase = OpenPlay);\n  p : event(type = Pressure, team = US)\n      WHERE gameclock(p) - gameclock(t) <= 5s\nRETURN clip(t.t - 2s, p.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "t",
+          "source": "derived",
+          "match": {
+            "kind": "turnover",
+            "team": "us",
+            "phase": "open_play"
+          }
+        },
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pressure",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "gameclock(p) - gameclock(t) <= press_window"
+      ],
+      "returns": "clip(t - 2s, p + 3s)"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "counterpress",
+    "results": [],
+    "notes": "Tier A target: reproduce the provider flag from raw primitives (turnover and Pressure events plus the game clock). The flag itself must never enter the rule. Flags and primitives share a provider, so agreement measures specification conformance, not independent recognition of the physical event. Not yet executed: no evaluator exists, so no agreement figure is claimed."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "left_press_trap"
+  ]
 }

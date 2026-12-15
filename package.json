@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "gen:types": "json2ts --input src/data/entry.schema.json --output src/generated/entry.ts --bannerComment \"/* Generated from src/data/entry.schema.json by 'pnpm gen:types'. Do not edit by hand: change the schema and regenerate. */\"",
+    "gen:types": "json2ts --input schema/entry.schema.json --output src/generated/entry.ts --bannerComment \"/* Generated from schema/entry.schema.json. Run: python -m tactibench schema && pnpm gen:types */\"",
     "shot": "node scripts/shot.mjs",
     "test": "vitest run"
   },

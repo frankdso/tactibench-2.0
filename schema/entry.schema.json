@@ -1,0 +1,891 @@
+{
+  "$defs": {
+    "Arrow": {
+      "additionalProperties": false,
+      "properties": {
+        "arrow_id": {
+          "title": "Arrow Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "movement",
+            "pass"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/Point"
+        },
+        "to": {
+          "$ref": "#/$defs/Point"
+        },
+        "marker_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marker Id"
+        },
+        "order": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arrow_id",
+        "kind",
+        "from",
+        "to"
+      ],
+      "title": "Arrow",
+      "type": "object"
+    },
+    "Audit": {
+      "additionalProperties": false,
+      "properties": {
+        "checked_by": {
+          "title": "Checked By",
+          "type": "string"
+        },
+        "same_meaning": {
+          "title": "Same Meaning",
+          "type": "boolean"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "checked_by",
+        "same_meaning"
+      ],
+      "title": "Audit",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "locator": {
+          "title": "Locator",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        }
+      },
+      "required": [
+        "source_id",
+        "locator"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 20,
+          "title": "Text",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "minItems": 1,
+          "title": "Citations",
+          "type": "array"
+        },
+        "participants": {
+          "items": {
+            "$ref": "#/$defs/Participant"
+          },
+          "minItems": 1,
+          "title": "Participants",
+          "type": "array"
+        },
+        "coordinate_convention": {
+          "enum": [
+            "statsbomb_120x80",
+            "metres_105x68"
+          ],
+          "title": "Coordinate Convention",
+          "type": "string"
+        },
+        "time_window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "thresholds": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Threshold"
+          },
+          "title": "Thresholds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "citations",
+        "participants",
+        "coordinate_convention"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "tier": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "availability": {
+          "enum": [
+            "provider_labels",
+            "events",
+            "tracking",
+            "none"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "datasets": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Datasets",
+          "type": "array"
+        },
+        "competitions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Competitions",
+          "type": "array"
+        },
+        "provider_flag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider Flag"
+        },
+        "results": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Result"
+          },
+          "title": "Results",
+          "type": "array"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "tier",
+        "availability"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Logic": {
+      "additionalProperties": false,
+      "description": "The query as data. PitchQL text can change; this shouldn't need to.",
+      "properties": {
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "returns": {
+          "title": "Returns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "steps",
+        "returns"
+      ],
+      "title": "Logic",
+      "type": "object"
+    },
+    "Marker": {
+      "additionalProperties": false,
+      "properties": {
+        "marker_id": {
+          "title": "Marker Id",
+          "type": "string"
+        },
+        "team": {
+          "enum": [
+            "us",
+            "opponent",
+            "ball"
+          ],
+          "title": "Team",
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/Point"
+        },
+        "number": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number"
+        },
+        "participant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Participant"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "marker_id",
+        "team",
+        "at"
+      ],
+      "title": "Marker",
+      "type": "object"
+    },
+    "Participant": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "team": {
+          "enum": [
+            "us",
+            "opponent",
+            "either"
+          ],
+          "title": "Team",
+          "type": "string"
+        },
+        "cardinality": {
+          "pattern": "^(\\d+\\+?|>=\\d+)$",
+          "title": "Cardinality",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "team",
+        "cardinality",
+        "description"
+      ],
+      "title": "Participant",
+      "type": "object"
+    },
+    "Phrasing": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "source_register": {
+          "enum": [
+            "provider_spec",
+            "coaching",
+            "academic",
+            "broadcast",
+            "analyst"
+          ],
+          "title": "Source Register",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "cited",
+            "written",
+            "llm_assisted"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "citation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Citation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "audit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Audit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "text",
+        "source_register",
+        "origin"
+      ],
+      "title": "Phrasing",
+      "type": "object"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Point",
+      "type": "object"
+    },
+    "Query": {
+      "additionalProperties": false,
+      "properties": {
+        "pitchql": {
+          "title": "Pitchql",
+          "type": "string"
+        },
+        "pitchql_version": {
+          "title": "Pitchql Version",
+          "type": "string"
+        },
+        "logic": {
+          "$ref": "#/$defs/Logic"
+        },
+        "status": {
+          "enum": [
+            "executed",
+            "specification_reviewed",
+            "unresolved_syntax"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evaluator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluator"
+        },
+        "open_questions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "pitchql",
+        "pitchql_version",
+        "logic",
+        "status"
+      ],
+      "title": "Query",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "split": {
+          "title": "Split",
+          "type": "string"
+        },
+        "matches": {
+          "minimum": 1,
+          "title": "Matches",
+          "type": "integer"
+        },
+        "precision": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Precision",
+          "type": "number"
+        },
+        "recall": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Recall",
+          "type": "number"
+        },
+        "f1": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "F1",
+          "type": "number"
+        },
+        "results_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Results File"
+        }
+      },
+      "required": [
+        "split",
+        "matches",
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "title": "Result",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "in_review",
+            "reviewed",
+            "frozen"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reviewers": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewers",
+          "type": "array"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "title": "Review",
+      "type": "object"
+    },
+    "Sketch": {
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "title": "Caption",
+          "type": "string"
+        },
+        "markers": {
+          "items": {
+            "$ref": "#/$defs/Marker"
+          },
+          "minItems": 1,
+          "title": "Markers",
+          "type": "array"
+        },
+        "arrows": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Arrow"
+          },
+          "title": "Arrows",
+          "type": "array"
+        },
+        "zones": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Zone"
+          },
+          "title": "Zones",
+          "type": "array"
+        }
+      },
+      "required": [
+        "caption",
+        "markers"
+      ],
+      "title": "Sketch",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "event",
+            "tracking",
+            "derived"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "match": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "default": {},
+          "title": "Match",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "source"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Threshold": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "comparator": {
+          "enum": [
+            "lt",
+            "lte",
+            "gt",
+            "gte",
+            "eq"
+          ],
+          "title": "Comparator",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "seconds",
+            "metres",
+            "sb_units",
+            "count",
+            "degrees",
+            "fraction",
+            "m_per_s"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "comparator",
+        "value",
+        "unit"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "exclusiveMinimum": 0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "clock": {
+          "enum": [
+            "game_clock",
+            "wall_clock"
+          ],
+          "title": "Clock",
+          "type": "string"
+        },
+        "anchor": {
+          "title": "Anchor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "duration",
+        "clock",
+        "anchor"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    },
+    "Zone": {
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "title": "Zone Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "polygon": {
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "zone_id",
+        "label",
+        "polygon"
+      ],
+      "title": "Zone",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "pattern_id": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Pattern Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "family": {
+      "enum": [
+        "pressing",
+        "transition",
+        "passing_combination",
+        "spatial_run",
+        "other"
+      ],
+      "title": "Family",
+      "type": "string"
+    },
+    "definition": {
+      "$ref": "#/$defs/Definition"
+    },
+    "phrasings": {
+      "items": {
+        "$ref": "#/$defs/Phrasing"
+      },
+      "minItems": 3,
+      "title": "Phrasings",
+      "type": "array"
+    },
+    "sketch": {
+      "$ref": "#/$defs/Sketch"
+    },
+    "query": {
+      "$ref": "#/$defs/Query"
+    },
+    "evidence": {
+      "$ref": "#/$defs/Evidence"
+    },
+    "review": {
+      "$ref": "#/$defs/Review",
+      "default": {
+        "status": "draft",
+        "reviewers": [],
+        "notes": null
+      }
+    },
+    "conflicts_with": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Conflicts With",
+      "type": "array"
+    },
+    "related": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Related",
+      "type": "array"
+    }
+  },
+  "required": [
+    "pattern_id",
+    "title",
+    "family",
+    "definition",
+    "phrasings",
+    "sketch",
+    "query",
+    "evidence"
+  ],
+  "title": "Entry",
+  "type": "object"
+}

@@ -1,65 +1,49 @@
 /**
- * Loads the sample entries bundled in `src/data`.
- *
- * Placeholder data carried over from TactiBench 1 so the stadium has something
- * to draw. Replace it, or swap `loadCorpus` for a real backend.
+ * Loads the corpus from ../corpus. The Python validator reads the same files.
  */
 
 import type {
   Arrow,
-  MarkerTeam,
-  Point,
   Definition,
+  Entry,
   Evidence,
-  GoldQuery,
-  PlayerMarker,
+  Marker,
+  Point,
+  Query,
   Review,
-  Scene,
-  TactiBenchEntry,
+  Sketch,
   Threshold,
   TimeWindow,
   Zone,
 } from './generated/entry'
 
-export type { Arrow, MarkerTeam, PlayerMarker, Point, Scene, TactiBenchEntry, Zone }
+export type TactiBenchEntry = Entry
+export type Scene = Sketch
+export type PlayerMarker = Marker
+export type MarkerTeam = Marker['team']
+export type { Arrow, Point, Zone }
 
-/** A sketch scene with its optional collections filled in by the loader. */
-export type LoadedScene = Scene & { arrows: Arrow[]; zones: Zone[] }
+export type LoadedScene = Sketch & { arrows: Arrow[]; zones: Zone[] }
 
-/**
- * An entry with every optional collection filled in.
- *
- * Fields with defaults in the Pydantic models are not `required` in the JSON
- * Schema, so the generated types mark them optional — correctly, because a
- * hand-authored entry file really can omit `arrows` or `related`. Normalising
- * once here means the rest of the app reads a complete object instead of
- * guarding at every use.
- */
-export interface LoadedEntry extends TactiBenchEntry {
-  definition: Definition & {
-    thresholds: Threshold[]
-    time_window: (TimeWindow & { unit: NonNullable<TimeWindow['unit']> }) | null
-  }
+// Fields with defaults come through as optional, so fill them in once here.
+export interface LoadedEntry extends Entry {
+  definition: Definition & { thresholds: Threshold[]; time_window: TimeWindow | null }
   sketch: LoadedScene
-  query: GoldQuery & { open_questions: string[] }
+  query: Query & { open_questions: string[] }
   evidence: Evidence & { datasets: string[] }
-  review: Review & { reviewers: string[] }
+  review: Review & { status: NonNullable<Review['status']>; reviewers: string[] }
   conflicts_with: string[]
   related: string[]
 }
 
-function normalise(entry: TactiBenchEntry): LoadedEntry {
+function normalise(entry: Entry): LoadedEntry {
+  const review = entry.review ?? {}
   return {
     ...entry,
     definition: {
       ...entry.definition,
       thresholds: entry.definition.thresholds ?? [],
-      time_window: entry.definition.time_window
-        ? {
-            ...entry.definition.time_window,
-            unit: entry.definition.time_window.unit ?? 'seconds',
-          }
-        : null,
+      time_window: entry.definition.time_window ?? null,
     },
     sketch: {
       ...entry.sketch,
@@ -68,7 +52,7 @@ function normalise(entry: TactiBenchEntry): LoadedEntry {
     },
     query: { ...entry.query, open_questions: entry.query.open_questions ?? [] },
     evidence: { ...entry.evidence, datasets: entry.evidence.datasets ?? [] },
-    review: { ...entry.review, reviewers: entry.review.reviewers ?? [] },
+    review: { ...review, status: review.status ?? 'draft', reviewers: review.reviewers ?? [] },
     conflicts_with: entry.conflicts_with ?? [],
     related: entry.related ?? [],
   }
@@ -85,11 +69,11 @@ export interface Source {
 }
 
 const entryModules = import.meta.glob<{ default: TactiBenchEntry }>(
-  './data/entries/*.json',
+  '../corpus/entries/*.json',
 )
 
 const sourceModules = import.meta.glob<{ default: Source }>(
-  './data/sources/*.json',
+  '../corpus/sources/*.json',
 )
 
 const byFamilyThenId = (a: LoadedEntry, b: LoadedEntry) =>

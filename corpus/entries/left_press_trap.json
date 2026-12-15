@@ -1,5 +1,8 @@
 {
-  "conflicts_with": [],
+  "schema_version": "2.0",
+  "pattern_id": "left_press_trap",
+  "title": "Left-side press trap and regain",
+  "family": "pressing",
   "definition": {
     "citations": [
       {
@@ -53,70 +56,31 @@
     "time_window": {
       "anchor": "the opponent build-up pass inside their left third",
       "clock": "game_clock",
-      "duration": 8.0,
-      "unit": "seconds"
+      "duration": 8.0
     }
   },
-  "evidence": {
-    "availability": "tracking_only",
-    "datasets": [
-      "idsse",
-      "metrica"
-    ],
-    "notes": "Tier B: requires tracking to count players ahead of the ball, so no provider flag can supply it. Neither IDSSE nor Metrica ships video, so verification uses 2-D top-view animations rendered from the tracking. Sampled verification supports agreement figures only and does not estimate full-corpus recall.",
-    "provider_flag": null,
-    "tier": "B"
-  },
-  "family": "pressing",
-  "pattern_id": "left_press_trap",
   "phrasings": [
     {
-      "authored": false,
+      "text": "The opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball.",
+      "source_register": "academic",
+      "origin": "cited",
       "citation": {
         "locator": "Section 5, A worked example",
         "quote": null,
         "source_id": "carleton_program_2026"
-      },
-      "source_register": "academic",
-      "text": "The opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball."
+      }
     },
     {
-      "authored": true,
-      "citation": null,
-      "source_register": "coaching_education",
-      "text": "We funnel their build-up into the left channel, swarm it, and win the ball back high with bodies already beyond it."
+      "text": "We funnel their build-up into the left channel, swarm it, and win the ball back high with bodies already beyond it.",
+      "source_register": "coaching",
+      "origin": "written"
     },
     {
-      "authored": true,
-      "citation": null,
-      "source_register": "broadcast_transcript",
-      "text": "They get trapped down that side, lose it high up the pitch, and suddenly there are three shirts ahead of the ball."
+      "text": "They get trapped down that side, lose it high up the pitch, and suddenly there are three shirts ahead of the ball.",
+      "source_register": "broadcast",
+      "origin": "written"
     }
   ],
-  "query": {
-    "evaluator": null,
-    "open_questions": [
-      "Game clock or wall clock for the eight-second window? Recorded here as game clock; needs confirmation with the language-design owner.",
-      "Is 'ahead of the ball' measured at the regain or at the next pass? Recorded here as at the regain.",
-      "Does 'regain' mean any touch, or established control? The regain() macro's definition is not yet fixed.",
-      "Is the '+' repetition operator on pressure events greedy, and does it permit intervening opponent events?"
-    ],
-    "pitchql": "PATTERN left_press_trap ON match M:\n  b : event(type = Pass, team = OPP,\n            zone(b.loc) IN LeftBuildupThird);\n  p : event(type = Pressure, team = US)+\n  r : regain(team = US)\n      WHERE zone(r.loc) IN OppHalf\n      AND   gameclock(r) - gameclock(b) <= 8s\n      AND   count(players(US) WHERE x > ball.x AT r.t) >= 3\nRETURN clip(b.t - 2s, r.t + 5s);",
-    "pitchql_version": "0.1.0",
-    "status": "unresolved_syntax"
-  },
-  "related": [
-    "counterpress"
-  ],
-  "review": {
-    "disagreements": null,
-    "resolution_notes": null,
-    "reviewers": [],
-    "rubric_version": null,
-    "status": "draft",
-    "windows_reviewed": null
-  },
-  "schema_version": "0.2.0",
   "sketch": {
     "arrows": [
       {
@@ -325,5 +289,73 @@
       }
     ]
   },
-  "title": "Left-side press trap and regain"
+  "query": {
+    "pitchql": "PATTERN left_press_trap ON match M:\n  b : event(type = Pass, team = OPP,\n            zone(b.loc) IN LeftBuildupThird);\n  p : event(type = Pressure, team = US)+\n  r : regain(team = US)\n      WHERE zone(r.loc) IN OppHalf\n      AND   gameclock(r) - gameclock(b) <= 8s\n      AND   count(players(US) WHERE x > ball.x AT r.t) >= 3\nRETURN clip(b.t - 2s, r.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "b",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "opponent"
+          }
+        },
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pressure",
+            "team": "us",
+            "repeat": "1+"
+          }
+        },
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "zone(b.loc) in LeftBuildupThird",
+        "zone(r.loc) in OppHalf",
+        "gameclock(r) - gameclock(b) <= regain_window",
+        "count(players(us) where x > ball.x at r) >= players_ahead_of_ball"
+      ],
+      "returns": "clip(b - 2s, r + 5s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Game clock or wall clock for the eight-second window? Recorded here as game clock; needs confirmation with the language-design owner.",
+      "Is 'ahead of the ball' measured at the regain or at the next pass? Recorded here as at the regain.",
+      "Does 'regain' mean any touch, or established control? The regain() macro's definition is not yet fixed.",
+      "Is the '+' repetition operator on pressure events greedy, and does it permit intervening opponent events?"
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse",
+      "metrica"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: requires tracking to count players ahead of the ball, so no provider flag can supply it. Neither IDSSE nor Metrica ships video, so verification uses 2-D top-view animations rendered from the tracking. Sampled verification supports agreement figures only and does not estimate full-corpus recall."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "counterpress"
+  ]
 }

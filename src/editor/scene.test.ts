@@ -45,7 +45,7 @@ const scene = (): LoadedScene => ({
     },
   ],
   zones: [],
-  caption: null,
+  caption: '',
 })
 
 describe('moveMarker', () => {

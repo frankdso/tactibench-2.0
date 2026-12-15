@@ -57,7 +57,8 @@ const COMPARATORS: Record<string, string> = {
 const UNITS: Record<string, string> = {
   seconds: 's',
   metres: 'm',
-  metres_per_second: 'm/s',
+  m_per_s: 'm/s',
+  sb_units: ' SB units',
   count: '',
   degrees: '°',
   fraction: '',
@@ -116,7 +117,7 @@ function Definition({
               <span className="fact-label">Window</span>
               <span className="fact-value">
                 {window.duration}
-                {UNITS[window.unit]} · {window.clock.replace('_', ' ')}
+                s · {window.clock.replace('_', ' ')}
               </span>
             </li>
           </>
@@ -173,10 +174,11 @@ function Phrasings({
             <span className="phrasing-register">
               {phrasing.source_register.replace(/_/g, ' ')}
               {' · '}
-              {phrasing.authored
-                ? 'written by us'
-                : (sources[phrasing.citation!.source_id]?.title ??
-                  phrasing.citation!.source_id)}
+              {phrasing.origin === 'cited'
+                ? (sources[phrasing.citation!.source_id]?.title ?? phrasing.citation!.source_id)
+                : phrasing.origin === 'llm_assisted'
+                  ? 'LLM-assisted'
+                  : 'written by us'}
             </span>
             <p className="phrasing-text">{phrasing.text}</p>
           </div>

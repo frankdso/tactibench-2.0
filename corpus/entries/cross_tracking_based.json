@@ -1,0 +1,177 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cross_tracking_based",
+  "title": "Cross (tracking-geometry definition)",
+  "family": "passing_combination",
+  "definition": {
+    "citations": [
+      {
+        "locator": "Event detection rules derived from tracking data",
+        "quote": null,
+        "source_id": "vidal_codina_2022"
+      },
+      {
+        "locator": "Discussion of inter-provider definitional disagreement",
+        "quote": null,
+        "source_id": "bischofberger_2024"
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "cardinality": "1",
+        "description": "Player whose contact starts the delivery.",
+        "name": "crosser",
+        "team": "us"
+      }
+    ],
+    "text": "A ball delivery into the penalty area identified from tracking geometry rather than an event label: the ball originates outside the width of the penalty area, crosses the penalty-area boundary, and undergoes lateral displacement beyond a threshold during its flight. A ground pass that satisfies the geometry counts, which is where this definition parts company with the event-record one.",
+    "thresholds": [
+      {
+        "comparator": "gte",
+        "name": "min_lateral_displacement",
+        "unit": "metres",
+        "value": 15.0
+      }
+    ],
+    "time_window": null
+  },
+  "phrasings": [
+    {
+      "text": "A delivery into the box from outside the width of the penalty area, identified from the ball's trajectory rather than from an event label.",
+      "source_register": "academic",
+      "origin": "cited",
+      "citation": {
+        "locator": "Event detection rules derived from tracking data",
+        "quote": null,
+        "source_id": "vidal_codina_2022"
+      }
+    },
+    {
+      "text": "Anything played into the box from wide, along the floor or in the air.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "It's driven in low across the face of goal from the touchline.",
+      "source_register": "broadcast",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "arrows": [
+      {
+        "arrow_id": "low_delivery",
+        "from": {
+          "x": 0.82,
+          "y": 0.06
+        },
+        "kind": "pass",
+        "marker_id": "crosser",
+        "order": 1,
+        "to": {
+          "x": 0.94,
+          "y": 0.62
+        }
+      }
+    ],
+    "caption": "Geometry only: origin outside the penalty-area width, trajectory crossing the boundary, lateral displacement past threshold. Ball height is not consulted. Frame: we attack left to right.",
+    "markers": [
+      {
+        "at": {
+          "x": 0.82,
+          "y": 0.06
+        },
+        "label": "crosser",
+        "marker_id": "crosser",
+        "number": 7,
+        "participant": "crosser",
+        "team": "us"
+      },
+      {
+        "at": {
+          "x": 0.825,
+          "y": 0.08
+        },
+        "label": null,
+        "marker_id": "ball",
+        "number": null,
+        "participant": null,
+        "team": "ball"
+      }
+    ],
+    "zones": [
+      {
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.84,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.84,
+            "y": 0.8
+          }
+        ],
+        "zone_id": "penalty_area"
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cross_tracking_based ON match M:\n  d : delivery(team = US)\n      WHERE abs(d.from.y - centre.y) > penalty_area_half_width\n      AND   crosses_boundary(d.path, PenaltyArea)\n      AND   lateral_displacement(d.path) >= 15m\nRETURN clip(d.t - 3s, d.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "d",
+          "source": "derived",
+          "match": {
+            "kind": "delivery",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "abs(d.from.y - centre.y) > penalty_area_half_width",
+        "crosses_boundary(d.path, PenaltyArea)",
+        "lateral_displacement(d.path) >= min_lateral_displacement"
+      ],
+      "returns": "clip(d - 3s, d + 4s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "The 15 m lateral-displacement threshold is provisional and ours, not taken from the cited source. It must be either sourced or recorded as an authored operational choice before this entry leaves draft.",
+      "PitchQL has no delivery() or crosses_boundary() construct yet; both are proposed here and need the language-design owner's decision.",
+      "Does the ball's path come from raw tracking or from a smoothed trajectory? The threshold is sensitive to this."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested entry, paired with cross_event_based. No provider flag applies because the definition deliberately ignores the provider's own cross label. IDSSE ships no video, so verification uses 2-D top-view animations. The displacement threshold is an authored operational choice, not a sourced one, and is recorded as such."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "cross_event_based"
+  ],
+  "related": []
+}
