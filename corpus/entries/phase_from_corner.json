@@ -1,0 +1,269 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "phase_from_corner",
+  "title": "Possession from a corner (StatsBomb)",
+  "family": "other",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A possession whose first on-ball event is a corner kick, taken from within 1 unit of a corner of the pitch. Everything in that possession counts as coming from the corner.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.10, General attributes: play_pattern 2 / From Corner",
+        "quote": "The event was part of the passage of play following a corner."
+      }
+    ],
+    "participants": [
+      {
+        "name": "taker",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player taking the corner."
+      },
+      {
+        "name": "attackers",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Players in the box for the delivery."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "max_corner_offset",
+        "comparator": "lte",
+        "value": 1,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "The event was part of the passage of play following a corner.",
+      "source_register": "provider_spec",
+      "origin": "cited",
+      "citation": {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.10, General attributes: play_pattern 2 / From Corner",
+        "quote": "The event was part of the passage of play following a corner."
+      }
+    },
+    {
+      "text": "Near-post runner, two attacking the middle, one on the edge for anything cleared.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Corner swung in, cleared, and they keep it alive on the edge of the box.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Every event in a possession whose first action is a corner kick.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "The corner starts the possession; whatever follows until the ball is lost belongs to it. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "taker",
+        "team": "us",
+        "at": {
+          "x": 0.995,
+          "y": 0.01
+        },
+        "number": 7,
+        "participant": "taker",
+        "label": "taker"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.997,
+          "y": 0.015
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "attacker_1",
+        "team": "us",
+        "at": {
+          "x": 0.9,
+          "y": 0.4
+        },
+        "number": 9,
+        "participant": "attackers",
+        "label": null
+      },
+      {
+        "marker_id": "attacker_2",
+        "team": "us",
+        "at": {
+          "x": 0.88,
+          "y": 0.55
+        },
+        "number": 4,
+        "participant": "attackers",
+        "label": null
+      },
+      {
+        "marker_id": "attacker_3",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.5
+        },
+        "number": 8,
+        "participant": "attackers",
+        "label": null
+      },
+      {
+        "marker_id": "defender_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.96,
+          "y": 0.42
+        },
+        "number": 5,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "defender_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.95,
+          "y": 0.55
+        },
+        "number": 6,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "keeper",
+        "team": "opponent",
+        "at": {
+          "x": 0.99,
+          "y": 0.5
+        },
+        "number": 1,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "delivery",
+        "kind": "pass",
+        "from": {
+          "x": 0.995,
+          "y": 0.01
+        },
+        "to": {
+          "x": 0.94,
+          "y": 0.47
+        },
+        "marker_id": "taker",
+        "order": 1
+      },
+      {
+        "arrow_id": "near_post_run",
+        "kind": "movement",
+        "from": {
+          "x": 0.9,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.95,
+          "y": 0.44
+        },
+        "marker_id": "attacker_1",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.85,
+            "y": 0.225
+          },
+          {
+            "x": 1,
+            "y": 0.225
+          },
+          {
+            "x": 1,
+            "y": 0.775
+          },
+          {
+            "x": 0.85,
+            "y": 0.775
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN phase_from_corner ON match M:\n  c : event(type = Pass, pass_type = Corner, team = US)\n      WHERE first_event_of_possession(c)\n      AND   corner_offset(c.start) <= 1;\n  e : event(team = ANY) WHERE same_possession(c, e)\nRETURN events(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "pass_type": "Corner",
+            "team": "us"
+          }
+        },
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "team": "any"
+          }
+        }
+      ],
+      "conditions": [
+        "c is the first on-ball event of its possession",
+        "distance(c.start, nearest corner) <= max_corner_offset",
+        "same_possession(c, e)"
+      ],
+      "returns": "every event e"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "Should a direct shot from a corner (shot type Corner) start the possession too?"
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "From Corner",
+    "results": [],
+    "notes": "A baseline: the rule is close to reading the restart type, so expect near-perfect agreement. It is kept to show the easy end of the range, like switch_sb. Shots taken directly from a corner are a corner-type Shot, not a Pass."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": []
+}

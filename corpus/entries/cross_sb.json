@@ -1,0 +1,310 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cross_sb",
+  "title": "Cross (StatsBomb)",
+  "family": "passing_combination",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A pass that starts in one of three wide attacking zones on either side of the pitch and whose path then crosses the far-side box zone. The zones, read off the spec's diagram for the side with y above 40: zone 1 is x 75-102 and y 62-80; zone 2 is x 102-120 and y 62-80; zone 3 is the triangle (102, 62), (120, 62), (120, 50) beside the box. The path must cross the rectangle x 102-120, y 0-50 (from the far touchline to the near six-yard line). Mirror everything for the other side. Corners, throw-ins, goal kicks and kick-offs are excluded.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.39, Appendix 6: Cross",
+        "quote": "A pass is marked as a cross if it originates from any of the following attacking zones (on either side of the pitch):"
+      },
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.27, Pass attributes: cross",
+        "quote": "Added if the pass was a cross."
+      }
+    ],
+    "participants": [
+      {
+        "name": "crosser",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player delivering the ball from the wide area."
+      },
+      {
+        "name": "target",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Teammates attacking the delivery in the box."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "origin_min_x",
+        "comparator": "gte",
+        "value": 75,
+        "unit": "sb_units"
+      },
+      {
+        "name": "origin_min_wide",
+        "comparator": "gte",
+        "value": 22,
+        "unit": "sb_units"
+      },
+      {
+        "name": "box_line_x",
+        "comparator": "gte",
+        "value": 102,
+        "unit": "sb_units"
+      },
+      {
+        "name": "triangle_goal_line_wide",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "sb_units"
+      },
+      {
+        "name": "target_past_centre",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "A pass from a wide area into the penalty area.",
+      "source_register": "provider_spec",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Get it wide in the final third and whip it across the box, even if it ends up over everyone.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Ball in from the right, across the face of goal, and nobody gets a touch.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Foot-played deliveries from wide in the final quarter whose path crosses the penalty area, judged on the delivery, not where the ball lands.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Delivered from wide in the attacking end; it counts because the path crosses the box, not because it lands there. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "crosser",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.09
+        },
+        "number": 7,
+        "participant": "crosser",
+        "label": "crosser"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.81,
+          "y": 0.11
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "target_1",
+        "team": "us",
+        "at": {
+          "x": 0.87,
+          "y": 0.4
+        },
+        "number": 9,
+        "participant": "target",
+        "label": null
+      },
+      {
+        "marker_id": "target_2",
+        "team": "us",
+        "at": {
+          "x": 0.86,
+          "y": 0.6
+        },
+        "number": 11,
+        "participant": "target",
+        "label": null
+      },
+      {
+        "marker_id": "defender_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.93,
+          "y": 0.45
+        },
+        "number": 4,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "defender_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.92,
+          "y": 0.58
+        },
+        "number": 5,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "delivery",
+        "kind": "pass",
+        "from": {
+          "x": 0.8,
+          "y": 0.09
+        },
+        "to": {
+          "x": 0.95,
+          "y": 0.62
+        },
+        "marker_id": "crosser",
+        "order": 1
+      },
+      {
+        "arrow_id": "near_post_run",
+        "kind": "movement",
+        "from": {
+          "x": 0.87,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.95,
+          "y": 0.43
+        },
+        "marker_id": "target_1",
+        "order": 1
+      },
+      {
+        "arrow_id": "far_post_run",
+        "kind": "movement",
+        "from": {
+          "x": 0.86,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.94,
+          "y": 0.66
+        },
+        "marker_id": "target_2",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "cross_origin",
+        "label": "cross origin (zones 1-3)",
+        "polygon": [
+          {
+            "x": 0.625,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0.375
+          },
+          {
+            "x": 0.85,
+            "y": 0.225
+          },
+          {
+            "x": 0.625,
+            "y": 0.225
+          }
+        ]
+      },
+      {
+        "zone_id": "cross_target",
+        "label": "path must cross",
+        "polygon": [
+          {
+            "x": 0.85,
+            "y": 0.375
+          },
+          {
+            "x": 1,
+            "y": 0.375
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 0.85,
+            "y": 1
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cross_sb ON match M:\n  c : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff])\n      WHERE zone(c.start) IN CrossOrigin(side(c))\n      AND   intersects(path(c), CrossTarget(side(c)))\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "pass_type_not": [
+              "Corner",
+              "Throw-in",
+              "Goal Kick",
+              "Kick Off"
+            ]
+          }
+        }
+      ],
+      "conditions": [
+        "wide = abs(c.start.y - 40); origin is zone 1 or 2: c.start.x >= origin_min_x and wide >= origin_min_wide",
+        "or zone 3: c.start.x >= box_line_x and wide >= triangle_goal_line_wide + (120 - c.start.x) * (origin_min_wide - triangle_goal_line_wide) / (120 - box_line_x)",
+        "path(c) intersects the rectangle x >= box_line_x, lateral from the far touchline to target_past_centre past the middle on the passer's side"
+      ],
+      "returns": "clip(c - 3s, c + 4s)"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "Corners start in zone 2 but the earlier attempt found they are never flagged; excluding restarts is observed, not written in the spec.",
+      "The earlier attempt also needed feet-only, a 10-unit minimum length and no through balls to reach F1 0.82. Are those part of StatsBomb's labelling or annotator habit?"
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "pass.cross",
+    "results": [],
+    "notes": "Zones digitised from the Appendix 6 diagram using the penalty box (44 x 18 units) as the scale, so edges may be off by about a unit. StatsBomb judges the delivery path, not where the ball lands, which is where a tracking-based cross would disagree (a Tier C pair to add)."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": []
+}

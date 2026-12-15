@@ -1,0 +1,200 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "switch_sb",
+  "title": "Switch of play (StatsBomb)",
+  "family": "passing_combination",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A pass that moves the ball at least 40 units across the width of the pitch (half of the 80-unit width), measured as the difference between its start and end y. Pass type, height, length and outcome don't matter.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.27, Pass attributes: switch",
+        "quote": "A switch is any pass that travels more than 40 yards of the width of the pitch."
+      }
+    ],
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player changing the point of attack."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Intended target on the far side."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "min_lateral",
+        "comparator": "gte",
+        "value": 40,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "A switch is any pass that travels more than 40 yards of the width of the pitch.",
+      "source_register": "provider_spec",
+      "origin": "cited",
+      "citation": {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.27, Pass attributes: switch",
+        "quote": "A switch is any pass that travels more than 40 yards of the width of the pitch."
+      }
+    },
+    {
+      "text": "When they all shift across to the ball, hit the diagonal to the far winger and change the point of attack.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Lovely switch, right across the pitch onto the full-back's chest.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Passes whose sideways travel is at least half the pitch width, whatever the type or outcome.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Half the pitch width or more in one pass, completed or not. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.48,
+          "y": 0.14
+        },
+        "number": 6,
+        "participant": "passer",
+        "label": "passer"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.49,
+          "y": 0.16
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.66,
+          "y": 0.88
+        },
+        "number": 3,
+        "participant": "receiver",
+        "label": "receiver"
+      },
+      {
+        "marker_id": "opp_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.55,
+          "y": 0.22
+        },
+        "number": 8,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "opp_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.58,
+          "y": 0.35
+        },
+        "number": 10,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "opp_3",
+        "team": "opponent",
+        "at": {
+          "x": 0.6,
+          "y": 0.48
+        },
+        "number": 6,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "switch",
+        "kind": "pass",
+        "from": {
+          "x": 0.48,
+          "y": 0.14
+        },
+        "to": {
+          "x": 0.66,
+          "y": 0.86
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN switch_sb ON match M:\n  s : event(type = Pass, team = US)\n      WHERE abs(s.end.y - s.start.y) >= 40\nRETURN clip(s.t - 2s, s.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "s",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "abs(s.end.y - s.start.y) >= min_lateral"
+      ],
+      "returns": "clip(s - 2s, s + 4s)"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "The spec says 'more than 40 yards' in one column and 'at least 50% of the pitch' in another. The earlier attempt matched the flag exactly with at least 40, so the definition uses that."
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "pass.switch",
+    "results": [],
+    "notes": "The flag is a derived attribute: a fixed function of the recorded coordinates. The earlier attempt matched it exactly, so a perfect score here shows the derivation rule, not recognition quality. Kept as the easy end of the Tier A range."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": []
+}

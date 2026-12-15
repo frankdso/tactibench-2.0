@@ -1,0 +1,280 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cutback_sb",
+  "title": "Cutback (StatsBomb)",
+  "family": "passing_combination",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A low or ground pass that starts in zone A and ends in zone B, on either side of the pitch. Read off the spec's diagram for the side with y above 40: zone A is x 114-120, y 50-80 (from the six-yard line out to the touchline); zone B is x 102-114, y 30-62 (from the far six-yard line to the near edge of the box). Mirror for the other side.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.38, Appendix 5: Cutback",
+        "quote": "Cutbacks are low or ground passes that originate in zone A (on either side of the pitch) and end in zone B."
+      }
+    ],
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who reached the byline."
+      },
+      {
+        "name": "runner",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Teammate arriving to meet the pull-back."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "zone_a_min_x",
+        "comparator": "gte",
+        "value": 114,
+        "unit": "sb_units"
+      },
+      {
+        "name": "zone_a_min_wide",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "sb_units"
+      },
+      {
+        "name": "zone_b_min_x",
+        "comparator": "gte",
+        "value": 102,
+        "unit": "sb_units"
+      },
+      {
+        "name": "zone_b_far_side",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "sb_units"
+      },
+      {
+        "name": "zone_b_near_side",
+        "comparator": "lte",
+        "value": 22,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Added if the pass was a \"cut back\" (ball passed low backwards, within the opposition's penalty box).",
+      "source_register": "provider_spec",
+      "origin": "cited",
+      "citation": {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.27, Pass attributes: cut_back",
+        "quote": "Added if the pass was a \"cut back\" (ball passed low backwards, within the opposition's penalty box)."
+      }
+    },
+    {
+      "text": "Get to the byline, then pull it back along the floor for the runner arriving at the spot.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He's got to the byline, cuts it back, and there's nobody arriving.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Non-lofted passes from the last six units of the pitch that go at least two units backwards and finish in the box.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "From within 6 units of the byline, pulled back into the box for a runner. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.965,
+          "y": 0.27
+        },
+        "number": 11,
+        "participant": "passer",
+        "label": "passer"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.968,
+          "y": 0.29
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.83,
+          "y": 0.48
+        },
+        "number": 8,
+        "participant": "runner",
+        "label": "runner"
+      },
+      {
+        "marker_id": "defender_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.97,
+          "y": 0.42
+        },
+        "number": 4,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "defender_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.95,
+          "y": 0.55
+        },
+        "number": 5,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "pull_back",
+        "kind": "pass",
+        "from": {
+          "x": 0.965,
+          "y": 0.27
+        },
+        "to": {
+          "x": 0.89,
+          "y": 0.47
+        },
+        "marker_id": "passer",
+        "order": 1
+      },
+      {
+        "arrow_id": "late_run",
+        "kind": "movement",
+        "from": {
+          "x": 0.83,
+          "y": 0.48
+        },
+        "to": {
+          "x": 0.885,
+          "y": 0.475
+        },
+        "marker_id": "runner",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "zone_a",
+        "label": "zone A",
+        "polygon": [
+          {
+            "x": 0.95,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 0.375
+          },
+          {
+            "x": 0.95,
+            "y": 0.375
+          }
+        ]
+      },
+      {
+        "zone_id": "zone_b",
+        "label": "zone B",
+        "polygon": [
+          {
+            "x": 0.85,
+            "y": 0.225
+          },
+          {
+            "x": 0.95,
+            "y": 0.225
+          },
+          {
+            "x": 0.95,
+            "y": 0.625
+          },
+          {
+            "x": 0.85,
+            "y": 0.625
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cutback_sb ON match M:\n  c : event(type = Pass, team = US, height IN [Ground, Low])\n      WHERE zone(c.start) IN CutbackA(side(c))\n      AND   zone(c.end) IN CutbackB(side(c))\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "height": [
+              "Ground Pass",
+              "Low Pass"
+            ]
+          }
+        }
+      ],
+      "conditions": [
+        "c.start.x >= zone_a_min_x and abs(c.start.y - 40) >= zone_a_min_wide",
+        "zone_b_min_x <= c.end.x < zone_a_min_x",
+        "lateral of c.end from the middle, positive toward the passer's side, is between -zone_b_far_side and zone_b_near_side"
+      ],
+      "returns": "clip(c - 3s, c + 4s)"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "The earlier attempt's tuned rule (start x >= 114, at least 2 units backwards, ends in the box, not high) reached F1 0.90. Does the spec's zone rule do as well?"
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "pass.cut_back",
+    "results": [],
+    "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small (about 230 flags across both tournaments), so report counts with rates. Most cutbacks are also crosses, so this entry is linked to cross_sb and must stay on the same side of any split."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "cross_sb"
+  ]
+}

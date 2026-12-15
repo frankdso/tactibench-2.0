@@ -1,0 +1,300 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "counterattack_sb",
+  "title": "Counterattack (StatsBomb)",
+  "family": "transition",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A possession that started with an open-play turnover outside the counter-attacking team's final third (x under 80), was at least 75% direct towards goal, and travelled at least 18 yards (units) towards goal. StatsBomb derives this rather than collecting it, using its own possession chain metrics for directness.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.10, General attributes: play_pattern 6 / From Counter",
+        "quote": "The possession started with an open play turnover outside the counter-attacking team's final third."
+      }
+    ],
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who wins the ball back."
+      },
+      {
+        "name": "attackers",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Players carrying the attack forward."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "max_regain_x",
+        "comparator": "lt",
+        "value": 80,
+        "unit": "sb_units"
+      },
+      {
+        "name": "min_directness",
+        "comparator": "gte",
+        "value": 0.75,
+        "unit": "fraction"
+      },
+      {
+        "name": "min_advance",
+        "comparator": "gte",
+        "value": 18,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "The possession was at least 75% direct towards goal (as measured by our possession chain metrics)",
+      "source_register": "provider_spec",
+      "origin": "cited",
+      "citation": {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.10, General attributes: play_pattern 6 / From Counter",
+        "quote": "The possession was at least 75% direct towards goal (as measured by our possession chain metrics)"
+      }
+    },
+    {
+      "text": "Win it in our half and go: first pass forward, runners beyond the ball, no sideways passing.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They've won it on the edge of their own box and they're away on the break.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Possessions starting from an open-play regain outside the final third that move mostly forward and gain at least 18 units.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Regain deep, then straight up the pitch. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.32,
+          "y": 0.55
+        },
+        "number": 6,
+        "participant": "regainer",
+        "label": "regainer"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.33,
+          "y": 0.57
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "runner_1",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.3
+        },
+        "number": 11,
+        "participant": "attackers",
+        "label": null
+      },
+      {
+        "marker_id": "runner_2",
+        "team": "us",
+        "at": {
+          "x": 0.5,
+          "y": 0.65
+        },
+        "number": 9,
+        "participant": "attackers",
+        "label": null
+      },
+      {
+        "marker_id": "opp_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.3,
+          "y": 0.5
+        },
+        "number": 8,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "opp_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.62,
+          "y": 0.45
+        },
+        "number": 4,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "opp_3",
+        "team": "opponent",
+        "at": {
+          "x": 0.64,
+          "y": 0.62
+        },
+        "number": 5,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "carry",
+        "kind": "movement",
+        "from": {
+          "x": 0.32,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.46,
+          "y": 0.52
+        },
+        "marker_id": "regainer",
+        "order": 1
+      },
+      {
+        "arrow_id": "release",
+        "kind": "pass",
+        "from": {
+          "x": 0.46,
+          "y": 0.52
+        },
+        "to": {
+          "x": 0.7,
+          "y": 0.33
+        },
+        "marker_id": null,
+        "order": 2
+      },
+      {
+        "arrow_id": "break_run_1",
+        "kind": "movement",
+        "from": {
+          "x": 0.45,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.7,
+          "y": 0.33
+        },
+        "marker_id": "runner_1",
+        "order": 1
+      },
+      {
+        "arrow_id": "break_run_2",
+        "kind": "movement",
+        "from": {
+          "x": 0.5,
+          "y": 0.65
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.55
+        },
+        "marker_id": "runner_2",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "regain_zone",
+        "label": "regain outside attacking third",
+        "polygon": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 0.667,
+            "y": 0
+          },
+          {
+            "x": 0.667,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 1
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN counterattack_sb ON match M:\n  r : regain(team = US, phase = OpenPlay) WHERE r.loc.x < 80;\n  q : possession_after(r)\n      WHERE directness(q) >= 0.75\n      AND   max_x(q) - r.loc.x >= 18\nRETURN clip(r.t - 2s, end(q));",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us",
+            "phase": "open_play"
+          }
+        },
+        {
+          "name": "q",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "starts_with": "r"
+          }
+        }
+      ],
+      "conditions": [
+        "r.x < max_regain_x",
+        "forward_travel(q) / total_travel(q) >= min_directness",
+        "max_x(q) - r.x >= min_advance"
+      ],
+      "returns": "clip(r - 2s, end(q))"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "StatsBomb's possession chain directness metric isn't published. This entry measures it as forward travel over total on-ball travel; is that close enough?",
+      "Is directness measured over carries and passes, or passes only?"
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "From Counter",
+    "results": [],
+    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": []
+}

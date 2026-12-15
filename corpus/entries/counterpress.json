@@ -4,181 +4,202 @@
   "title": "Counterpress",
   "family": "pressing",
   "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A pressing action (Pressure, Dribbled Past, 50/50, Duel, Block, Interception, or a Foul Committed that isn't an offensive foul) by the team that has just lost the ball, within 5 seconds on the game clock of an open-play turnover. The turnover is timed from the opponent gaining control (completed pass, carry, dribble, shot, successful ball receipt, ball recovery or won interception). Restarts are not turnovers.",
     "citations": [
       {
-        "locator": "Event specification: counterpress attribute on Pressure events",
-        "quote": null,
-        "source_id": "statsbomb_spec"
-      },
-      {
-        "locator": "Section 5, Background: why a language",
-        "quote": "counterpress = pressure within 5 s of an open-play turnover",
-        "source_id": "carleton_program_2026"
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.2, Event Data Updates: counterpress",
+        "quote": "These are pressing actions within 5 seconds of an open play turnover."
       }
     ],
-    "coordinate_convention": "statsbomb_120x80",
     "participants": [
       {
-        "cardinality": "1+",
-        "description": "Player from the team that just lost possession who applies the pressure action.",
         "name": "presser",
-        "team": "us"
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Player from the team that just lost the ball."
       },
       {
-        "cardinality": "1",
-        "description": "Opponent in possession immediately after the turnover.",
         "name": "carrier",
-        "team": "opponent"
-      }
-    ],
-    "text": "A pressure action by the team that has just lost possession, applied within five seconds of an open-play turnover. The window runs on the game clock from the turnover event. Set-piece restarts are excluded because the turnover must occur in open play.",
-    "thresholds": [
-      {
-        "comparator": "lte",
-        "name": "press_window",
-        "unit": "seconds",
-        "value": 5.0
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent who has just gained control."
       }
     ],
     "time_window": {
-      "anchor": "the open-play turnover that ended our possession",
+      "duration": 5,
       "clock": "game_clock",
-      "duration": 5.0
-    }
+      "anchor": "the opponent gaining control in open play"
+    },
+    "thresholds": [
+      {
+        "name": "press_window",
+        "comparator": "lte",
+        "value": 5,
+        "unit": "seconds"
+      }
+    ]
   },
   "phrasings": [
     {
-      "text": "A pressure action occurring within five seconds of an open-play turnover.",
+      "text": "These are pressing actions within 5 seconds of an open play turnover.",
       "source_register": "provider_spec",
       "origin": "cited",
       "citation": {
-        "locator": "Event specification: counterpress",
-        "quote": null,
-        "source_id": "statsbomb_spec"
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.2, Event Data Updates: counterpress",
+        "quote": "These are pressing actions within 5 seconds of an open play turnover."
       }
     },
     {
-      "text": "The instant we lose the ball, the nearest players close the carrier down rather than dropping into shape.",
+      "text": "The moment they win it, the nearest two go straight at the ball instead of dropping into shape.",
       "source_register": "coaching",
-      "origin": "written"
+      "origin": "llm_assisted"
     },
     {
-      "text": "They give it away and go straight back after it, no time to settle.",
+      "text": "They give it away and they're right back on him, no time to settle.",
       "source_register": "broadcast",
-      "origin": "written"
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Defensive actions by the side that lost the ball in the first five seconds after the opponent gains control in open play.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
     }
   ],
   "sketch": {
-    "arrows": [
-      {
-        "arrow_id": "press_run_1",
-        "from": {
-          "x": 0.52,
-          "y": 0.46
-        },
-        "kind": "movement",
-        "marker_id": "presser_1",
-        "order": 1,
-        "to": {
-          "x": 0.585,
-          "y": 0.49
-        }
-      },
-      {
-        "arrow_id": "press_run_2",
-        "from": {
-          "x": 0.5,
-          "y": 0.6
-        },
-        "kind": "movement",
-        "marker_id": "presser_2",
-        "order": 1,
-        "to": {
-          "x": 0.575,
-          "y": 0.55
-        }
-      }
-    ],
-    "caption": "Within five seconds of losing the ball, the nearest players press the new carrier. Frame: we attack left to right.",
+    "caption": "Within five seconds of the opponent gaining the ball, the nearest players press the new carrier. Frame: we attack left to right.",
     "markers": [
       {
+        "marker_id": "presser_1",
+        "team": "us",
         "at": {
           "x": 0.52,
           "y": 0.46
         },
-        "label": "presser",
-        "marker_id": "presser_1",
         "number": 8,
         "participant": "presser",
-        "team": "us"
+        "label": "presser"
       },
       {
+        "marker_id": "presser_2",
+        "team": "us",
         "at": {
           "x": 0.5,
           "y": 0.6
         },
-        "label": null,
-        "marker_id": "presser_2",
         "number": 6,
         "participant": "presser",
-        "team": "us"
+        "label": null
       },
       {
+        "marker_id": "carrier",
+        "team": "opponent",
         "at": {
           "x": 0.6,
           "y": 0.5
         },
-        "label": "carrier",
-        "marker_id": "carrier",
         "number": 5,
         "participant": "carrier",
-        "team": "opponent"
+        "label": "carrier"
       },
       {
+        "marker_id": "ball",
+        "team": "ball",
         "at": {
           "x": 0.605,
           "y": 0.52
         },
-        "label": null,
-        "marker_id": "ball",
         "number": null,
         "participant": null,
-        "team": "ball"
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "press_run_1",
+        "kind": "movement",
+        "from": {
+          "x": 0.52,
+          "y": 0.46
+        },
+        "to": {
+          "x": 0.585,
+          "y": 0.49
+        },
+        "marker_id": "presser_1",
+        "order": 1
+      },
+      {
+        "arrow_id": "press_run_2",
+        "kind": "movement",
+        "from": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.575,
+          "y": 0.55
+        },
+        "marker_id": "presser_2",
+        "order": 1
       }
     ],
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterpress ON match M:\n  t : turnover(team = US, phase = OpenPlay);\n  p : event(type = Pressure, team = US)\n      WHERE gameclock(p) - gameclock(t) <= 5s\nRETURN clip(t.t - 2s, p.t + 3s);",
+    "pitchql": "PATTERN counterpress ON match M:\n  g : gain(team = OPP, phase = OpenPlay);\n  p : event(type IN [Pressure, DribbledPast, FiftyFifty, Duel, Block, Interception, FoulCommitted], not offensive, team = US)\n      WHERE gameclock(p) - gameclock(g) <= 5s\nRETURN clip(g.t - 2s, p.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "t",
+          "name": "g",
           "source": "derived",
           "match": {
-            "kind": "turnover",
-            "team": "us",
-            "phase": "open_play"
+            "kind": "gain",
+            "team": "opponent",
+            "phase": "open_play",
+            "gain_events": [
+              "Pass complete",
+              "Carry",
+              "Dribble complete",
+              "Shot",
+              "Ball Receipt complete",
+              "Ball Recovery",
+              "Interception won"
+            ]
           }
         },
         {
           "name": "p",
           "source": "event",
           "match": {
-            "type": "Pressure",
-            "team": "us"
+            "type": [
+              "Pressure",
+              "Dribbled Past",
+              "50/50",
+              "Duel",
+              "Block",
+              "Interception",
+              "Foul Committed"
+            ],
+            "team": "us",
+            "foul_offensive": false
           }
         }
       ],
       "conditions": [
-        "gameclock(p) - gameclock(t) <= press_window"
+        "gameclock(p) - gameclock(g) <= press_window",
+        "p after g"
       ],
-      "returns": "clip(t - 2s, p + 3s)"
+      "returns": "clip(g - 2s, p + 3s)"
     },
     "status": "specification_reviewed",
     "evaluator": null,
-    "open_questions": []
+    "open_questions": [
+      "The spec says the window follows an open play turnover but not which moment of it. The earlier attempt found flags line up with the opponent gaining control, so the clock starts there."
+    ]
   },
   "evidence": {
     "tier": "A",
@@ -192,7 +213,7 @@
     ],
     "provider_flag": "counterpress",
     "results": [],
-    "notes": "Tier A target: reproduce the provider flag from raw primitives (turnover and Pressure events plus the game clock). The flag itself must never enter the rule. Flags and primitives share a provider, so agreement measures specification conformance, not independent recognition of the physical event. Not yet executed: no evaluator exists, so no agreement figure is claimed."
+    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition."
   },
   "review": {
     "status": "draft",

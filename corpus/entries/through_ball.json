@@ -1,0 +1,253 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "through_ball",
+  "title": "Through ball (StatsBomb)",
+  "family": "passing_combination",
+  "definition": {
+    "coordinate_convention": "statsbomb_120x80",
+    "text": "A forward pass of at least 10 units that starts in front of the deepest visible opposing outfield players and ends behind them, passing between two of them, at the moment of the pass as seen in the 360 freeze frame.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.28, Pass attributes: technique 108 / Through Ball",
+        "quote": "Pass cuts last line of defence"
+      },
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "StatsBomb Open Data Specification v1.1, p.2, Event Data Updates: technique added, through_ball deprecated",
+        "quote": null
+      },
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Open Data 360 Frames v1.0.0, freeze_frame and visible_area",
+        "quote": null
+      }
+    ],
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player playing the ball through."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Runner the ball is played into."
+      },
+      {
+        "name": "defenders",
+        "team": "opponent",
+        "cardinality": ">=2",
+        "description": "Deepest visible outfield opponents the pass goes between."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "min_forward",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "sb_units"
+      },
+      {
+        "name": "defenders_split",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "count"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "A pass that cuts the last line of defence.",
+      "source_register": "provider_spec",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Their back line is high, so slide it between the centre-backs for the striker to run onto.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Threaded through, right between the two centre-halves, and he's away.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Forward passes of ten units or more that start in front of the last visible defenders and finish behind them, between two of them.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Played from in front of the back line to behind it, between two defenders. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "number": 10,
+        "participant": "passer",
+        "label": "passer"
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.61,
+          "y": 0.52
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.74,
+          "y": 0.34
+        },
+        "number": 9,
+        "participant": "receiver",
+        "label": "receiver"
+      },
+      {
+        "marker_id": "cb_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.77,
+          "y": 0.43
+        },
+        "number": 4,
+        "participant": "defenders",
+        "label": null
+      },
+      {
+        "marker_id": "cb_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.77,
+          "y": 0.57
+        },
+        "number": 5,
+        "participant": "defenders",
+        "label": null
+      },
+      {
+        "marker_id": "fb_1",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.22
+        },
+        "number": 2,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "fb_2",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.78
+        },
+        "number": 3,
+        "participant": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "through_pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.87,
+          "y": 0.5
+        },
+        "marker_id": "passer",
+        "order": 1
+      },
+      {
+        "arrow_id": "run_in_behind",
+        "kind": "movement",
+        "from": {
+          "x": 0.74,
+          "y": 0.34
+        },
+        "to": {
+          "x": 0.86,
+          "y": 0.48
+        },
+        "marker_id": "receiver",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN through_ball ON match M:\n  t : event(type = Pass, team = US)\n      WHERE t.end.x - t.start.x >= 10\n      AND   count(opponents(t.freeze_frame) WHERE x > t.start.x AND x < t.end.x\n                  AND between_lateral(t.path)) >= 2\nRETURN clip(t.t - 2s, t.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "t",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        },
+        {
+          "name": "f",
+          "source": "derived",
+          "match": {
+            "kind": "freeze_frame",
+            "of": "t",
+            "players": "visible opponents, outfield"
+          }
+        }
+      ],
+      "conditions": [
+        "t.end.x - t.start.x >= min_forward",
+        "count(f.players where t.start.x < x < t.end.x and path(t) passes between them) >= defenders_split"
+      ],
+      "returns": "clip(t - 2s, t + 4s)"
+    },
+    "status": "specification_reviewed",
+    "evaluator": null,
+    "open_questions": [
+      "What does 'passes between them' mean when only one of the two defenders is visible in the freeze frame?",
+      "Is the 10-unit forward minimum right? It is proposed, not taken from the spec."
+    ]
+  },
+  "evidence": {
+    "tier": "A",
+    "availability": "provider_labels",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [
+      "FIFA World Cup 2022",
+      "UEFA Euro 2020"
+    ],
+    "provider_flag": "Through Ball",
+    "results": [],
+    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule must not read technique. Needs 360 freeze frames, which both tournaments have, but they only show players visible on the broadcast, so some defenders will be missing."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": []
+}
