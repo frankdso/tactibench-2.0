@@ -49,18 +49,15 @@
     },
     {
       "text": "Find the free man in the box and let him get the shot off first time if he can.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "Good ball in, he gets a shot away, but it's straight at the keeper.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Completed passes directly followed by a non-scoring shot from the receiver, with nobody else touching the ball.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

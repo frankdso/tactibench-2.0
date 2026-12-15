@@ -73,18 +73,15 @@
     },
     {
       "text": "Get to the byline, then pull it back along the floor for the runner arriving at the spot.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "He's got to the byline, cuts it back, and there's nobody arriving.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Non-lofted passes from the last six units of the pitch that go at least two units backwards and finish in the box.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

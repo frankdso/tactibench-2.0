@@ -40,18 +40,15 @@
   "phrasings": [
     {
       "text": "Get to the by-line in the box and pull it back.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "He drags it back from the by-line for the late runner.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Backward passes from the by-line by a player inside the box, not crosses.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

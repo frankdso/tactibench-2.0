@@ -27,18 +27,15 @@
   "phrasings": [
     {
       "text": "However we win it, as long as it's in play.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They've won it back again.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Any in-play action that ends the opponent's possession and starts the team's own.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

@@ -61,18 +61,15 @@
     },
     {
       "text": "Win it in our half and go: first pass forward, runners beyond the ball, no sideways passing.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They've won it on the edge of their own box and they're away on the break.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Possessions starting from an open-play regain outside the final third that move mostly forward and gain at least 18 units.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

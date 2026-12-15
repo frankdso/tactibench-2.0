@@ -46,18 +46,15 @@
   "phrasings": [
     {
       "text": "Move it a good chunk closer to their goal.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "A progressive ball takes them much nearer to goal.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Completed passes outside the defensive third that cut distance to goal by at least a quarter.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

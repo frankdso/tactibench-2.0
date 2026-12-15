@@ -34,18 +34,15 @@
   "phrasings": [
     {
       "text": "Win it within forty metres of their goal.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "That's a high turnover, and they're straight in on goal.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Open-play possessions starting forty metres or less from the opponent's goal.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

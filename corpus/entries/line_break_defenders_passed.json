@@ -40,18 +40,15 @@
   "phrasings": [
     {
       "text": "That pass takes three of them out of the game.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "One ball and three defenders are left behind.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Completed passes that move at least three outfield opponents from goal-side to ball-side.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

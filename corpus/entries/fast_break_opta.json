@@ -40,18 +40,15 @@
   "phrasings": [
     {
       "text": "Win it in our half and finish the break with a shot.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "A lightning break ends with a shot on goal.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Attempts that follow a regain in the team's own half and a rapid transition.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

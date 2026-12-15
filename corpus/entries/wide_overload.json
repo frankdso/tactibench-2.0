@@ -64,18 +64,15 @@
   "phrasings": [
     {
       "text": "Get numbers to the ball side: if it's out wide, we want two spare bodies there.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They've flooded that flank, four of them against two defenders.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Local numerical superiority of two or more players within 15 m of the ball in a wide attacking zone.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

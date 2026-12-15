@@ -10,7 +10,7 @@ SCHEMA_VERSION = "2.0"
 Family = Literal["pressing", "transition", "passing_combination", "spatial_run", "other"]
 Team = Literal["us", "opponent", "either"]
 Register = Literal["provider_spec", "coaching", "academic", "broadcast", "analyst"]
-Origin = Literal["cited", "written", "llm_assisted"]
+Origin = Literal["cited", "written"]
 Unit = Literal["seconds", "metres", "sb_units", "count", "degrees", "fraction", "m_per_s"]
 Comparator = Literal["lt", "lte", "gt", "gte", "eq"]
 Convention = Literal["statsbomb_120x80", "metres_105x68"]
@@ -109,7 +109,7 @@ class Audit(Strict):
 class Phrasing(Strict):
     text: str = Field(min_length=10)
     source_register: Register
-    origin: Origin
+    origin: Optional[Origin] = None
     citation: Optional[Citation] = None
     audit: Optional[Audit] = None
 

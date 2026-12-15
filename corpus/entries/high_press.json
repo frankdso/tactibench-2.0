@@ -70,18 +70,15 @@
   "phrasings": [
     {
       "text": "When their centre-backs have it, we go: two on the ball, the rest push up past halfway.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They're pressing really high here, bodies right up on the back line as they try to play out.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Sustained high pressure: five or more outfielders in the opposition half with two near the ball during the opponent's build-up.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

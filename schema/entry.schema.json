@@ -516,13 +516,20 @@
           "type": "string"
         },
         "origin": {
-          "enum": [
-            "cited",
-            "written",
-            "llm_assisted"
+          "anyOf": [
+            {
+              "enum": [
+                "cited",
+                "written"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
           ],
-          "title": "Origin",
-          "type": "string"
+          "default": null,
+          "title": "Origin"
         },
         "citation": {
           "anyOf": [
@@ -549,8 +556,7 @@
       },
       "required": [
         "text",
-        "source_register",
-        "origin"
+        "source_register"
       ],
       "title": "Phrasing",
       "type": "object"

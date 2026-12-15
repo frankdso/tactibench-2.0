@@ -49,18 +49,15 @@
     },
     {
       "text": "When they all shift across to the ball, hit the diagonal to the far winger and change the point of attack.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "Lovely switch, right across the pitch onto the full-back's chest.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Passes whose sideways travel is at least half the pitch width, whatever the type or outcome.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

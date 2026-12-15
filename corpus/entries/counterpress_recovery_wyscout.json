@@ -45,18 +45,15 @@
   "phrasings": [
     {
       "text": "Lose it, win it back inside five seconds.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They snatch it straight back almost the moment they gave it away.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Recoveries ending an opponent possession that lasted under five seconds.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

@@ -58,18 +58,15 @@
   "phrasings": [
     {
       "text": "Drop in, stay tight: nine of us inside forty metres, no more than thirty from back to front.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They've parked it deep now, everybody behind the ball and very little space between the lines.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Deep, compact defensive organisation: nine outfielders within 40 m of goal and a 30 m block length.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

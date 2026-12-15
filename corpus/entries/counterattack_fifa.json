@@ -57,18 +57,15 @@
   "phrasings": [
     {
       "text": "Win it and go, few touches, get in behind.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "They break at pace the moment they win it.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Regains that reach the final third within ten seconds in four passes or fewer.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

@@ -49,18 +49,15 @@
     },
     {
       "text": "Near-post runner, two attacking the middle, one on the edge for anything cleared.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "Corner swung in, cleared, and they keep it alive on the edge of the box.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Every event in a possession whose first action is a corner kick.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

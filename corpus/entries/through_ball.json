@@ -61,23 +61,19 @@
   "phrasings": [
     {
       "text": "A pass that cuts the last line of defence.",
-      "source_register": "provider_spec",
-      "origin": "llm_assisted"
+      "source_register": "provider_spec"
     },
     {
       "text": "Their back line is high, so slide it between the centre-backs for the striker to run onto.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "Threaded through, right between the two centre-halves, and he's away.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Forward passes of ten units or more that start in front of the last visible defenders and finish behind them, between two of them.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

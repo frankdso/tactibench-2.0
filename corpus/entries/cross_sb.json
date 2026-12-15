@@ -68,23 +68,19 @@
   "phrasings": [
     {
       "text": "A pass from a wide area into the penalty area.",
-      "source_register": "provider_spec",
-      "origin": "llm_assisted"
+      "source_register": "provider_spec"
     },
     {
       "text": "Get it wide in the final third and whip it across the box, even if it ends up over everyone.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "Ball in from the right, across the face of goal, and nobody gets a touch.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Foot-played deliveries from wide in the final quarter whose path crosses the penalty area, judged on the delivery, not where the ball lands.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

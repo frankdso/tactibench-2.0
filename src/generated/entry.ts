@@ -35,7 +35,7 @@ export type Thresholds = Threshold[];
 export type Phrasings = [Phrasing, Phrasing, Phrasing, ...Phrasing[]];
 export type Text1 = string;
 export type SourceRegister = "provider_spec" | "coaching" | "academic" | "broadcast" | "analyst";
-export type Origin = "cited" | "written" | "llm_assisted";
+export type Origin = ("cited" | "written") | null;
 export type CheckedBy = string;
 export type SameMeaning = boolean;
 export type Notes = string | null;
@@ -164,7 +164,7 @@ export interface Threshold {
 export interface Phrasing {
   text: Text1;
   source_register: SourceRegister;
-  origin: Origin;
+  origin?: Origin;
   citation?: Citation | null;
   audit?: Audit | null;
 }

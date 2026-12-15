@@ -173,12 +173,9 @@ function Phrasings({
           <div className="phrasing" key={phrasing.text}>
             <span className="phrasing-register">
               {phrasing.source_register.replace(/_/g, ' ')}
-              {' · '}
-              {phrasing.origin === 'cited'
-                ? (sources[phrasing.citation!.source_id]?.title ?? phrasing.citation!.source_id)
-                : phrasing.origin === 'llm_assisted'
-                  ? 'LLM-assisted'
-                  : 'written by us'}
+              {phrasing.origin === 'cited' &&
+                ` · ${sources[phrasing.citation!.source_id]?.title ?? phrasing.citation!.source_id}`}
+              {phrasing.origin === 'written' && ' · written by us'}
             </span>
             <p className="phrasing-text">{phrasing.text}</p>
           </div>

@@ -40,18 +40,15 @@
   "phrasings": [
     {
       "text": "Overlap and get the ball round the outside.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "He finds the overlapping full-back racing down the line.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Overlapping runs that are followed by a pass from the carrier to the runner within four seconds.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

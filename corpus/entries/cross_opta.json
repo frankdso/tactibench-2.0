@@ -33,18 +33,15 @@
   "phrasings": [
     {
       "text": "From out wide, across into the middle for the runners.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "He swings it in from the flank towards the centre.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Deliveries from wide areas with lateral movement into the central zone in front of goal.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {

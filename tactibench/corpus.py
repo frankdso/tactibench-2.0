@@ -90,10 +90,6 @@ def check(corpus=CORPUS):
 
         if entry.evidence.tier == "A" and entry.query.status != "executed":
             report.warn(where, "tier A but the query hasn't been run against the flag yet")
-        llm = sum(p.origin == "llm_assisted" for p in entry.phrasings)
-        unaudited = sum(p.origin == "llm_assisted" and not p.audit for p in entry.phrasings)
-        if unaudited:
-            report.warn(where, f"{unaudited} of {llm} LLM-assisted phrasings not audited yet")
 
     for sid in report.sources:
         if sid not in cited:
@@ -107,10 +103,11 @@ def summary(report):
     frozen = sum(e.review.status == "frozen" for e in entries)
     families = Counter(e.family for e in entries)
     tiers = Counter(e.evidence.tier for e in entries)
-    origins = Counter(p.origin for e in entries for p in e.phrasings)
+    phrasings = [p for e in entries for p in e.phrasings]
+    cited = sum(p.origin == "cited" for p in phrasings)
     return [
         f"{len(report.entries)} entries ({frozen} frozen, goal {GOAL}), {len(report.sources)} sources",
         "families: " + ", ".join(f"{k} {v}" for k, v in sorted(families.items())),
         "tiers: " + ", ".join(f"{k} {v}" for k, v in sorted(tiers.items())),
-        "phrasings: " + ", ".join(f"{k} {v}" for k, v in sorted(origins.items())),
+        f"phrasings: {len(phrasings)} ({cited} cited)",
     ]

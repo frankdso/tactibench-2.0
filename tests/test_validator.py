@@ -89,7 +89,7 @@ def test_reviewed_entry_needs_audited_phrasings():
     fails(data, "not audited")
 
     for p in data["phrasings"]:
-        if p["origin"] != "cited":
+        if p.get("origin") != "cited":
             p["audit"] = {"checked_by": "khush", "same_meaning": True}
     Entry.model_validate(data)
 

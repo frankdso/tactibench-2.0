@@ -58,18 +58,15 @@
   "phrasings": [
     {
       "text": "Winger holds it, full-back goes round the outside, give him the ball on the overlap.",
-      "source_register": "coaching",
-      "origin": "llm_assisted"
+      "source_register": "coaching"
     },
     {
       "text": "And here comes the full-back on the overlap, flying past on the outside.",
-      "source_register": "broadcast",
-      "origin": "llm_assisted"
+      "source_register": "broadcast"
     },
     {
       "text": "Overlapping run: a teammate moves from behind to ahead of the ball carrier on the outside channel within four seconds.",
-      "source_register": "analyst",
-      "origin": "llm_assisted"
+      "source_register": "analyst"
     }
   ],
   "sketch": {
