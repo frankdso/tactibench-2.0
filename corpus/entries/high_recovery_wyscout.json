@@ -146,8 +146,8 @@
       ],
       "returns": "clip(r - 3s, r + 5s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "The glossary gives thirds but not their boundaries in metres; equal thirds of the pitch length are assumed.",
       "Wyscout's recovery includes tackles and interceptions, StatsBomb's Ball Recovery event doesn't; on StatsBomb data the recovery has to be rebuilt from possession changes."
@@ -163,7 +163,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with high_turnover_opta: Wyscout grades by thirds of the pitch, Opta by a 40 m distance from goal. On a 105 m pitch the final third starts 35 m from the goal line, so Wyscout's zone is smaller, and Opta's is not a straight line if 'from goal' means radial distance. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with high_turnover_opta: Wyscout grades by thirds of the pitch, Opta by a 40 m distance from goal. On a 105 m pitch the final third starts 35 m from the goal line, so Wyscout's zone is smaller, and Opta's is not a straight line if 'from goal' means radial distance. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage on StatsBomb possession boundaries, with thirds at 40 and 80 SB units.",
+    "overlaps": [
+      {
+        "other": "high_turnover_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 139,
+        "other_count": 126,
+        "pool": 3151,
+        "both": 101,
+        "jaccard": 0.616,
+        "kappa": 0.752,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "high_turnover_opta (goal-line reading)",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 139,
+        "other_count": 243,
+        "pool": 3151,
+        "both": 139,
+        "jaccard": 0.572,
+        "kappa": 0.712,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

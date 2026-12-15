@@ -241,6 +241,14 @@
           ],
           "default": null
         },
+        "overlaps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Overlap"
+          },
+          "title": "Overlaps",
+          "type": "array"
+        },
         "notes": {
           "anyOf": [
             {
@@ -355,6 +363,101 @@
         "at"
       ],
       "title": "Marker",
+      "type": "object"
+    },
+    "Overlap": {
+      "additionalProperties": false,
+      "description": "How often this definition and a rival one pick the same items on the same matches (Tier C).",
+      "properties": {
+        "other": {
+          "title": "Other",
+          "type": "string"
+        },
+        "split": {
+          "title": "Split",
+          "type": "string"
+        },
+        "matches": {
+          "minimum": 1,
+          "title": "Matches",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "pool": {
+          "minimum": 0,
+          "title": "Pool",
+          "type": "integer"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "other_count": {
+          "minimum": 0,
+          "title": "Other Count",
+          "type": "integer"
+        },
+        "both": {
+          "minimum": 0,
+          "title": "Both",
+          "type": "integer"
+        },
+        "jaccard": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Jaccard"
+        },
+        "kappa": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kappa"
+        },
+        "results_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Results File"
+        }
+      },
+      "required": [
+        "other",
+        "split",
+        "matches",
+        "unit",
+        "pool",
+        "count",
+        "other_count",
+        "both"
+      ],
+      "title": "Overlap",
       "type": "object"
     },
     "Participant": {

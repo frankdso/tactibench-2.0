@@ -157,8 +157,8 @@
       ],
       "returns": "clip(t - 3s, t + 4s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "Where is the defensive line: the deepest outfield defender, or the second-deepest player as for offside?",
       "Is 'into the space behind' judged at the pass end point or where the runner reaches it?"
@@ -174,7 +174,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with through_ball and through_ball_opta. Wyscout's needs the defensive line's position, which only 360 frames or tracking give, so on StatsBomb it is limited to the 360 subset. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with through_ball and through_ball_opta. Wyscout's needs the defensive line's position, which only 360 frames or tracking give, so on StatsBomb it is limited to the 360 subset. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, on passes whose 360 frame shows at least 8 outfield defenders; the defensive line is the deepest visible outfield defender. Covers 93% of StatsBomb's through balls but is 26 times as many passes.",
+    "overlaps": [
+      {
+        "other": "through_ball",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 3185,
+        "other_count": 123,
+        "pool": 22694,
+        "both": 114,
+        "jaccard": 0.036,
+        "kappa": 0.059,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "through_ball_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 3185,
+        "other_count": 3709,
+        "pool": 22694,
+        "both": 2004,
+        "jaccard": 0.41,
+        "kappa": 0.507,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

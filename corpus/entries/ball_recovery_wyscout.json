@@ -116,8 +116,8 @@
       ],
       "returns": "clip(p.start - 3s, p.start + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "StatsBomb's possession can survive a brief opponent touch; does Wyscout's recovery need the opponent to have controlled the ball?"
     ]
@@ -132,7 +132,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_opta. On StatsBomb data this is rebuilt from possession changes rather than an event type. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with ball_recovery_opta. On StatsBomb data this is rebuilt from possession changes rather than an event type. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage. Rebuilt from StatsBomb possessions it is every open-play possession start by definition, so it contains Opta's set and kappa is 0; the Jaccard of 0.36 is the useful figure.",
+    "overlaps": [
+      {
+        "other": "ball_recovery_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 3151,
+        "other_count": 1143,
+        "pool": 3151,
+        "both": 1143,
+        "jaccard": 0.363,
+        "kappa": 0.0,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

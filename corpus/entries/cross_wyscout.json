@@ -198,8 +198,8 @@
       ],
       "returns": "clip(c - 3s, c + 4s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "The glossary doesn't say where the flank starts lengthways; we assume the attacking half.",
       "'The area in front of the opponent's goal' isn't bounded; the penalty area is our assumption."
@@ -215,7 +215,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with cross_sb, cross_opta, cross_event_based and cross_tracking_based. Wyscout's flank strip is wider than the area outside the penalty-box width (13.8 m each side), and it excludes set pieces, where StatsBomb flags crosses from corners too. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with cross_sb, cross_opta, cross_event_based and cross_tracking_based. Wyscout's flank strip is wider than the area outside the penalty-box width (13.8 m each side), and it excludes set pieces, where StatsBomb flags crosses from corners too. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage with the attacking half as the start of the flank and the penalty area as 'in front of goal', both our assumptions.",
+    "overlaps": [
+      {
+        "other": "cross_sb",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1911,
+        "other_count": 1109,
+        "pool": 49968,
+        "both": 932,
+        "jaccard": 0.446,
+        "kappa": 0.606,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "cross_event_based",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1911,
+        "other_count": 1492,
+        "pool": 49968,
+        "both": 975,
+        "jaccard": 0.402,
+        "kappa": 0.558,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

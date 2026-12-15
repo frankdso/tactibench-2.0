@@ -218,8 +218,8 @@
       ],
       "returns": "clip(r - 2s, f + 5s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "FIFA says to regain the ball as high as possible but sets no zone; should regains in the attacking third count as counter-attacks at all, or are they a separate pattern?",
       "Is 'as few touches as possible' about passes, touches, or both?"
@@ -234,7 +234,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "One of four counter-attack definitions. StatsBomb's 'From Counter' play pattern and Opta's fast break are provider labels, Wyscout's is a qualitative tag, and FIFA's is a coaching description we had to put numbers on. Our 10 s / four-pass reading is not FIFA's and is recorded as our choice. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "One of four counter-attack definitions. StatsBomb's 'From Counter' play pattern and Opta's fast break are provider labels, Wyscout's is a qualitative tag, and FIFA's is a coaching description we had to put numbers on. Our 10 s / four-pass reading is not FIFA's and is recorded as our choice. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage with our 10 s / four-pass reading, regains starting outside the attacking third. It finds almost six times as many possessions as StatsBomb's 'From Counter' and contains 57% of them.",
+    "overlaps": [
+      {
+        "other": "counterattack_sb",
+        "split": "dev",
+        "matches": 48,
+        "unit": "possessions",
+        "count": 819,
+        "other_count": 141,
+        "pool": 8091,
+        "both": 81,
+        "jaccard": 0.092,
+        "kappa": 0.143,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

@@ -242,6 +242,26 @@ function Evidence({ entry }: { entry: LoadedEntry }) {
           ))}
         </ul>
       )}
+      {((evidence.results ?? []).length > 0 || (evidence.overlaps ?? []).length > 0) && (
+        <ul className="facts">
+          {(evidence.results ?? []).map((r) => (
+            <li className="fact" key={r.split}>
+              <span className="fact-label">F1 on {r.split}</span>
+              <span className="fact-value">
+                {r.f1} (P {r.precision}, R {r.recall})
+              </span>
+            </li>
+          ))}
+          {(evidence.overlaps ?? []).map((o) => (
+            <li className="fact" key={o.other + o.split}>
+              <span className="fact-label">Agrees with {o.other}</span>
+              <span className="fact-value">
+                {o.both} of {o.count} · Jaccard {o.jaccard ?? '–'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       {evidence.notes && <p className="note">{evidence.notes}</p>}
     </Section>
   )

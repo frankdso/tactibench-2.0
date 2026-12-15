@@ -188,8 +188,8 @@
       ],
       "returns": "clip(c - 3s, c + 4s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "The definition wording here is our paraphrase of the StatsBomb spec and has not been checked against the spec text; the locator names the section to verify before this entry leaves draft.",
       "Are WideAttackingArea and PenaltyArea zone macros in the PitchQL standard library, or must each entry define its polygons inline?"
@@ -204,7 +204,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Provider labels for crosses do exist, so a Tier A conformance run is possible once the rule is authored and the spec wording verified. The entry sits in the Tier C contested set because its definition is incompatible with cross_tracking_based: the two disagree on whether a ground pass into the box counts. Both interpretations are preserved rather than reconciled."
+    "notes": "Provider labels for crosses do exist, so a Tier A conformance run is possible once the rule is authored and the spec wording verified. The entry sits in the Tier C contested set because its definition is incompatible with cross_tracking_based: the two disagree on whether a ground pass into the box counts. Both interpretations are preserved rather than reconciled. Run on the WC 2022 group stage with the zones drawn in the sketch (last third, outer 21% of the width) and set pieces included, since the definition doesn't exclude them.",
+    "overlaps": [
+      {
+        "other": "cross_sb",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1492,
+        "other_count": 1109,
+        "pool": 49968,
+        "both": 751,
+        "jaccard": 0.406,
+        "kappa": 0.566,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "cross_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1492,
+        "other_count": 1911,
+        "pool": 49968,
+        "both": 975,
+        "jaccard": 0.402,
+        "kappa": 0.558,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

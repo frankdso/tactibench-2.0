@@ -154,8 +154,8 @@
       ],
       "returns": "clip(c - 3s, c + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "How close to the by-line is 'reached'? Opta gives no distance.",
       "Opta excludes crosses, but needs its own cross definition (cross_opta) to do so, which has no thresholds either."
@@ -170,7 +170,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with cutback_sb. StatsBomb's cut-back flag allows a passer outside the box and doesn't exclude passes it also marks as crosses, so the two overlap only partly. 'Reached the by-line' has no distance; 114 SB units (6 from the line) is ours. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with cutback_sb. StatsBomb's cut-back flag allows a passer outside the box and doesn't exclude passes it also marks as crosses, so the two overlap only partly. 'Reached the by-line' has no distance; 114 SB units (6 from the line) is ours. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage. 'Not a cross' uses StatsBomb's cross label because Opta's cross has no thresholds to rebuild it from. It shares only 14 passes with StatsBomb's cut-back flag: Opta's passer must be inside the box at the by-line, StatsBomb's mostly isn't.",
+    "overlaps": [
+      {
+        "other": "cutback_sb",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 73,
+        "other_count": 96,
+        "pool": 49968,
+        "both": 14,
+        "jaccard": 0.09,
+        "kappa": 0.164,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

@@ -315,7 +315,35 @@
         "results_file": "results/cross_sb.euro2020.json"
       }
     ],
-    "notes": "Zones digitised from the Appendix 6 diagram using the penalty box (44 x 18 units) as the scale, so edges may be off by about a unit. StatsBomb judges the delivery path, not where the ball lands, which is where a tracking-based cross would disagree (a Tier C pair to add)."
+    "notes": "Zones digitised from the Appendix 6 diagram using the penalty box (44 x 18 units) as the scale, so edges may be off by about a unit. StatsBomb judges the delivery path, not where the ball lands, which is where a tracking-based cross would disagree (a Tier C pair to add).",
+    "overlaps": [
+      {
+        "other": "cross_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1109,
+        "other_count": 1911,
+        "pool": 49968,
+        "both": 932,
+        "jaccard": 0.446,
+        "kappa": 0.606,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "cross_event_based",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 1109,
+        "other_count": 1492,
+        "pool": 49968,
+        "both": 751,
+        "jaccard": 0.406,
+        "kappa": 0.566,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

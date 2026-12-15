@@ -231,7 +231,22 @@
         "results_file": "results/counterpress.euro2020.json"
       }
     ],
-    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition. A one-touch interception is recorded as a Pass with type Interception; StatsBomb flags those too, so the rule counts them as interceptions."
+    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition. A one-touch interception is recorded as a Pass with type Interception; StatsBomb flags those too, so the rule counts them as interceptions.",
+    "overlaps": [
+      {
+        "other": "counterpress_recovery_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play turnovers",
+        "count": 2139,
+        "other_count": 828,
+        "pool": 5367,
+        "both": 476,
+        "jaccard": 0.191,
+        "kappa": 0.127,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

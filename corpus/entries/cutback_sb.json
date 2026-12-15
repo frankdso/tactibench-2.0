@@ -283,7 +283,22 @@
         "results_file": "results/cutback_sb.euro2020.json"
       }
     ],
-    "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small (about 230 flags across both tournaments), so report counts with rates. Most cutbacks are also crosses, so this entry is linked to cross_sb and must stay on the same side of any split."
+    "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small (about 230 flags across both tournaments), so report counts with rates. Most cutbacks are also crosses, so this entry is linked to cross_sb and must stay on the same side of any split.",
+    "overlaps": [
+      {
+        "other": "cutback_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 96,
+        "other_count": 73,
+        "pool": 49968,
+        "both": 14,
+        "jaccard": 0.09,
+        "kappa": 0.164,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

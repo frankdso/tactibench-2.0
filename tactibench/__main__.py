@@ -87,6 +87,23 @@ def agreement(args):
     return 0
 
 
+def compare(args):
+    from .contested import compare as run_groups, record, save
+
+    report = run_groups(args.split)
+    path = save(report)
+    for group, row in report["groups"].items():
+        print(f"\n{group}: {row['unit']} ({row['pool']} in all)")
+        for rule, count in row["counts"].items():
+            print(f"  {rule:42} {count:6}")
+        for pair in row["pairs"]:
+            print(f"  {pair['first']} / {pair['second']}: both {pair['both']}, "
+                  f"jaccard {pair['jaccard']}, kappa {pair['kappa']}")
+    record(report, path)
+    print(f"\nwrote {path.relative_to(ROOT)} and the overlaps into the entries")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="tactibench")
     commands = parser.add_subparsers(required=True)
@@ -109,6 +126,10 @@ def main():
 
     p = commands.add_parser("agreement", help="score the Tier B labels in results/tier_b/labels/")
     p.set_defaults(run=agreement)
+
+    p = commands.add_parser("compare", help="run the rival Tier C definitions side by side")
+    p.add_argument("--split", default="dev", choices=["dev"], help="dev only: this isn't scored, so nothing is held out for it")
+    p.set_defaults(run=compare)
 
     p = commands.add_parser("schema", help="write schema/entry.schema.json")
     p.set_defaults(run=schema)

@@ -158,8 +158,8 @@
       ],
       "returns": "clip(p.start - 3s, p.start + 8s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "Is the 40 m radial distance to the goal centre or distance to the goal line? The definition doesn't say, and the two zones differ by several metres at the touchline.",
       "Does a possession starting from a goalkeeper's long kick that we win count as open play?"
@@ -174,7 +174,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with high_recovery_wyscout (thirds of the pitch, recoveries only). Our sketch reads '40 m from goal' as radial distance, which bulges in the middle and shrinks at the flanks; reading it as distance from the goal line gives a straight band. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with high_recovery_wyscout (thirds of the pitch, recoveries only). Our sketch reads '40 m from goal' as radial distance, which bulges in the middle and shrinks at the flanks; reading it as distance from the goal line gives a straight band. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage on StatsBomb possession boundaries, where a brief opponent touch doesn't end a possession, so counts are lower than with Opta's own possessions. Reading '40 m from goal' as distance to the goal line instead of the goal centre nearly doubles the count (243 vs 126); see results/contested/dev.json.",
+    "overlaps": [
+      {
+        "other": "high_turnover_opta (goal-line reading)",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 126,
+        "other_count": 243,
+        "pool": 3151,
+        "both": 126,
+        "jaccard": 0.519,
+        "kappa": 0.665,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "high_recovery_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 126,
+        "other_count": 139,
+        "pool": 3151,
+        "both": 101,
+        "jaccard": 0.616,
+        "kappa": 0.752,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

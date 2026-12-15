@@ -159,8 +159,8 @@
       ],
       "returns": "clip(p.start - 3s, p.end + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "Is the 5 s measured from the start of the opponent's possession or from our last touch? The glossary gives the possession length only.",
       "Wyscout's recovery excludes possessions that start after a foul or the ball going out; StatsBomb possessions don't map one-to-one, so the rule on StatsBomb data needs its own possession boundaries.",
@@ -177,7 +177,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, counted per open-play turnover. StatsBomb's flag (any pressing action within 5 s) marks 2139 turnovers, Wyscout's regain-within-5-s marks 828, and only 476 are both.",
+    "overlaps": [
+      {
+        "other": "counterpress",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play turnovers",
+        "count": 828,
+        "other_count": 2139,
+        "pool": 5367,
+        "both": 476,
+        "jaccard": 0.191,
+        "kappa": 0.127,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

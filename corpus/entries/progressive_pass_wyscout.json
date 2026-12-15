@@ -188,8 +188,8 @@
       ],
       "returns": "clip(p - 2s, p + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "Measured to the next touch, so an intercepted pass is judged by where the opponent touched it; is that intended?",
       "Goal centre or goal line for 'closer to goal'?"
@@ -205,7 +205,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with progressive_pass_opta. The 30/15/10 m thresholds are given on Wyscout's glossary page; applying them to StatsBomb needs a 120x80 to 105x68 rescale, which distorts distances because the two pitches have different aspect ratios. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with progressive_pass_opta. The 30/15/10 m thresholds are given on Wyscout's glossary page; applying them to StatsBomb needs a 120x80 to 105x68 rescale, which distorts distances because the two pitches have different aspect ratios. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage. StatsBomb has no 'next touch' location, so the pass end location stands in for it; the 30/15/10 m rule then fires on almost three times as many passes as Opta's 25% rule.",
+    "overlaps": [
+      {
+        "other": "progressive_pass_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes",
+        "count": 8629,
+        "other_count": 3034,
+        "pool": 49968,
+        "both": 2657,
+        "jaccard": 0.295,
+        "kappa": 0.402,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

@@ -115,8 +115,8 @@
       ],
       "returns": "clip(r - 3s, r + 3s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "Is a recovery after the opponent's shot is saved a loose ball?"
     ]
@@ -130,7 +130,22 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_wyscout. StatsBomb's Ball Recovery event is close to Opta's; Wyscout's recovery is broader and includes tackles and interceptions, so recovery counts from the two providers aren't comparable. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with ball_recovery_wyscout. StatsBomb's Ball Recovery event is close to Opta's; Wyscout's recovery is broader and includes tackles and interceptions, so recovery counts from the two providers aren't comparable. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage: open-play possessions whose first on-ball event is a StatsBomb Ball Recovery.",
+    "overlaps": [
+      {
+        "other": "ball_recovery_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "open-play possession starts",
+        "count": 1143,
+        "other_count": 3151,
+        "pool": 3151,
+        "both": 1143,
+        "jaccard": 0.363,
+        "kappa": 0.0,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

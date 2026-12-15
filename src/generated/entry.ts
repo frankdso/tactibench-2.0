@@ -98,6 +98,18 @@ export type Raters = string[];
 export type Precision1 = number | null;
 export type Kappa = number | null;
 export type ReportFile = string | null;
+export type Other = string;
+export type Split1 = string;
+export type Matches2 = number;
+export type Unit1 = string;
+export type Pool = number;
+export type Count = number;
+export type OtherCount = number;
+export type Both = number;
+export type Jaccard = number | null;
+export type Kappa1 = number | null;
+export type ResultsFile1 = string | null;
+export type Overlaps = Overlap[];
 export type Notes1 = string | null;
 export type Status1 = "draft" | "in_review" | "reviewed" | "frozen";
 export type Reviewers = string[];
@@ -224,6 +236,7 @@ export interface Evidence {
   provider_flag?: ProviderFlag;
   results?: Results;
   verification?: Verification | null;
+  overlaps?: Overlaps;
   notes?: Notes1;
 }
 export interface Result {
@@ -245,6 +258,22 @@ export interface Verification {
   precision?: Precision1;
   kappa?: Kappa;
   report_file?: ReportFile;
+}
+/**
+ * How often this definition and a rival one pick the same items on the same matches (Tier C).
+ */
+export interface Overlap {
+  other: Other;
+  split: Split1;
+  matches: Matches2;
+  unit: Unit1;
+  pool: Pool;
+  count: Count;
+  other_count: OtherCount;
+  both: Both;
+  jaccard?: Jaccard;
+  kappa?: Kappa1;
+  results_file?: ResultsFile1;
 }
 export interface Review {
   status?: Status1;

@@ -306,7 +306,22 @@
         "results_file": "results/counterattack_sb.euro2020.json"
       }
     ],
-    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only. Even on dev the rule tops out near F1 0.46 whatever the directness measure: the false alarms look like real counters on every event-level measure, which points at StatsBomb's unpublished chain metric."
+    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only. Even on dev the rule tops out near F1 0.46 whatever the directness measure: the false alarms look like real counters on every event-level measure, which points at StatsBomb's unpublished chain metric.",
+    "overlaps": [
+      {
+        "other": "counterattack_fifa",
+        "split": "dev",
+        "matches": 48,
+        "unit": "possessions",
+        "count": 141,
+        "other_count": 819,
+        "pool": 8091,
+        "both": 81,
+        "jaccard": 0.092,
+        "kappa": 0.143,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

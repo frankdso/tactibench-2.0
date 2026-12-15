@@ -164,8 +164,8 @@
       ],
       "returns": "clip(t - 3s, t + 4s)"
     },
-    "status": "unresolved_syntax",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "What is 'splitting the defence' geometrically: passing between two defenders, or passing beyond the last line?",
       "Does an incomplete through ball count? Opta's qualifier is on the pass, so probably yes."
@@ -180,7 +180,35 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's version is about splitting defenders, Wyscout's about the space behind the line, StatsBomb's about the pass technique, and our 360-based rule for the StatsBomb flag reached only F1 0.07, which suggests the provider labels encode judgement that geometry alone misses. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's version is about splitting defenders, Wyscout's about the space behind the line, StatsBomb's about the pass technique, and our 360-based rule for the StatsBomb flag reached only F1 0.07, which suggests the provider labels encode judgement that geometry alone misses. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, on passes whose 360 frame shows at least 8 outfield defenders (with fewer, the deepest visible defender is often a midfielder). Geometry alone fires on about 16% of those passes, against StatsBomb's 0.5%.",
+    "overlaps": [
+      {
+        "other": "through_ball",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 3709,
+        "other_count": 123,
+        "pool": 22694,
+        "both": 99,
+        "jaccard": 0.027,
+        "kappa": 0.042,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "through_pass_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 3709,
+        "other_count": 3185,
+        "pool": 22694,
+        "both": 2004,
+        "jaccard": 0.41,
+        "kappa": 0.507,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

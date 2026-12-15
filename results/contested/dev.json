@@ -1,0 +1,216 @@
+{
+  "split": "dev",
+  "matches": 48,
+  "groups": {
+    "progressive_pass": {
+      "unit": "passes",
+      "pool": 49968,
+      "counts": {
+        "progressive_pass_opta": 3034,
+        "progressive_pass_wyscout": 8629
+      },
+      "pairs": [
+        {
+          "first": "progressive_pass_opta",
+          "second": "progressive_pass_wyscout",
+          "both": 2657,
+          "jaccard": 0.295,
+          "kappa": 0.402,
+          "share_of_first": 0.876,
+          "share_of_second": 0.308
+        }
+      ]
+    },
+    "cross": {
+      "unit": "passes",
+      "pool": 49968,
+      "counts": {
+        "cross_sb": 1109,
+        "cross_wyscout": 1911,
+        "cross_event_based": 1492
+      },
+      "pairs": [
+        {
+          "first": "cross_sb",
+          "second": "cross_wyscout",
+          "both": 932,
+          "jaccard": 0.446,
+          "kappa": 0.606,
+          "share_of_first": 0.84,
+          "share_of_second": 0.488
+        },
+        {
+          "first": "cross_sb",
+          "second": "cross_event_based",
+          "both": 751,
+          "jaccard": 0.406,
+          "kappa": 0.566,
+          "share_of_first": 0.677,
+          "share_of_second": 0.503
+        },
+        {
+          "first": "cross_wyscout",
+          "second": "cross_event_based",
+          "both": 975,
+          "jaccard": 0.402,
+          "kappa": 0.558,
+          "share_of_first": 0.51,
+          "share_of_second": 0.653
+        }
+      ]
+    },
+    "cutback": {
+      "unit": "passes",
+      "pool": 49968,
+      "counts": {
+        "cutback_sb": 96,
+        "cutback_opta": 73
+      },
+      "pairs": [
+        {
+          "first": "cutback_sb",
+          "second": "cutback_opta",
+          "both": 14,
+          "jaccard": 0.09,
+          "kappa": 0.164,
+          "share_of_first": 0.146,
+          "share_of_second": 0.192
+        }
+      ]
+    },
+    "through_ball": {
+      "unit": "passes with a 360 frame showing 8+ outfield defenders",
+      "pool": 22694,
+      "counts": {
+        "through_ball": 123,
+        "through_ball_opta": 3709,
+        "through_pass_wyscout": 3185
+      },
+      "pairs": [
+        {
+          "first": "through_ball",
+          "second": "through_ball_opta",
+          "both": 99,
+          "jaccard": 0.027,
+          "kappa": 0.042,
+          "share_of_first": 0.805,
+          "share_of_second": 0.027
+        },
+        {
+          "first": "through_ball",
+          "second": "through_pass_wyscout",
+          "both": 114,
+          "jaccard": 0.036,
+          "kappa": 0.059,
+          "share_of_first": 0.927,
+          "share_of_second": 0.036
+        },
+        {
+          "first": "through_ball_opta",
+          "second": "through_pass_wyscout",
+          "both": 2004,
+          "jaccard": 0.41,
+          "kappa": 0.507,
+          "share_of_first": 0.54,
+          "share_of_second": 0.629
+        }
+      ]
+    },
+    "high_regain": {
+      "unit": "open-play possession starts",
+      "pool": 3151,
+      "counts": {
+        "high_turnover_opta": 126,
+        "high_turnover_opta (goal-line reading)": 243,
+        "high_recovery_wyscout": 139
+      },
+      "pairs": [
+        {
+          "first": "high_turnover_opta",
+          "second": "high_turnover_opta (goal-line reading)",
+          "both": 126,
+          "jaccard": 0.519,
+          "kappa": 0.665,
+          "share_of_first": 1.0,
+          "share_of_second": 0.519
+        },
+        {
+          "first": "high_turnover_opta",
+          "second": "high_recovery_wyscout",
+          "both": 101,
+          "jaccard": 0.616,
+          "kappa": 0.752,
+          "share_of_first": 0.802,
+          "share_of_second": 0.727
+        },
+        {
+          "first": "high_turnover_opta (goal-line reading)",
+          "second": "high_recovery_wyscout",
+          "both": 139,
+          "jaccard": 0.572,
+          "kappa": 0.712,
+          "share_of_first": 0.572,
+          "share_of_second": 1.0
+        }
+      ]
+    },
+    "recovery": {
+      "unit": "open-play possession starts",
+      "pool": 3151,
+      "counts": {
+        "ball_recovery_opta": 1143,
+        "ball_recovery_wyscout": 3151
+      },
+      "pairs": [
+        {
+          "first": "ball_recovery_opta",
+          "second": "ball_recovery_wyscout",
+          "both": 1143,
+          "jaccard": 0.363,
+          "kappa": 0.0,
+          "share_of_first": 1.0,
+          "share_of_second": 0.363
+        }
+      ]
+    },
+    "counterattack": {
+      "unit": "possessions",
+      "pool": 8091,
+      "counts": {
+        "counterattack_sb": 141,
+        "counterattack_fifa": 819
+      },
+      "pairs": [
+        {
+          "first": "counterattack_sb",
+          "second": "counterattack_fifa",
+          "both": 81,
+          "jaccard": 0.092,
+          "kappa": 0.143,
+          "share_of_first": 0.574,
+          "share_of_second": 0.099
+        }
+      ]
+    },
+    "counterpress": {
+      "unit": "open-play turnovers",
+      "pool": 5367,
+      "counts": {
+        "counterpress": 2139,
+        "counterpress_recovery_wyscout": 828
+      },
+      "pairs": [
+        {
+          "first": "counterpress",
+          "second": "counterpress_recovery_wyscout",
+          "both": 476,
+          "jaccard": 0.191,
+          "kappa": 0.127,
+          "share_of_first": 0.223,
+          "share_of_second": 0.575
+        }
+      ]
+    }
+  },
+  "run_at": "2026-12-15T14:30:35+00:00"
+}

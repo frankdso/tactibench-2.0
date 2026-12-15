@@ -259,7 +259,35 @@
         "results_file": "results/through_ball.euro2020.json"
       }
     ],
-    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule doesn't read technique. Uses the 360 freeze frames, which only show players visible on the broadcast. Run as written, the rule finds most flagged through balls but around 20 times as many passes as StatsBomb flags. Even with thresholds fitted on dev it stayed near F1 0.11, so 'cuts the last line of defence' is an annotator judgement (intent, a runner, space) that the freeze-frame geometry doesn't recover."
+    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule doesn't read technique. Uses the 360 freeze frames, which only show players visible on the broadcast. Run as written, the rule finds most flagged through balls but around 20 times as many passes as StatsBomb flags. Even with thresholds fitted on dev it stayed near F1 0.11, so 'cuts the last line of defence' is an annotator judgement (intent, a runner, space) that the freeze-frame geometry doesn't recover.",
+    "overlaps": [
+      {
+        "other": "through_ball_opta",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 123,
+        "other_count": 3709,
+        "pool": 22694,
+        "both": 99,
+        "jaccard": 0.027,
+        "kappa": 0.042,
+        "results_file": "results/contested/dev.json"
+      },
+      {
+        "other": "through_pass_wyscout",
+        "split": "dev",
+        "matches": 48,
+        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "count": 123,
+        "other_count": 3185,
+        "pool": 22694,
+        "both": 114,
+        "jaccard": 0.036,
+        "kappa": 0.059,
+        "results_file": "results/contested/dev.json"
+      }
+    ]
   },
   "review": {
     "status": "draft",

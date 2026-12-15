@@ -235,6 +235,22 @@ class Verification(Strict):
     report_file: Optional[str] = None
 
 
+class Overlap(Strict):
+    """How often this definition and a rival one pick the same items on the same matches (Tier C)."""
+
+    other: str
+    split: str
+    matches: int = Field(ge=1)
+    unit: str
+    pool: int = Field(ge=0)
+    count: int = Field(ge=0)
+    other_count: int = Field(ge=0)
+    both: int = Field(ge=0)
+    jaccard: Optional[float] = Field(default=None, ge=0, le=1)
+    kappa: Optional[float] = Field(default=None, ge=-1, le=1)
+    results_file: Optional[str] = None
+
+
 class Evidence(Strict):
     tier: Tier
     availability: Availability
@@ -243,6 +259,7 @@ class Evidence(Strict):
     provider_flag: Optional[str] = None
     results: list[Result] = []
     verification: Optional[Verification] = None
+    overlaps: list[Overlap] = []
     notes: Optional[str] = None
 
     @model_validator(mode="after")
