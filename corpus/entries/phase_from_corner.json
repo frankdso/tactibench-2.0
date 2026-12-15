@@ -239,8 +239,8 @@
       ],
       "returns": "every event e"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "Should a direct shot from a corner (shot type Corner) start the possession too?"
     ]
@@ -256,7 +256,24 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "From Corner",
-    "results": [],
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "results_file": "results/phase_from_corner.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "results_file": "results/phase_from_corner.euro2020.json"
+      }
+    ],
     "notes": "A baseline: the rule is close to reading the restart type, so expect near-perfect agreement. It is kept to show the easy end of the range, like switch_sb. Shots taken directly from a corner are a corner-type Shot, not a Pass."
   },
   "review": {

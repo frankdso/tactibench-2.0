@@ -263,14 +263,15 @@
         }
       ],
       "conditions": [
+        "the possession doesn't follow our keeper's action or a referee drop ball",
         "r.x < max_regain_x",
         "forward_travel(q) / total_travel(q) >= min_directness",
         "max_x(q) - r.x >= min_advance"
       ],
       "returns": "clip(r - 2s, end(q))"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "StatsBomb's possession chain directness metric isn't published. This entry measures it as forward travel over total on-ball travel; is that close enough?",
       "Is directness measured over carries and passes, or passes only?"
@@ -287,8 +288,25 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "From Counter",
-    "results": [],
-    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only."
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 0.295,
+        "recall": 0.878,
+        "f1": 0.441,
+        "results_file": "results/counterattack_sb.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 0.348,
+        "recall": 0.817,
+        "f1": 0.488,
+        "results_file": "results/counterattack_sb.euro2020.json"
+      }
+    ],
+    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only. Even on dev the rule tops out near F1 0.46 whatever the directness measure: the false alarms look like real counters on every event-level measure, which points at StatsBomb's unpublished chain metric."
   },
   "review": {
     "status": "draft",

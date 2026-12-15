@@ -248,8 +248,8 @@
       ],
       "returns": "clip(c - 3s, c + 4s)"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "The earlier attempt's tuned rule (start x >= 114, at least 2 units backwards, ends in the box, not high) reached F1 0.90. Does the spec's zone rule do as well?"
     ]
@@ -265,7 +265,24 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "pass.cut_back",
-    "results": [],
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 0.935,
+        "recall": 1.0,
+        "f1": 0.967,
+        "results_file": "results/cutback_sb.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 0.939,
+        "recall": 1.0,
+        "f1": 0.968,
+        "results_file": "results/cutback_sb.euro2020.json"
+      }
+    ],
     "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small (about 230 flags across both tournaments), so report counts with rates. Most cutbacks are also crosses, so this entry is linked to cross_sb and must stay on the same side of any split."
   },
   "review": {

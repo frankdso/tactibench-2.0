@@ -170,8 +170,8 @@
       ],
       "returns": "clip(s - 2s, s + 4s)"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "The spec says 'more than 40 yards' in one column and 'at least 50% of the pitch' in another. The earlier attempt matched the flag exactly with at least 40, so the definition uses that."
     ]
@@ -187,7 +187,24 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "pass.switch",
-    "results": [],
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "results_file": "results/switch_sb.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "results_file": "results/switch_sb.euro2020.json"
+      }
+    ],
     "notes": "The flag is a derived attribute: a fixed function of the recorded coordinates. The earlier attempt matched it exactly, so a perfect score here shows the derivation rule, not recognition quality. Kept as the easy end of the Tier A range."
   },
   "review": {

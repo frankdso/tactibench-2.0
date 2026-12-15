@@ -187,8 +187,8 @@
       ],
       "returns": "clip(a - 3s, s + 2s)"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "Do deflections off an opponent between pass and shot break the link in StatsBomb's labelling?"
     ]
@@ -204,7 +204,24 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "shot_assist",
-    "results": [],
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 0.992,
+        "recall": 1.0,
+        "f1": 0.996,
+        "results_file": "results/pass_shot_assist.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 0.994,
+        "recall": 0.999,
+        "f1": 0.996,
+        "results_file": "results/pass_shot_assist.euro2020.json"
+      }
+    ],
     "notes": "Rebuild the flag from pass and shot events without reading it, and without the shot's key_pass_id, which links the two directly. Goal assists carry a separate flag (goal_assist) and are excluded here."
   },
   "review": {

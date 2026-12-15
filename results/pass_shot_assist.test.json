@@ -1,0 +1,159 @@
+{
+  "pattern": "pass_shot_assist",
+  "split": "test",
+  "matches": 16,
+  "options": {},
+  "flags": 244,
+  "found": 246,
+  "hits": 244,
+  "precision": 0.992,
+  "recall": 1.0,
+  "f1": 0.996,
+  "per_match": [
+    {
+      "match_id": 3869117,
+      "flags": 20,
+      "found": 20,
+      "hits": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869118,
+      "flags": 11,
+      "found": 11,
+      "hits": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869151,
+      "flags": 12,
+      "found": 13,
+      "hits": 12,
+      "precision": 0.923,
+      "recall": 1.0,
+      "f1": 0.96
+    },
+    {
+      "match_id": 3869152,
+      "flags": 13,
+      "found": 13,
+      "hits": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869219,
+      "flags": 15,
+      "found": 15,
+      "hits": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869220,
+      "flags": 12,
+      "found": 12,
+      "hits": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869253,
+      "flags": 15,
+      "found": 15,
+      "hits": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869254,
+      "flags": 13,
+      "found": 14,
+      "hits": 13,
+      "precision": 0.929,
+      "recall": 1.0,
+      "f1": 0.963
+    },
+    {
+      "match_id": 3869321,
+      "flags": 14,
+      "found": 14,
+      "hits": 14,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869354,
+      "flags": 17,
+      "found": 17,
+      "hits": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869420,
+      "flags": 22,
+      "found": 22,
+      "hits": 22,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869486,
+      "flags": 17,
+      "found": 17,
+      "hits": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869519,
+      "flags": 16,
+      "found": 16,
+      "hits": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869552,
+      "flags": 17,
+      "found": 17,
+      "hits": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869684,
+      "flags": 13,
+      "found": 13,
+      "hits": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "match_id": 3869685,
+      "flags": 17,
+      "found": 17,
+      "hits": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "run_at": "2026-12-15T01:37:46+00:00"
+}

@@ -28,3 +28,6 @@ shots/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# match data (StatsBomb terms: no redistribution)
+data/

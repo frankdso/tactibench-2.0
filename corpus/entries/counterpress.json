@@ -149,7 +149,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterpress ON match M:\n  g : gain(team = OPP, phase = OpenPlay);\n  p : event(type IN [Pressure, DribbledPast, FiftyFifty, Duel, Block, Interception, FoulCommitted], not offensive, team = US)\n      WHERE gameclock(p) - gameclock(g) <= 5s\nRETURN clip(g.t - 2s, p.t + 3s);",
+    "pitchql": "PATTERN counterpress ON match M:\n  g : gain(team = OPP, phase = OpenPlay);\n  p : event(type IN [Pressure, DribbledPast, FiftyFifty, Duel, Block, Interception, FoulCommitted] OR pass_type = Interception, not offensive, team = US)\n      WHERE gameclock(p) - gameclock(g) <= 5s\nRETURN clip(g.t - 2s, p.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -185,7 +185,8 @@
               "Foul Committed"
             ],
             "team": "us",
-            "foul_offensive": false
+            "foul_offensive": false,
+            "or_pass_type": "Interception"
           }
         }
       ],
@@ -195,8 +196,8 @@
       ],
       "returns": "clip(g - 2s, p + 3s)"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "The spec says the window follows an open play turnover but not which moment of it. The earlier attempt found flags line up with the opponent gaining control, so the clock starts there."
     ]
@@ -212,8 +213,25 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "counterpress",
-    "results": [],
-    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition."
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 0.744,
+        "recall": 0.757,
+        "f1": 0.75,
+        "results_file": "results/counterpress.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 0.749,
+        "recall": 0.751,
+        "f1": 0.75,
+        "results_file": "results/counterpress.euro2020.json"
+      }
+    ],
+    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition. A one-touch interception is recorded as a Pass with type Interception; StatsBomb flags those too, so the rule counts them as interceptions."
   },
   "review": {
     "status": "draft",
