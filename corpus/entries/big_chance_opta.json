@@ -1,0 +1,171 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "big_chance_opta",
+  "title": "Big chance (Opta)",
+  "family": "other",
+  "definition": {
+    "text": "A situation where a player should reasonably be expected to score, usually one-on-one with the keeper or a very close-range shot with a clear path to goal and little pressure. Penalties always count. It is an analyst's judgement, recorded by Opta coders, with no numeric threshold.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Big chance",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "shooter",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player with the chance."
+      },
+      {
+        "name": "keeper",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Goalkeeper, often the only player in the way."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "That's one you have to score.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "What a chance, he really should have scored there.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Shots a player would reasonably be expected to score, penalties included.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Judged by a coder: clear path, close range, little pressure, or a penalty. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "shooter",
+        "team": "us",
+        "at": {
+          "x": 0.9,
+          "y": 0.48
+        },
+        "participant": "shooter",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "keeper",
+        "team": "opponent",
+        "at": {
+          "x": 0.97,
+          "y": 0.5
+        },
+        "participant": "keeper",
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.905,
+          "y": 0.48
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "shot",
+        "kind": "pass",
+        "from": {
+          "x": 0.905,
+          "y": 0.48
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.46
+        },
+        "marker_id": null,
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN big_chance_opta ON match M FOR team US:\n  s : event(type = Shot, team = US) WHERE judged_big_chance(s) OR s.type = penalty\nRETURN clip(s.t - 5s, s.t + 2s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "s",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "judged_big_chance(s) or s is a penalty"
+      ],
+      "returns": "clip(s - 5s, s + 2s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Is the big chance attached to the shot, or to a chance with no shot (e.g. a missed tap-in)? Opta also counts big chances created by passes."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "none",
+    "datasets": [],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with big_chance_xg. Opta's is a human judgement and isn't in any open dataset we use, so it can't be run. It's kept to show what an xG threshold is standing in for. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "big_chance_xg"
+  ],
+  "related": []
+}

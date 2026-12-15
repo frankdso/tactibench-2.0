@@ -1,0 +1,179 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cross_opta",
+  "title": "Cross (Opta)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A ball played from a wide position aimed at a teammate or teammates in a central area close to goal. The delivery must move laterally, from wide towards the middle in front of goal. No zone or distance thresholds are given.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Cross",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "crosser",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player delivering from the wide area."
+      },
+      {
+        "name": "target",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Teammates in the central area near goal."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "From out wide, across into the middle for the runners.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He swings it in from the flank towards the centre.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Deliveries from wide areas with lateral movement into the central zone in front of goal.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Wide to central with lateral movement; Opta draws no zones, so the shaded box is only a guide. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "crosser",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.1
+        },
+        "participant": "crosser",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "target",
+        "team": "us",
+        "at": {
+          "x": 0.92,
+          "y": 0.5
+        },
+        "participant": "target",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.81,
+          "y": 0.11
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "cross",
+        "kind": "pass",
+        "from": {
+          "x": 0.8,
+          "y": 0.1
+        },
+        "to": {
+          "x": 0.93,
+          "y": 0.48
+        },
+        "marker_id": "crosser",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cross_opta ON match M FOR team US:\n  c : event(type = Pass, team = US) WHERE wide(c.from) AND central_near_goal(c.to)\n      AND lateral(c)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "wide(c.from)",
+        "central_near_goal(c.to)",
+        "lateral(c)"
+      ],
+      "returns": "clip(c - 3s, c + 4s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "What is 'wide' and 'central near goal' in coordinates? Opta's public definition gives neither.",
+      "Opta counts crosses from set pieces separately; are corners in or out of this pattern?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with cross_sb, cross_wyscout, cross_event_based and cross_tracking_based. Opta's is the only one that requires lateral movement explicitly and the only one with no zones at all, so wide(), central_near_goal() and lateral() have to be defined before it can run. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "cross_wyscout",
+    "cross_sb",
+    "cross_event_based",
+    "cross_tracking_based"
+  ],
+  "related": []
+}

@@ -199,7 +199,10 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "run_overlap_outside",
+    "run_overlap_advance_ball"
+  ],
   "related": [
     "wide_overload"
   ]

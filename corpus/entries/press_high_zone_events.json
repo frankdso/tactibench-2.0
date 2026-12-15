@@ -1,0 +1,249 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "press_high_zone_events",
+  "title": "High press from pressure events",
+  "family": "pressing",
+  "definition": {
+    "text": "An opponent possession in which we make at least three pressure events in our attacking third within 10 seconds. This is the event-data reading of a high press: it counts recorded pressure actions and never looks at where the other players are, so it can fire on a lone forward chasing and miss a compact press that the opponent beats quickly.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Pressure",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "entry press_high_zone_events (operational choice, no external threshold)",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "presser",
+        "team": "us",
+        "cardinality": "3+",
+        "description": "Players credited with pressure events."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_pressures",
+        "comparator": "gte",
+        "value": 3,
+        "unit": "count"
+      },
+      {
+        "name": "attacking_third_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      },
+      {
+        "name": "max_span",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Three of us on them in their third, quickly.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They're hunting in packs high up the pitch.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Possessions with three or more pressures in the final third within ten seconds.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Three pressure events in the attacking third inside one opponent possession; positions of everyone else are not read. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "p1",
+        "team": "us",
+        "at": {
+          "x": 0.82,
+          "y": 0.3
+        },
+        "participant": "presser",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "p2",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.55
+        },
+        "participant": "presser",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "p3",
+        "team": "us",
+        "at": {
+          "x": 0.86,
+          "y": 0.7
+        },
+        "participant": "presser",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "opp_cb",
+        "team": "opponent",
+        "at": {
+          "x": 0.9,
+          "y": 0.42
+        },
+        "participant": null,
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "opp_gk",
+        "team": "opponent",
+        "at": {
+          "x": 0.97,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.895,
+          "y": 0.43
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "press_1",
+        "kind": "movement",
+        "from": {
+          "x": 0.82,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.4
+        },
+        "marker_id": "p1",
+        "order": 1
+      },
+      {
+        "arrow_id": "press_2",
+        "kind": "movement",
+        "from": {
+          "x": 0.86,
+          "y": 0.7
+        },
+        "to": {
+          "x": 0.93,
+          "y": 0.56
+        },
+        "marker_id": "p3",
+        "order": 2
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "attacking_third",
+        "label": "attacking third",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.667,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN press_high_zone_events ON match M FOR team US:\n  p : possession(team = OPP);\n  r : event(type = Pressure, team = US) WITHIN p WHERE r.x >= attacking_third_x\nHAVING count(r) >= min_pressures AND span(r.t) <= max_span\nRETURN clip(first(r).t - 3s, last(r).t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "opponent"
+          }
+        },
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
+            "type": "Pressure",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "r.x >= attacking_third_x",
+        "count(r) >= min_pressures",
+        "span(r.t) <= max_span"
+      ],
+      "returns": "clip(first(r) - 3s, last(r) + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Do pressures on the goalkeeper count? StatsBomb records them, and keeper presses inflate the count.",
+      "Should the 10 s span be measured over pressures or over the whole possession?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with high_press, the tracking definition. Both claim the name 'high press'; this one sees only the players the data provider credited with a pressure, the tracking one sees everyone but no intent. Running both on matches with events and tracking would show how much they overlap. The three thresholds are ours."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "high_press"
+  ],
+  "related": []
+}

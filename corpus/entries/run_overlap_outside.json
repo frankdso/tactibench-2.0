@@ -1,0 +1,175 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "run_overlap_outside",
+  "title": "Overlap: running round the outside",
+  "family": "spatial_run",
+  "definition": {
+    "text": "A teammate runs from behind the ball carrier, past them on the touchline side, while the carrier still has the ball. The run is the pattern whether or not the ball is played to the runner.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "entry run_overlap_outside (operational choice, no external threshold)",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player on the ball in a wide area."
+      },
+      {
+        "name": "overlapper",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player running round the outside."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "start_behind",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      },
+      {
+        "name": "finish_ahead",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Go round him on the outside.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "The full-back flies past on the overlap.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Runs from behind the carrier that finish ahead of him on the touchline side.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Counts the run alone: behind, then past the carrier on the touchline side. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.18
+        },
+        "participant": "carrier",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "overlapper",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.1
+        },
+        "participant": "overlapper",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.625,
+          "y": 0.19
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.55,
+          "y": 0.1
+        },
+        "to": {
+          "x": 0.72,
+          "y": 0.06
+        },
+        "marker_id": "overlapper",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN run_overlap_outside ON match M FOR team US:\n  c : holder(team = US) WHERE wide(c);\n  r : teammate(c) WHERE outside_of(r, c)\n      AND x(r, start) <= x(c, start) - start_behind AND x(r, end) >= x(c, end) + finish_ahead\n      WHILE holds(c)\nRETURN clip(start - 2s, end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "tracking",
+          "match": {
+            "kind": "holder",
+            "team": "us"
+          }
+        },
+        {
+          "name": "r",
+          "source": "tracking",
+          "match": {
+            "kind": "teammate",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "x(r, start) <= x(c, start) - start_behind",
+        "x(r, end) >= x(c, end) + finish_ahead",
+        "outside_of(r, c)"
+      ],
+      "returns": "clip(start - 2s, end + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Must the carrier be in a wide area, or can a central overlap count?",
+      "Is an underlap (passing on the inside) a different pattern or the same with the side flipped?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with run_overlap_advance_ball and with overlapping_run (Tier B). Coaches use 'overlap' for the run itself; some analysts only count it when the ball follows. We found no provider definition, so both readings are ours and we keep both."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "run_overlap_advance_ball",
+    "overlapping_run"
+  ],
+  "related": []
+}

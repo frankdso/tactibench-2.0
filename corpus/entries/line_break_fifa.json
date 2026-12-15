@@ -1,0 +1,215 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "line_break_fifa",
+  "title": "Line break (FIFA)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "We move the ball beyond the deepest player of an opposition unit (a line such as the midfield or the back line). FIFA assigns players to units from tracking and lets the break come from a pass, cross or carry; the public definition gives no distances.",
+    "citations": [
+      {
+        "source_id": "fifa_efi_line_breaks",
+        "locator": "Line breaks",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player moving the ball."
+      },
+      {
+        "name": "unit",
+        "team": "opponent",
+        "cardinality": "2+",
+        "description": "The opposition unit being broken."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "Get it past their midfield line.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "That pass breaks their midfield line completely.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Ball movements that end beyond the deepest player of an opposition unit.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "The ball ends beyond the deepest player of the opponent's midfield unit; the unit assignment comes from tracking. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.4,
+          "y": 0.5
+        },
+        "participant": "passer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.66,
+          "y": 0.45
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "m1",
+        "team": "opponent",
+        "at": {
+          "x": 0.55,
+          "y": 0.3
+        },
+        "participant": "unit",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "m2",
+        "team": "opponent",
+        "at": {
+          "x": 0.57,
+          "y": 0.5
+        },
+        "participant": "unit",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "m3",
+        "team": "opponent",
+        "at": {
+          "x": 0.55,
+          "y": 0.7
+        },
+        "participant": "unit",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.41,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "break",
+        "kind": "pass",
+        "from": {
+          "x": 0.4,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.66,
+          "y": 0.45
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "unit_band",
+        "label": "opposition midfield unit",
+        "polygon": [
+          {
+            "x": 0.53,
+            "y": 0.2
+          },
+          {
+            "x": 0.59,
+            "y": 0.2
+          },
+          {
+            "x": 0.59,
+            "y": 0.8
+          },
+          {
+            "x": 0.53,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN line_break_fifa ON match M FOR team US:\n  a : event(type IN (Pass, Cross, Carry), team = US);\n  u : unit(OPP, a.t)\n  WHERE a.from.x < deepest(u).x AND a.to.x > deepest(u).x\nRETURN clip(a.t - 2s, a.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "a",
+          "source": "event",
+          "match": {
+            "team": "us"
+          }
+        },
+        {
+          "name": "u",
+          "source": "tracking",
+          "match": {
+            "kind": "unit",
+            "team": "opponent"
+          }
+        }
+      ],
+      "conditions": [
+        "a.from.x < deepest(u).x",
+        "a.to.x > deepest(u).x"
+      ],
+      "returns": "clip(a - 2s, a + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "How are players assigned to units? FIFA's algorithm isn't public; k-means on x positions is one option.",
+      "Do through/around/over breaks count the same? FIFA reports them separately elsewhere."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with line_break_defenders_passed. FIFA's needs players grouped into units, which its algorithm does and which isn't published; our alternative just counts opponents passed. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "line_break_defenders_passed"
+  ],
+  "related": []
+}

@@ -1,0 +1,192 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "counterpress_recovery_wyscout",
+  "title": "Counterpressing recovery (Wyscout)",
+  "family": "pressing",
+  "definition": {
+    "text": "A ball recovery by us that ends an opponent possession lasting less than 5 seconds, i.e. we win the ball straight back after losing it. Only the regain counts: pressure that does not win the ball is not a counterpressing recovery, which is where this parts company with the StatsBomb counterpress flag (a pressing action within 5 seconds of the turnover, successful or not) and with our tracking swarm rule.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "counterpressing_recovery",
+        "quote": null
+      },
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "recovery",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose action ends the opponent's possession."
+      },
+      {
+        "name": "loser",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who lost the ball a moment earlier."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_opponent_possession",
+        "comparator": "lt",
+        "value": 5,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Lose it, win it back inside five seconds.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They snatch it straight back almost the moment they gave it away.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Recoveries ending an opponent possession that lasted under five seconds.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "We lose it, the opponent has it for under 5 s, and we take it back. A press that doesn't regain is not counted. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "loser",
+        "team": "us",
+        "at": {
+          "x": 0.66,
+          "y": 0.42
+        },
+        "participant": "loser",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.5
+        },
+        "participant": "regainer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "opp_receiver",
+        "team": "opponent",
+        "at": {
+          "x": 0.6,
+          "y": 0.48
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.605,
+          "y": 0.485
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "loss",
+        "kind": "pass",
+        "from": {
+          "x": 0.66,
+          "y": 0.42
+        },
+        "to": {
+          "x": 0.6,
+          "y": 0.48
+        },
+        "marker_id": "loser",
+        "order": 1
+      },
+      {
+        "arrow_id": "regain",
+        "kind": "movement",
+        "from": {
+          "x": 0.62,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.605,
+          "y": 0.485
+        },
+        "marker_id": "regainer",
+        "order": 2
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN counterpress_recovery_wyscout ON match M FOR team US:\n  p : possession(team = OPP) WHERE p.end_reason = recovery(US)\n      AND duration(p) < max_opponent_possession\nRETURN clip(p.start - 3s, p.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "opponent"
+          }
+        }
+      ],
+      "conditions": [
+        "p.ended_by == recovery by us",
+        "duration(p) < max_opponent_possession"
+      ],
+      "returns": "clip(p.start - 3s, p.end + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Is the 5 s measured from the start of the opponent's possession or from our last touch? The glossary gives the possession length only.",
+      "Wyscout's recovery excludes possessions that start after a foul or the ball going out; StatsBomb possessions don't map one-to-one, so the rule on StatsBomb data needs its own possession boundaries.",
+      "PitchQL has no possession(...) end_reason field yet."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "wyscout",
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "counterpress",
+    "counterpress_swarm"
+  ],
+  "related": []
+}

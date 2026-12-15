@@ -171,7 +171,9 @@
     "notes": null
   },
   "conflicts_with": [
-    "cross_event_based"
+    "cross_event_based",
+    "cross_opta",
+    "cross_wyscout"
   ],
   "related": []
 }

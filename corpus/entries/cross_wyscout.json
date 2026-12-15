@@ -1,0 +1,232 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cross_wyscout",
+  "title": "Cross (Wyscout)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "An open-play ball played from an attacking flank towards a teammate in the area in front of the opponent's goal. The flanks are the outer thirds of a 68 m wide pitch (23 m each side). Corners and free kicks are excluded, and crosses are split into high (above waist height) and low.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "cross",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "crosser",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player on the flank."
+      },
+      {
+        "name": "target",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Teammates in front of goal."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "flank_width",
+        "comparator": "lte",
+        "value": 23,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "From the flank into the box, open play only.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He crosses from the left touchline into the area.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Open-play deliveries from the outer 23-metre channels into the area in front of goal.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Open play only, from the outer 23 m strip on either side; set-piece deliveries never count. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "crosser",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.15
+        },
+        "participant": "crosser",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "target",
+        "team": "us",
+        "at": {
+          "x": 0.93,
+          "y": 0.55
+        },
+        "participant": "target",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.79,
+          "y": 0.16
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "cross",
+        "kind": "pass",
+        "from": {
+          "x": 0.78,
+          "y": 0.15
+        },
+        "to": {
+          "x": 0.93,
+          "y": 0.55
+        },
+        "marker_id": "crosser",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "left_flank",
+        "label": "flank (23 m)",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.338
+          },
+          {
+            "x": 0.5,
+            "y": 0.338
+          }
+        ]
+      },
+      {
+        "zone_id": "right_flank",
+        "label": "flank (23 m)",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0.662
+          },
+          {
+            "x": 1.0,
+            "y": 0.662
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          }
+        ]
+      },
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cross_wyscout ON match M FOR team US:\n  c : event(type = Pass, team = US, play = open_play)\n      WHERE c.from.x > halfway AND (c.from.y <= flank_width OR c.from.y >= width - flank_width)\n      AND in_front_of_goal(c.to)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "play": "open_play"
+          }
+        }
+      ],
+      "conditions": [
+        "c.from.x > halfway",
+        "c.from.y <= flank_width or c.from.y >= width - flank_width",
+        "in_front_of_goal(c.to)"
+      ],
+      "returns": "clip(c - 3s, c + 4s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "The glossary doesn't say where the flank starts lengthways; we assume the attacking half.",
+      "'The area in front of the opponent's goal' isn't bounded; the penalty area is our assumption."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "wyscout",
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with cross_sb, cross_opta, cross_event_based and cross_tracking_based. Wyscout's flank strip is wider than the area outside the penalty-box width (13.8 m each side), and it excludes set pieces, where StatsBomb flags crosses from corners too. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "cross_opta",
+    "cross_sb",
+    "cross_event_based",
+    "cross_tracking_based"
+  ],
+  "related": []
+}

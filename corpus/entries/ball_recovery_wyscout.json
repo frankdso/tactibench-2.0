@@ -1,0 +1,148 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "ball_recovery_wyscout",
+  "title": "Recovery (Wyscout)",
+  "family": "other",
+  "definition": {
+    "text": "Any action that ends an opponent possession and starts ours: a tackle, interception, loose ball or blocked pass. Restarts after the ball goes out or a foul are not recoveries. Wyscout also marks 'positioning recoveries', where no defensive duel or interception was needed.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "recovery",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "player",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose touch starts our possession."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "However we win it, as long as it's in play.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They've won it back again.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Any in-play action that ends the opponent's possession and starts the team's own.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Every way of winning the ball in play counts; only restarts are excluded. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "player",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.4
+        },
+        "participant": "player",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "opp",
+        "team": "opponent",
+        "at": {
+          "x": 0.47,
+          "y": 0.42
+        },
+        "participant": null,
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.46,
+          "y": 0.41
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "tackle",
+        "kind": "movement",
+        "from": {
+          "x": 0.45,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.46,
+          "y": 0.41
+        },
+        "marker_id": "player",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN ball_recovery_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND NOT p.from_restart\nRETURN clip(p.start - 3s, p.start + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "previous(p).team == opponent",
+        "not p.from_restart"
+      ],
+      "returns": "clip(p.start - 3s, p.start + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "StatsBomb's possession can survive a brief opponent touch; does Wyscout's recovery need the opponent to have controlled the ball?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "wyscout",
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with ball_recovery_opta. On StatsBomb data this is rebuilt from possession changes rather than an event type. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "ball_recovery_opta"
+  ],
+  "related": [
+    "high_recovery_wyscout"
+  ]
+}

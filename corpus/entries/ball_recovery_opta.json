@@ -1,0 +1,144 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "ball_recovery_opta",
+  "title": "Ball recovery (Opta)",
+  "family": "other",
+  "definition": {
+    "text": "A player wins a loose ball that neither team controls, or picks up a ball an opponent played straight to them, and so gains possession for their team. Tackles and interceptions are separate events, not recoveries.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Recovery",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "player",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who picks up the ball."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "Pick up the second ball.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He mops up the loose ball.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Possession gained from a loose ball or a pass played straight to the player.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "A loose ball or a misplaced pass collected; winning it in a tackle is a different event. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "player",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.4
+        },
+        "participant": "player",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "opp",
+        "team": "opponent",
+        "at": {
+          "x": 0.55,
+          "y": 0.45
+        },
+        "participant": null,
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.47,
+          "y": 0.41
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "loose",
+        "kind": "pass",
+        "from": {
+          "x": 0.55,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.47,
+          "y": 0.41
+        },
+        "marker_id": "opp",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN ball_recovery_opta ON match M FOR team US:\n  r : event(team = US) WHERE (loose_ball_before(r) OR misplaced_pass_before(r)) AND gains_possession(r)\nRETURN clip(r.t - 3s, r.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "loose_ball_before(r) or misplaced_pass_before(r)",
+        "gains_possession(r)"
+      ],
+      "returns": "clip(r - 3s, r + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Is a recovery after the opponent's shot is saved a loose ball?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with ball_recovery_wyscout. StatsBomb's Ball Recovery event is close to Opta's; Wyscout's recovery is broader and includes tackles and interceptions, so recovery counts from the two providers aren't comparable. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "ball_recovery_wyscout"
+  ],
+  "related": []
+}

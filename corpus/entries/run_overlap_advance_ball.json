@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "run_overlap_advance_ball",
+  "title": "Overlap: ball played to the overlapper",
+  "family": "spatial_run",
+  "definition": {
+    "text": "An overlap that only counts if the carrier then passes to the overlapping player ahead of them. A decoy overlap, where the carrier cuts inside, is not this pattern.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "entry run_overlap_advance_ball (operational choice, no external threshold)",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player on the ball."
+      },
+      {
+        "name": "overlapper",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who ran round and receives."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_pass_delay",
+        "comparator": "lte",
+        "value": 4,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Overlap and get the ball round the outside.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He finds the overlapping full-back racing down the line.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Overlapping runs that are followed by a pass from the carrier to the runner within four seconds.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Same run as the outside overlap, but it only counts when the next pass goes to the runner. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.18
+        },
+        "participant": "carrier",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "overlapper",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.1
+        },
+        "participant": "overlapper",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.625,
+          "y": 0.19
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.55,
+          "y": 0.1
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.06
+        },
+        "marker_id": "overlapper",
+        "order": 1
+      },
+      {
+        "arrow_id": "release",
+        "kind": "pass",
+        "from": {
+          "x": 0.625,
+          "y": 0.19
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.06
+        },
+        "marker_id": null,
+        "order": 2
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN run_overlap_advance_ball ON match M FOR team US:\n  o : run_overlap_outside(team = US);\n  p : event(type = Pass, team = US) AFTER o.start WITHIN max_pass_delay\n      WHERE p.from_player = o.carrier AND p.to_player = o.overlapper\nRETURN clip(o.start - 2s, p.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "o",
+          "source": "derived",
+          "match": {
+            "kind": "run_overlap_outside",
+            "team": "us"
+          }
+        },
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "p.t - o.start <= max_pass_delay",
+        "p.from_player == o.carrier",
+        "p.to_player == o.overlapper"
+      ],
+      "returns": "clip(o.start - 2s, p + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Should a decoy overlap that pulls a defender wide count as successful even without the pass?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with run_overlap_outside and overlapping_run. Requiring the pass makes this one a subset of the run reading and needs events and tracking together, which IDSSE provides synchronised."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "run_overlap_outside",
+    "overlapping_run"
+  ],
+  "related": []
+}

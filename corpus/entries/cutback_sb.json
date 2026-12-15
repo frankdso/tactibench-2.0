@@ -290,7 +290,9 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "cutback_opta"
+  ],
   "related": [
     "cross_sb"
   ]

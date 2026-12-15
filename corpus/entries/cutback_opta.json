@@ -1,0 +1,184 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "cutback_opta",
+  "title": "Pull-back (Opta)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A pass by a player inside the opponent's penalty area who has reached the by-line and plays the ball backwards to a teammate. Crosses are excluded. The passer has to be in the box, which StatsBomb's cut-back does not require.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Pull-back",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player at the by-line inside the box."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Teammate arriving behind the ball."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "byline_x",
+        "comparator": "gte",
+        "value": 114,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Get to the by-line in the box and pull it back.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "He drags it back from the by-line for the late runner.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Backward passes from the by-line by a player inside the box, not crosses.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Passer inside the box at the by-line, ball played backwards; a cross from the same spot doesn't count. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.97,
+          "y": 0.3
+        },
+        "participant": "passer",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.88,
+          "y": 0.48
+        },
+        "participant": "receiver",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.975,
+          "y": 0.31
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "pullback",
+        "kind": "pass",
+        "from": {
+          "x": 0.97,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.48
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN cutback_opta ON match M FOR team US:\n  c : event(type = Pass, team = US) WHERE in(c.from, PenaltyArea(OPP))\n      AND c.from.x >= byline_x AND c.to.x < c.from.x AND NOT is_cross(c)\nRETURN clip(c.t - 3s, c.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "in(c.from, PenaltyArea(opponent))",
+        "c.from.x >= byline_x",
+        "c.to.x < c.from.x",
+        "not is_cross(c)"
+      ],
+      "returns": "clip(c - 3s, c + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "How close to the by-line is 'reached'? Opta gives no distance.",
+      "Opta excludes crosses, but needs its own cross definition (cross_opta) to do so, which has no thresholds either."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with cutback_sb. StatsBomb's cut-back flag allows a passer outside the box and doesn't exclude passes it also marks as crosses, so the two overlap only partly. 'Reached the by-line' has no distance; 114 SB units (6 from the line) is ours. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "cutback_sb"
+  ],
+  "related": []
+}

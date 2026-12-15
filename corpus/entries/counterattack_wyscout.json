@@ -1,0 +1,189 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "counterattack_wyscout",
+  "title": "Counterattack (Wyscout)",
+  "family": "transition",
+  "definition": {
+    "text": "A possession won from the opponent in which we move quickly from defence to attack to catch them before their defensive shape is set. Wyscout tags it on events; its glossary gives no time, distance or pass limits, so the label is the definition.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "counterattack",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "attackers",
+        "team": "us",
+        "cardinality": "2+",
+        "description": "Players in the quick transition."
+      },
+      {
+        "name": "defenders",
+        "team": "opponent",
+        "cardinality": "1+",
+        "description": "Opponents caught out of shape."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "Get forward before they're set.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They catch them out of shape on the break.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Possessions tagged as counterattacks: a fast switch from defence to attack.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "The test is whether the opponent's shape is broken when we arrive, not a clock or a pass count. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.5
+        },
+        "participant": "attackers",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "participant": "attackers",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "d1",
+        "team": "opponent",
+        "at": {
+          "x": 0.7,
+          "y": 0.35
+        },
+        "participant": "defenders",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "d2",
+        "team": "opponent",
+        "at": {
+          "x": 0.62,
+          "y": 0.7
+        },
+        "participant": "defenders",
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.46,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "carry",
+        "kind": "movement",
+        "from": {
+          "x": 0.45,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.62,
+          "y": 0.48
+        },
+        "marker_id": "carrier",
+        "order": 1
+      },
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "to": {
+          "x": 0.76,
+          "y": 0.22
+        },
+        "marker_id": "runner",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN counterattack_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE p.tags CONTAINS counterattack\nRETURN clip(p.start - 2s, p.end + 2s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "p has a Wyscout counterattack tag"
+      ],
+      "returns": "clip(p.start - 2s, p.end + 2s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Wyscout's public events and StatsBomb's open data share few matches; is there a tournament in both (e.g. WC 2018) to compare labels on?",
+      "Can 'out of defensive shape' be made measurable from tracking, e.g. defenders behind the ball at the regain?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "provider_labels",
+    "datasets": [
+      "wyscout"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with counterattack_sb, fast_break_opta and counterattack_fifa. Only this one is about the opponent's shape, which no event field records, so it can only be reproduced by trusting the tag. Wyscout's public event data carries the tag, so comparing it with StatsBomb's 'From Counter' on a common tournament would measure disagreement directly. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "counterattack_fifa",
+    "fast_break_opta",
+    "counterattack_sb"
+  ],
+  "related": []
+}

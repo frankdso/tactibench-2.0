@@ -1,0 +1,219 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "progressive_pass_wyscout",
+  "title": "Progressive pass (Wyscout)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A forward pass that brings the ball much closer to the opponent's goal, measured from the pass start to the next touch: at least 30 m closer if both points are in our half, 15 m if they are in different halves, and 10 m if both are in the opponent's half.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "progressive_pass",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player making the pass."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "own_half_gain",
+        "comparator": "gte",
+        "value": 30,
+        "unit": "metres"
+      },
+      {
+        "name": "cross_half_gain",
+        "comparator": "gte",
+        "value": 15,
+        "unit": "metres"
+      },
+      {
+        "name": "opp_half_gain",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Thirty metres in our half, fifteen across halfway, ten in theirs.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "That's a big progressive ball through midfield.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Passes reducing distance to goal by 30, 15 or 10 metres depending on which halves they start and end in.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Three fixed distances by half: 30 m in our half, 15 m across halfway, 10 m in theirs. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.42,
+          "y": 0.7
+        },
+        "participant": "passer",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.55
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.43,
+          "y": 0.7
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.42,
+          "y": 0.7
+        },
+        "to": {
+          "x": 0.62,
+          "y": 0.55
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "our_half",
+        "label": "our half: 30 m",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      },
+      {
+        "zone_id": "their_half",
+        "label": "their half: 10 m",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN progressive_pass_wyscout ON match M FOR team US:\n  p : event(type = Pass, team = US);\n  n : next_touch AFTER p\n  WHERE gain = dist(p.from, goal(OPP)) - dist(n.at, goal(OPP))\n    AND CASE both_in_own_half(p, n) THEN gain >= own_half_gain\n             crosses_halfway(p, n) THEN gain >= cross_half_gain\n             ELSE gain >= opp_half_gain\nRETURN clip(p.t - 2s, p.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        },
+        {
+          "name": "n",
+          "source": "event",
+          "match": {
+            "kind": "next_touch"
+          }
+        }
+      ],
+      "conditions": [
+        "gain >= own_half_gain if both points in our half",
+        "gain >= cross_half_gain if the pass crosses halfway",
+        "gain >= opp_half_gain if both points in their half"
+      ],
+      "returns": "clip(p - 2s, p + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Measured to the next touch, so an intercepted pass is judged by where the opponent touched it; is that intended?",
+      "Goal centre or goal line for 'closer to goal'?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "wyscout",
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with progressive_pass_opta. The 30/15/10 m thresholds are given on Wyscout's glossary page; applying them to StatsBomb needs a 120x80 to 105x68 rescale, which distorts distances because the two pitches have different aspect ratios. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "progressive_pass_opta"
+  ],
+  "related": []
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "fast_break_opta",
+  "title": "Fast break (Opta)",
+  "family": "transition",
+  "definition": {
+    "text": "A shot from a quick switch from defence to attack after we win the ball in our own half. Opta attaches it to the attempt, not the possession: a fast break that ends without a shot is not counted.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Fast break (pattern of play)",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who wins the ball in our half."
+      },
+      {
+        "name": "shooter",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who takes the attempt."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "own_half_x",
+        "comparator": "lt",
+        "value": 60,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it in our half and finish the break with a shot.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "A lightning break ends with a shot on goal.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Attempts that follow a regain in the team's own half and a rapid transition.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Regain in our half, quick move, and the label goes on the shot; no shot, no fast break. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.35,
+          "y": 0.6
+        },
+        "participant": "regainer",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "shooter",
+        "team": "us",
+        "at": {
+          "x": 0.86,
+          "y": 0.45
+        },
+        "participant": "shooter",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.36,
+          "y": 0.59
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "long",
+        "kind": "pass",
+        "from": {
+          "x": 0.35,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.72,
+          "y": 0.4
+        },
+        "marker_id": "regainer",
+        "order": 1
+      },
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.86,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.47
+        },
+        "marker_id": "shooter",
+        "order": 2
+      },
+      {
+        "arrow_id": "shot",
+        "kind": "pass",
+        "from": {
+          "x": 0.88,
+          "y": 0.47
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.5
+        },
+        "marker_id": null,
+        "order": 3
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "own_half",
+        "label": "our half",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN fast_break_opta ON match M FOR team US:\n  r : regain(team = US) WHERE r.x < own_half_x;\n  s : event(type = Shot, team = US) AFTER r WHERE same_possession(r, s) AND quick(r, s)\nRETURN clip(r.t - 2s, s.t + 2s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us"
+          }
+        },
+        {
+          "name": "s",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "r.x < own_half_x",
+        "same_possession(r, s)",
+        "quick(r, s)"
+      ],
+      "returns": "clip(r - 2s, s + 2s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "What makes the switch 'quick'? Opta gives no time or pass limit, so quick(r, s) is undefined until we choose one.",
+      "If a fast break wins a corner and the shot comes from it, which pattern does the shot get?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with counterattack_sb, counterattack_fifa and counterattack_wyscout. This is the only one of the four that needs a shot, so it is a subset by construction, and the only one that requires the regain in our own half. Opta gives no time limit for 'quick'. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "counterattack_fifa",
+    "counterattack_wyscout",
+    "counterattack_sb"
+  ],
+  "related": []
+}

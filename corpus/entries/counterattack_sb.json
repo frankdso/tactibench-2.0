@@ -313,6 +313,10 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "counterattack_fifa",
+    "fast_break_opta",
+    "counterattack_wyscout"
+  ],
   "related": []
 }

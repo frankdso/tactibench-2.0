@@ -322,6 +322,9 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "cross_opta",
+    "cross_wyscout"
+  ],
   "related": []
 }

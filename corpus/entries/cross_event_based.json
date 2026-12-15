@@ -212,7 +212,9 @@
     "notes": null
   },
   "conflicts_with": [
-    "cross_tracking_based"
+    "cross_tracking_based",
+    "cross_opta",
+    "cross_wyscout"
   ],
   "related": []
 }

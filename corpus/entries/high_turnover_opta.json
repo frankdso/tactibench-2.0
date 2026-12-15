@@ -1,0 +1,188 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "high_turnover_opta",
+  "title": "High turnover (Opta)",
+  "family": "transition",
+  "definition": {
+    "text": "A possession that starts in open play 40 m or less from the opponent's goal. Opta counts possessions, not actions, so how we won the ball does not matter, only where our possession begins.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "High turnovers",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose touch starts the possession."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_distance_from_goal",
+        "comparator": "lte",
+        "value": 40,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it within forty metres of their goal.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "That's a high turnover, and they're straight in on goal.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Open-play possessions starting forty metres or less from the opponent's goal.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Where our open-play possession starts decides it; the arc shows 40 m measured as radial distance to the goal. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.7,
+          "y": 0.3
+        },
+        "participant": "regainer",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "opp",
+        "team": "opponent",
+        "at": {
+          "x": 0.68,
+          "y": 0.33
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.69,
+          "y": 0.31
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "start",
+        "kind": "movement",
+        "from": {
+          "x": 0.7,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.69,
+          "y": 0.31
+        },
+        "marker_id": "regainer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "within_40m",
+        "label": "within 40 m of goal",
+        "polygon": [
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.799,
+            "y": 0.0
+          },
+          {
+            "x": 0.655,
+            "y": 0.25
+          },
+          {
+            "x": 0.619,
+            "y": 0.5
+          },
+          {
+            "x": 0.655,
+            "y": 0.75
+          },
+          {
+            "x": 0.799,
+            "y": 1.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN high_turnover_opta ON match M FOR team US:\n  p : possession(team = US) WHERE p.start_play = open_play\n      AND dist(p.start, goal(OPP)) <= max_distance_from_goal\nRETURN clip(p.start - 3s, p.start + 8s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "us",
+            "start_play": "open_play"
+          }
+        }
+      ],
+      "conditions": [
+        "dist(p.start, goal(opponent)) <= max_distance_from_goal"
+      ],
+      "returns": "clip(p.start - 3s, p.start + 8s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Is the 40 m radial distance to the goal centre or distance to the goal line? The definition doesn't say, and the two zones differ by several metres at the touchline.",
+      "Does a possession starting from a goalkeeper's long kick that we win count as open play?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with high_recovery_wyscout (thirds of the pitch, recoveries only). Our sketch reads '40 m from goal' as radial distance, which bulges in the middle and shrinks at the flanks; reading it as distance from the goal line gives a straight band. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "high_recovery_wyscout"
+  ],
+  "related": []
+}

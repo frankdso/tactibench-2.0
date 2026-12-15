@@ -1,0 +1,179 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "high_recovery_wyscout",
+  "title": "High recovery (Wyscout)",
+  "family": "pressing",
+  "definition": {
+    "text": "A recovery by us whose first touch is in our attacking third. Wyscout's recovery is any action that ends an opponent possession and starts ours, excluding restarts after a foul or the ball going out, and it is graded low, mid or high by the third of the pitch where we touch the ball.",
+    "citations": [
+      {
+        "source_id": "wyscout_glossary",
+        "locator": "recovery",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose touch starts our possession."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "high_third_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it back in their third.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Another turnover high up the pitch.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Recoveries whose first touch falls in the final third.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Any regain whose first touch is in the attacking third, whether by tackle, interception or loose ball. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.76,
+          "y": 0.38
+        },
+        "participant": "regainer",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "opp",
+        "team": "opponent",
+        "at": {
+          "x": 0.73,
+          "y": 0.42
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.74,
+          "y": 0.4
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "win",
+        "kind": "movement",
+        "from": {
+          "x": 0.76,
+          "y": 0.38
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.4
+        },
+        "marker_id": "regainer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "high_third",
+        "label": "attacking third",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.667,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN high_recovery_wyscout ON match M FOR team US:\n  r : recovery(team = US) WHERE NOT r.after_restart AND r.x >= high_third_x\nRETURN clip(r.t - 3s, r.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "recovery",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "not r.after_restart",
+        "r.x >= high_third_x"
+      ],
+      "returns": "clip(r - 3s, r + 5s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "The glossary gives thirds but not their boundaries in metres; equal thirds of the pitch length are assumed.",
+      "Wyscout's recovery includes tackles and interceptions, StatsBomb's Ball Recovery event doesn't; on StatsBomb data the recovery has to be rebuilt from possession changes."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "wyscout",
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with high_turnover_opta: Wyscout grades by thirds of the pitch, Opta by a 40 m distance from goal. On a 105 m pitch the final third starts 35 m from the goal line, so Wyscout's zone is smaller, and Opta's is not a straight line if 'from goal' means radial distance. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "high_turnover_opta"
+  ],
+  "related": [
+    "ball_recovery_wyscout"
+  ]
+}

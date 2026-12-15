@@ -1,0 +1,250 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "counterattack_fifa",
+  "title": "Counter-attack (FIFA)",
+  "family": "transition",
+  "definition": {
+    "text": "After we regain the ball we attack at once, at speed and with as few touches as possible, aiming at the space behind the opponent's defensive line. FIFA describes four phases (regain, carry forward at pace, movement off the ball, a quality final ball) but gives no numbers, so the thresholds here are our reading: the ball reaches the attacking third within 10 seconds of the regain using at most four passes.",
+    "citations": [
+      {
+        "source_id": "fifa_counter_attack",
+        "locator": "The counter-attack",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "entry counterattack_fifa (operational choice, no external threshold)",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who wins the ball."
+      },
+      {
+        "name": "runner",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Players running beyond the opponent's line."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_time_to_final_third",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "seconds"
+      },
+      {
+        "name": "max_passes",
+        "comparator": "lte",
+        "value": 4,
+        "unit": "count"
+      },
+      {
+        "name": "attacking_third_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it and go, few touches, get in behind.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "They break at pace the moment they win it.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Regains that reach the final third within ten seconds in four passes or fewer.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Regain, carry at pace, release a runner behind the line; FIFA gives no numbers, ours are 10 s and four passes. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.4,
+          "y": 0.55
+        },
+        "participant": "regainer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "participant": null,
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.3
+        },
+        "participant": "runner",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "opp_cb",
+        "team": "opponent",
+        "at": {
+          "x": 0.72,
+          "y": 0.4
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.41,
+          "y": 0.54
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "p1",
+        "kind": "pass",
+        "from": {
+          "x": 0.4,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "marker_id": "regainer",
+        "order": 1
+      },
+      {
+        "arrow_id": "carry",
+        "kind": "movement",
+        "from": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.66,
+          "y": 0.45
+        },
+        "marker_id": "carrier",
+        "order": 2
+      },
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.62,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.82,
+          "y": 0.32
+        },
+        "marker_id": "runner",
+        "order": 2
+      },
+      {
+        "arrow_id": "release",
+        "kind": "pass",
+        "from": {
+          "x": 0.66,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.82,
+          "y": 0.32
+        },
+        "marker_id": null,
+        "order": 3
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN counterattack_fifa ON match M FOR team US:\n  r : regain(team = US);\n  f : first event(team = US) AFTER r WHERE f.x >= attacking_third_x\n      WITHIN max_time_to_final_third AND same_possession(r, f)\nHAVING count(pass BETWEEN r AND f) <= max_passes\nRETURN clip(r.t - 2s, f.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us"
+          }
+        },
+        {
+          "name": "f",
+          "source": "event",
+          "match": {
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "f.x >= attacking_third_x",
+        "f.t - r.t <= max_time_to_final_third",
+        "count(passes between r and f) <= max_passes"
+      ],
+      "returns": "clip(r - 2s, f + 5s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "FIFA says to regain the ball as high as possible but sets no zone; should regains in the attacking third count as counter-attacks at all, or are they a separate pattern?",
+      "Is 'as few touches as possible' about passes, touches, or both?"
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "One of four counter-attack definitions. StatsBomb's 'From Counter' play pattern and Opta's fast break are provider labels, Wyscout's is a qualitative tag, and FIFA's is a coaching description we had to put numbers on. Our 10 s / four-pass reading is not FIFA's and is recorded as our choice. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "fast_break_opta",
+    "counterattack_wyscout",
+    "counterattack_sb"
+  ],
+  "related": []
+}

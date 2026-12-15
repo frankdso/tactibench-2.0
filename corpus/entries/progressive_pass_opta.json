@@ -1,0 +1,189 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "progressive_pass_opta",
+  "title": "Progressive pass (Opta)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed pass starting in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the opponent's goal. The threshold is relative, so a short pass near goal can count and a long pass from deep never does.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Progressive pass",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player making the pass."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Teammate receiving it."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_start_x",
+        "comparator": "gte",
+        "value": 40,
+        "unit": "sb_units"
+      },
+      {
+        "name": "min_progress",
+        "comparator": "gte",
+        "value": 0.25,
+        "unit": "fraction"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Move it a good chunk closer to their goal.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "A progressive ball takes them much nearer to goal.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Completed passes outside the defensive third that cut distance to goal by at least a quarter.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "Relative rule: the end must be at least a quarter closer to goal than the start, and passes from our defensive third never count. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.6
+        },
+        "participant": "passer",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.75,
+          "y": 0.45
+        },
+        "participant": "receiver",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.61,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.75,
+          "y": 0.45
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "defensive_third",
+        "label": "excluded: our defensive third",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN progressive_pass_opta ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete) WHERE p.from.x >= min_start_x\n      AND dist(p.to, goal(OPP)) <= (1 - min_progress) * dist(p.from, goal(OPP))\nRETURN clip(p.t - 2s, p.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "outcome": "complete"
+          }
+        }
+      ],
+      "conditions": [
+        "p.from.x >= min_start_x",
+        "dist(p.to, goal(opponent)) <= (1 - min_progress) * dist(p.from, goal(opponent))"
+      ],
+      "returns": "clip(p - 2s, p + 3s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "Is distance measured to the goal centre or to the goal line?",
+      "'Attacking two-thirds' presumably excludes our own defensive third; confirm the boundary."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with progressive_pass_wyscout. Opta's threshold is a fraction of the distance, Wyscout's is a fixed distance that changes by half, and Wyscout measures to the next touch rather than the pass end. The two can disagree in both directions on the same pass, and both can be computed from StatsBomb events. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "progressive_pass_wyscout"
+  ],
+  "related": []
+}

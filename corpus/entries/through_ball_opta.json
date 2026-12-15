@@ -1,0 +1,195 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "through_ball_opta",
+  "title": "Through ball (Opta)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A pass that splits the defence for a teammate to run onto. Opta records it as a qualifier on the pass, and the definition says nothing about where the defenders are, how far forward the ball goes or whether it is completed.",
+    "citations": [
+      {
+        "source_id": "opta_analyst",
+        "locator": "Through ball",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player playing the ball."
+      },
+      {
+        "name": "runner",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Teammate running onto it."
+      },
+      {
+        "name": "defenders",
+        "team": "opponent",
+        "cardinality": "2+",
+        "description": "The defence being split."
+      }
+    ],
+    "time_window": null,
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "Split them and let him run onto it.",
+      "source_register": "coaching",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "A defence-splitting pass sends him through.",
+      "source_register": "broadcast",
+      "origin": "llm_assisted"
+    },
+    {
+      "text": "Passes that split the defensive line into a teammate's run.",
+      "source_register": "analyst",
+      "origin": "llm_assisted"
+    }
+  ],
+  "sketch": {
+    "caption": "The ball goes between defenders into the runner's path; no distances or defender counts are defined. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "participant": "passer",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.72,
+          "y": 0.35
+        },
+        "participant": "runner",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "d1",
+        "team": "opponent",
+        "at": {
+          "x": 0.78,
+          "y": 0.4
+        },
+        "participant": "defenders",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "d2",
+        "team": "opponent",
+        "at": {
+          "x": 0.78,
+          "y": 0.58
+        },
+        "participant": "defenders",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.61,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "through",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.47
+        },
+        "marker_id": "passer",
+        "order": 1
+      },
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.72,
+          "y": 0.35
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.45
+        },
+        "marker_id": "runner",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN through_ball_opta ON match M FOR team US:\n  t : event(type = Pass, team = US) WHERE splits_defence(t) AND into_run(t)\nRETURN clip(t.t - 3s, t.t + 4s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "t",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "splits_defence(t)",
+        "into_run(t)"
+      ],
+      "returns": "clip(t - 3s, t + 4s)"
+    },
+    "status": "unresolved_syntax",
+    "evaluator": null,
+    "open_questions": [
+      "What is 'splitting the defence' geometrically: passing between two defenders, or passing beyond the last line?",
+      "Does an incomplete through ball count? Opta's qualifier is on the pass, so probably yes."
+    ]
+  },
+  "evidence": {
+    "tier": "C",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's version is about splitting defenders, Wyscout's about the space behind the line, StatsBomb's about the pass technique, and our 360-based rule for the StatsBomb flag reached only F1 0.07, which suggests the provider labels encode judgement that geometry alone misses. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [
+    "through_pass_wyscout",
+    "through_ball"
+  ],
+  "related": []
+}

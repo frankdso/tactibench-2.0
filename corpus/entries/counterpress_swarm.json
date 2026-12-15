@@ -263,7 +263,9 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "counterpress_recovery_wyscout"
+  ],
   "related": [
     "counterpress",
     "high_press"

@@ -266,6 +266,9 @@
     "reviewers": [],
     "notes": null
   },
-  "conflicts_with": [],
+  "conflicts_with": [
+    "through_ball_opta",
+    "through_pass_wyscout"
+  ],
   "related": []
 }
