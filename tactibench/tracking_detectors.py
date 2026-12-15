@@ -167,7 +167,8 @@ def run_in_behind(v, run_time=2, beyond_margin=2, min_speed=6):
     return merge(found)
 
 
-def overlapping_run(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_margin=2):
+def round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, inside):
+    """A teammate starts behind a wide ball carrier and finishes ahead of them, outside or inside."""
     xs, ys = v.outfield[:, :, 0], v.outfield[:, :, 1]
     bx, by = v.ball[:, 0], v.ball[:, 1]
     fast = speed(v.outfield) >= min_speed
@@ -183,10 +184,100 @@ def overlapping_run(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_mar
             if v.period[j] != v.period[i] or not has_ball[j]:
                 break
             ahead = xs[j] > bx[j] + overlap_margin
-            outside = (ys[j] - MIDDLE) * side > (by[j] - MIDDLE) * side + 1
-            if np.any(started_behind & ahead & outside & np.any(fast[i:j + 1], axis=0)):
+            wider = (ys[j] - MIDDLE) * side - (by[j] - MIDDLE) * side
+            beside = wider < -1 if inside else wider > 1
+            if np.any(started_behind & ahead & beside & np.any(fast[i:j + 1], axis=0)):
                 found.append((i, j))
                 break
+    return merge(found)
+
+
+def overlapping_run(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_margin=2):
+    return round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, inside=False)
+
+
+def underlap(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_margin=2):
+    return round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, inside=True)
+
+
+def frames_ahead(v, i, lag, has_ball):
+    j = i + lag
+    return j < len(v.t) and v.period[j] == v.period[i] and has_ball[i:j + 1].all()
+
+
+def check_to_ball(v, front_players=3, drop_distance=5, drop_time=2, min_speed=3, ball_gap=10):
+    xs = v.outfield[:, :, 0]
+    fast = speed(v.outfield) >= min_speed
+    has_ball = v.holder == 1
+    lag = int(drop_time * HZ)
+    found = []
+    for i in range(len(xs) - lag):
+        if not frames_ahead(v, i, lag, has_ball):
+            continue
+        order = np.argsort(np.where(np.isnan(xs[i]), -np.inf, xs[i]))[::-1][:front_players]
+        for k in order:
+            if (xs[i, k] - v.ball[i, 0] >= ball_gap and xs[i, k] - xs[i + lag, k] >= drop_distance
+                    and fast[i:i + lag + 1, k].any()):
+                found.append((i, i + lag))
+                break
+    return merge(found)
+
+
+def false_nine_drop(v, drop_distance=10, drop_time=4, max_end_x=70):
+    xs = v.outfield[:, :, 0]
+    has_ball = v.holder == 1
+    lag = int(drop_time * HZ)
+    found = []
+    for i in range(len(xs) - lag):
+        if not frames_ahead(v, i, lag, has_ball) or np.all(np.isnan(xs[i])):
+            continue
+        k = np.nanargmax(xs[i])
+        j = i + lag
+        if xs[i, k] > max_end_x >= xs[j, k] and xs[i, k] - xs[j, k] >= drop_distance:
+            found.append((i, j))
+    return merge(found)
+
+
+def diagonal_run(v, start_wide=15, run_time=3, min_forward=5, min_inward=8, min_speed=5):
+    xs, ys = v.outfield[:, :, 0], v.outfield[:, :, 1]
+    fast = speed(v.outfield) >= min_speed
+    has_ball = v.holder == 1
+    lag = int(run_time * HZ)
+    found = []
+    for i in range(len(xs) - lag):
+        if not frames_ahead(v, i, lag, has_ball) or v.ball[i, 0] < HALFWAY - 10:
+            continue
+        j = i + lag
+        wide = np.abs(ys[i] - MIDDLE) >= start_wide
+        inward = np.abs(ys[i] - MIDDLE) - np.abs(ys[j] - MIDDLE) >= min_inward
+        forward = xs[j] - xs[i] >= min_forward
+        if np.any(wide & inward & forward & np.any(fast[i:j + 1], axis=0)):
+            found.append((i, j))
+    return merge(found)
+
+
+def rest_defence(v, rest_margin=1, min_duration=3):
+    ours_back = np.nansum(v.outfield[:, :, 0] < HALFWAY, axis=1)
+    theirs_high = np.nansum(v.opp_outfield[:, :, 0] < HALFWAY, axis=1)
+    mask = (v.holder == 1) & (v.ball[:, 0] >= HALFWAY) & (theirs_high >= 1) & (ours_back >= theirs_high + rest_margin)
+    return merge(runs(mask, v.period, int(min_duration * HZ)))
+
+
+def offside_trap(v, step_time=1.5, step_distance=4):
+    line = np.nanmin(v.outfield[:, :, 0], axis=1)
+    opp_x = v.opp_outfield[:, :, 0]
+    lag = int(step_time * HZ)
+    found = []
+    for i in range(len(line) - lag):
+        j = i + lag
+        if v.period[j] != v.period[i] or not (v.holder[i:j + 1] == -1).all():
+            continue
+        if line[j] - line[i] < step_distance:
+            continue
+        # an opponent who was level or goal-side of our line is now caught beyond it, in our half
+        caught = (opp_x[i] >= line[i]) & (opp_x[j] < line[j]) & (opp_x[j] < HALFWAY)
+        if np.any(caught):
+            found.append((i, j))
     return merge(found)
 
 
@@ -200,4 +291,10 @@ RULES = {
     "wide_overload": (wide_overload, {"overload_margin": 1}),
     "run_in_behind": (run_in_behind, {"min_speed": 5, "beyond_margin": 1}),
     "overlapping_run": (overlapping_run, {"min_speed": 3, "carrier_wide": 12}),
+    "underlap": (underlap, {"min_speed": 3, "carrier_wide": 12}),
+    "check_to_ball": (check_to_ball, {"drop_distance": 4, "min_speed": 2}),
+    "false_nine_drop": (false_nine_drop, {"drop_distance": 7}),
+    "diagonal_run": (diagonal_run, {"min_inward": 6, "min_speed": 4}),
+    "rest_defence": (rest_defence, {"rest_margin": 0}),
+    "offside_trap": (offside_trap, {"step_distance": 3}),
 }

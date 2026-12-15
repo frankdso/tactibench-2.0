@@ -1,0 +1,179 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "final_third_entry",
+  "title": "Entry into the final third",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed open-play pass, or a carry, that starts before the attacking third (under 80 units) and ends in it.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function final_third_entry",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "player",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who passes or carries the ball in."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "final_third_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Get it into the last third.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "They're into the final third now.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Completed passes and carries that cross into the attacking third.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "The ball crosses into the final third by pass or carry. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "player",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.45
+        },
+        "participant": "player",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.75,
+          "y": 0.35
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.605,
+          "y": 0.45
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "entry",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.75,
+          "y": 0.35
+        },
+        "marker_id": "player",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "final_third",
+        "label": "final third",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.667,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN final_third_entry ON match M FOR team US:\n  e : event(type IN (Pass, Carry), team = US, play = open_play) WHERE e.from.x < final_third_x <= e.to.x\n      AND (e.type = Carry OR e.outcome = complete)\nRETURN clip(e.t - 2s, e.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "team": "us",
+            "play": "open_play"
+          }
+        }
+      ],
+      "conditions": [
+        "e.from.x < final_third_x",
+        "e.to.x >= final_third_x",
+        "carry, or a completed pass"
+      ],
+      "returns": "clip(e - 2s, e + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 4296,
+      "unit": "pass or carry",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "progressive_pass_opta",
+    "progressive_carry"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "split": "dev",
+  "matches": 48,
+  "patterns": {
+    "press_backpass": {
+      "hits": 456,
+      "per_match": 9.5,
+      "unit": "pass"
+    },
+    "press_goalkeeper": {
+      "hits": 176,
+      "per_match": 3.7,
+      "unit": "possession"
+    },
+    "regain_shot": {
+      "hits": 79,
+      "per_match": 1.6,
+      "unit": "possession"
+    },
+    "regain_box_entry": {
+      "hits": 190,
+      "per_match": 4.0,
+      "unit": "possession"
+    },
+    "tactical_foul": {
+      "hits": 310,
+      "per_match": 6.5,
+      "unit": "turnover"
+    },
+    "wall_pass": {
+      "hits": 682,
+      "per_match": 14.2,
+      "unit": "pass"
+    },
+    "third_man": {
+      "hits": 482,
+      "per_match": 10.0,
+      "unit": "pass"
+    },
+    "short_goal_kick": {
+      "hits": 391,
+      "per_match": 8.1,
+      "unit": "pass"
+    },
+    "long_ball_direct": {
+      "hits": 451,
+      "per_match": 9.4,
+      "unit": "pass"
+    },
+    "final_third_entry": {
+      "hits": 4296,
+      "per_match": 89.5,
+      "unit": "pass or carry"
+    },
+    "short_corner": {
+      "hits": 54,
+      "per_match": 1.1,
+      "unit": "pass"
+    },
+    "long_throw_into_box": {
+      "hits": 80,
+      "per_match": 1.7,
+      "unit": "pass"
+    },
+    "progressive_carry": {
+      "hits": 2308,
+      "per_match": 48.1,
+      "unit": "carry"
+    },
+    "take_on_final_third": {
+      "hits": 315,
+      "per_match": 6.6,
+      "unit": "dribble"
+    }
+  },
+  "run_at": "2026-12-15T18:54:44+00:00"
+}

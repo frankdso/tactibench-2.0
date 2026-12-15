@@ -1,0 +1,207 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "underlap",
+  "title": "Underlapping run inside the ball carrier",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball in the opponent's half at least 15 m from the middle of the pitch, a teammate who starts more than 2 m behind the ball runs past it on the inside: within 4 seconds they are more than 2 m ahead of the ball and closer to the middle than it, reaching at least 4 m/s, and we keep the ball throughout.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function underlap",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Wide player on the ball."
+      },
+      {
+        "name": "underlapper",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player running past on the inside."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "carrier_wide",
+        "comparator": "gte",
+        "value": 15,
+        "unit": "metres"
+      },
+      {
+        "name": "overlap_time",
+        "comparator": "lte",
+        "value": 4,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_speed",
+        "comparator": "gte",
+        "value": 4,
+        "unit": "m_per_s"
+      },
+      {
+        "name": "overlap_margin",
+        "comparator": "gt",
+        "value": 2,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Run the inside channel past your winger.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "The midfielder underlaps into the half-space.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Runs from behind a wide ball carrier that finish ahead of the ball on its inside.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Same as an overlap but the runner goes between the carrier and the middle. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.7,
+          "y": 0.12
+        },
+        "participant": "carrier",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "underlapper",
+        "team": "us",
+        "at": {
+          "x": 0.62,
+          "y": 0.22
+        },
+        "participant": "underlapper",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "fullback",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.12
+        },
+        "participant": null,
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.705,
+          "y": 0.13
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.62,
+          "y": 0.22
+        },
+        "to": {
+          "x": 0.8,
+          "y": 0.2
+        },
+        "marker_id": "underlapper",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN underlap ON match M FOR team US:\n  c : holder(team = US) WHERE c.x >= halfway AND abs(c.y - centre.y) >= carrier_wide;\n  r : teammate(c) WHERE x(r, start) < x(ball, start) - overlap_margin\n      AND x(r, end) > x(ball, end) + overlap_margin AND inside_of(r, ball)\n      AND max_speed(r) >= min_speed WITHIN overlap_time WHILE possession = US\nRETURN clip(start - 2s, end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "tracking",
+          "match": {
+            "kind": "holder",
+            "team": "us"
+          }
+        },
+        {
+          "name": "r",
+          "source": "tracking",
+          "match": {
+            "kind": "teammate",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "abs(ball.y - centre.y) >= carrier_wide",
+        "x(r, start) < x(ball, start) - overlap_margin",
+        "x(r, end) > x(ball, end) + overlap_margin",
+        "inside_of(r, ball)",
+        "end - start <= overlap_time",
+        "max_speed(r) >= min_speed"
+      ],
+      "returns": "clip(start - 2s, end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 265,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "overlapping_run",
+    "run_overlap_outside"
+  ]
+}

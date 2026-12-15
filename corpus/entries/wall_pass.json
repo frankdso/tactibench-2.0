@@ -1,0 +1,217 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "wall_pass",
+  "title": "One-two (wall pass)",
+  "family": "passing_combination",
+  "definition": {
+    "text": "Player A passes to B and B passes straight back to A, both completed, within 3 seconds, with no other pass in between, and the return ends at least 5 units further forward than where A's pass started.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function wall_pass",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "starter",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who plays and gets it back."
+      },
+      {
+        "name": "wall",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who returns it first time."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_return_time",
+        "comparator": "lte",
+        "value": 3,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_gain",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Give and go.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "Lovely one-two and he's through.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Pass and immediate return between the same two players that gains ground.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Give and go: A plays it into B, runs past, and gets it back further up. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "starter",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.55
+        },
+        "participant": "starter",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "wall",
+        "team": "us",
+        "at": {
+          "x": 0.68,
+          "y": 0.42
+        },
+        "participant": "wall",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "defender",
+        "team": "opponent",
+        "at": {
+          "x": 0.66,
+          "y": 0.52
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.61,
+          "y": 0.55
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "give",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.68,
+          "y": 0.42
+        },
+        "marker_id": "starter",
+        "order": 1
+      },
+      {
+        "arrow_id": "go",
+        "kind": "movement",
+        "from": {
+          "x": 0.6,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.5
+        },
+        "marker_id": "starter",
+        "order": 2
+      },
+      {
+        "arrow_id": "return",
+        "kind": "pass",
+        "from": {
+          "x": 0.68,
+          "y": 0.42
+        },
+        "to": {
+          "x": 0.74,
+          "y": 0.5
+        },
+        "marker_id": "wall",
+        "order": 3
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN wall_pass ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete);\n  b : next pass(team = US, outcome = complete) AFTER a\n      WHERE b.player = a.recipient AND b.recipient = a.player\n      AND b.t - a.t <= max_return_time AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "a",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "outcome": "complete"
+          }
+        },
+        {
+          "name": "b",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "outcome": "complete"
+          }
+        }
+      ],
+      "conditions": [
+        "b.player == a.recipient",
+        "b.recipient == a.player",
+        "b.t - a.t <= max_return_time",
+        "b.to.x >= a.from.x + min_gain"
+      ],
+      "returns": "clip(a - 2s, b + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 682,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "third_man"
+  ]
+}

@@ -110,6 +110,11 @@ export type Jaccard = number | null;
 export type Kappa1 = number | null;
 export type ResultsFile1 = string | null;
 export type Overlaps = Overlap[];
+export type Split2 = string;
+export type Matches3 = number;
+export type Count1 = number;
+export type Unit2 = string;
+export type ResultsFile2 = string | null;
 export type Notes1 = string | null;
 export type Status1 = "draft" | "in_review" | "reviewed" | "frozen";
 export type Reviewers = string[];
@@ -237,6 +242,7 @@ export interface Evidence {
   results?: Results;
   verification?: Verification | null;
   overlaps?: Overlaps;
+  hits?: Hits | null;
   notes?: Notes1;
 }
 export interface Result {
@@ -274,6 +280,16 @@ export interface Overlap {
   jaccard?: Jaccard;
   kappa?: Kappa1;
   results_file?: ResultsFile1;
+}
+/**
+ * How often an event rule fires, before anyone has checked the hits.
+ */
+export interface Hits {
+  split: Split2;
+  matches: Matches3;
+  count: Count1;
+  unit: Unit2;
+  results_file?: ResultsFile2;
 }
 export interface Review {
   status?: Status1;

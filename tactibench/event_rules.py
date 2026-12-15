@@ -1,0 +1,250 @@
+"""Tier B rules on StatsBomb events, for patterns no provider labels.
+
+StatsBomb gives every location in the acting team's own frame (attacking towards x = 120),
+so an opponent's location is flipped before comparing it with ours.
+"""
+
+import json
+from datetime import datetime, timezone
+from math import hypot
+
+from .contested import in_penalty_area, possession_starts, turnovers
+from .corpus import CORPUS, ROOT
+from .detectors import by_possession, team
+from .splits import match_ids
+from .statsbomb import clock, events, name
+
+OUT = ROOT / "results" / "events"
+EVALUATOR = "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)"
+SET_PIECES = {"Corner", "Free Kick", "Goal Kick", "Kick Off", "Throw-in"}
+
+
+def flip(location):
+    return 120 - location[0], 80 - location[1]
+
+
+def completed(e):
+    return name(e, "pass", "outcome") is None
+
+
+def recipient(e):
+    return e.get("pass", {}).get("recipient", {}).get("id")
+
+
+def player(e):
+    return e.get("player", {}).get("id")
+
+
+def to_goal(x, y):
+    return hypot(120 - x, 40 - y)
+
+
+def pressed_after(evs, i, max_delay, spot, radius):
+    """Did the other team press within radius of spot (given in the acting team's frame) within max_delay?"""
+    e = evs[i]
+    target = flip(spot)
+    for later in evs[i + 1:]:
+        if later["period"] != e["period"] or clock(later) - clock(e) > max_delay:
+            return False
+        if later["type"]["name"] == "Pressure" and team(later) != team(e):
+            if hypot(later["location"][0] - target[0], later["location"][1] - target[1]) <= radius:
+                return True
+    return False
+
+
+# --- pressing ----------------------------------------------------------------
+
+def press_backpass(evs, min_backward=5, own_half_x=60, max_delay=3, pressure_radius=8):
+    found = set()
+    for i, e in enumerate(evs):
+        if e["type"]["name"] != "Pass" or not completed(e) or name(e, "pass", "type") in SET_PIECES:
+            continue
+        (sx, _), end = e["location"], e["pass"]["end_location"]
+        if sx < own_half_x and end[0] <= sx - min_backward and pressed_after(evs, i, max_delay, end, pressure_radius):
+            found.add(e["id"])
+    return found
+
+
+def press_goalkeeper(evs, max_delay=2, pressure_radius=10):
+    found = set()
+    for i, e in enumerate(evs):
+        if name(e, "position") != "Goalkeeper" or e["type"]["name"] not in ("Ball Receipt*", "Carry"):
+            continue
+        if pressed_after(evs, i, max_delay, e["location"], pressure_radius):
+            found.add(e["possession"])
+    return found
+
+
+# --- transitions -------------------------------------------------------------
+
+def after_regain(evs, max_time, test):
+    found = set()
+    for possession, first, own in possession_starts(evs):
+        for e in own:
+            if e["period"] != first["period"] or clock(e) - clock(first) > max_time:
+                break
+            if test(e):
+                found.add(possession)
+                break
+    return found
+
+
+def regain_shot(evs, max_time=10):
+    return after_regain(evs, max_time, lambda e: e["type"]["name"] == "Shot")
+
+
+def regain_box_entry(evs, max_time=10):
+    def enters(e):
+        end = e.get("pass", {}).get("end_location") if completed(e) else None
+        end = end or e.get("carry", {}).get("end_location")
+        return in_penalty_area(*e["location"][:2]) or bool(end and in_penalty_area(*end[:2]))
+    return after_regain(evs, max_time, enters)
+
+
+def tactical_foul(evs, max_delay=5, min_foul_x=40):
+    fouls = [(team(e), e["period"], clock(e), e["location"][0]) for e in evs if e["type"]["name"] == "Foul Committed"]
+    found = set()
+    for loser, period, t, _ in turnovers(evs):
+        if any(who == loser and p == period and t < s <= t + max_delay and x >= min_foul_x for who, p, s, x in fouls):
+            found.add((loser, period, t))
+    return found
+
+
+# --- passing combinations ----------------------------------------------------
+
+def pass_pairs(evs):
+    """Consecutive passes by the same team in the same possession, with nobody else passing in between."""
+    for group in by_possession(evs).values():
+        passes = [e for e in group if e["type"]["name"] == "Pass"]
+        for first, second in zip(passes, passes[1:]):
+            if team(first) == team(second) and completed(first) and completed(second):
+                yield first, second
+
+
+def wall_pass(evs, max_return_time=3, min_gain=5):
+    found = set()
+    for first, second in pass_pairs(evs):
+        if (player(second) == recipient(first) and recipient(second) == player(first)
+                and clock(second) - clock(first) <= max_return_time
+                and second["pass"]["end_location"][0] >= first["location"][0] + min_gain):
+            found.add(first["id"])
+    return found
+
+
+def third_man(evs, max_layoff_time=1.5, min_gain=15, min_forward=5):
+    # A finds B, B lays it off first time, and the ball goes forward to a third player C
+    found = set()
+    for first, second in pass_pairs(evs):
+        end = second["pass"]["end_location"]
+        if (player(second) == recipient(first) and recipient(second) not in (None, player(first))
+                and clock(second) - clock(first) <= max_layoff_time
+                and end[0] >= second["location"][0] + min_forward
+                and end[0] >= first["location"][0] + min_gain):
+            found.add(first["id"])
+    return found
+
+
+def short_goal_kick(evs, max_end_x=40):
+    return {e["id"] for e in evs if name(e, "pass", "type") == "Goal Kick" and e["pass"]["end_location"][0] < max_end_x}
+
+
+def long_ball_direct(evs, max_start_x=40, min_end_x=80):
+    return {e["id"] for e in evs
+            if e["type"]["name"] == "Pass" and name(e, "pass", "type") not in SET_PIECES
+            and e["location"][0] < max_start_x and e["pass"]["end_location"][0] >= min_end_x}
+
+
+def final_third_entry(evs, final_third_x=80):
+    found = set()
+    for e in evs:
+        kind = e["type"]["name"]
+        if kind == "Pass" and completed(e) and name(e, "pass", "type") not in SET_PIECES:
+            end = e["pass"]["end_location"]
+        elif kind == "Carry":
+            end = e["carry"]["end_location"]
+        else:
+            continue
+        if e["location"][0] < final_third_x <= end[0]:
+            found.add(e["id"])
+    return found
+
+
+def short_corner(evs, max_length=20):
+    return {e["id"] for e in evs if name(e, "pass", "type") == "Corner" and e["pass"]["length"] <= max_length}
+
+
+# --- other -------------------------------------------------------------------
+
+def long_throw_into_box(evs, min_length=20):
+    return {e["id"] for e in evs
+            if name(e, "pass", "type") == "Throw-in" and e["pass"]["length"] >= min_length
+            and in_penalty_area(*e["pass"]["end_location"][:2])}
+
+
+def progressive_carry(evs, min_gain=10, min_end_x=60):
+    found = set()
+    for e in evs:
+        if e["type"]["name"] != "Carry":
+            continue
+        start, end = e["location"], e["carry"]["end_location"]
+        if end[0] >= min_end_x and to_goal(*start) - to_goal(*end) >= min_gain:
+            found.add(e["id"])
+    return found
+
+
+def take_on_final_third(evs, final_third_x=80):
+    return {e["id"] for e in evs
+            if e["type"]["name"] == "Dribble" and name(e, "dribble", "outcome") == "Complete"
+            and e["location"][0] >= final_third_x}
+
+
+# pattern -> (rule, what one hit is)
+RULES = {
+    "press_backpass": (press_backpass, "pass"),
+    "press_goalkeeper": (press_goalkeeper, "possession"),
+    "regain_shot": (regain_shot, "possession"),
+    "regain_box_entry": (regain_box_entry, "possession"),
+    "tactical_foul": (tactical_foul, "turnover"),
+    "wall_pass": (wall_pass, "pass"),
+    "third_man": (third_man, "pass"),
+    "short_goal_kick": (short_goal_kick, "pass"),
+    "long_ball_direct": (long_ball_direct, "pass"),
+    "final_third_entry": (final_third_entry, "pass or carry"),
+    "short_corner": (short_corner, "pass"),
+    "long_throw_into_box": (long_throw_into_box, "pass"),
+    "progressive_carry": (progressive_carry, "carry"),
+    "take_on_final_third": (take_on_final_third, "dribble"),
+}
+
+
+def count(split="dev"):
+    ids = match_ids(split)
+    totals = {p: 0 for p in RULES}
+    for match_id in ids:
+        evs = events(match_id)
+        for pattern, (rule, _) in RULES.items():
+            totals[pattern] += len(rule(evs))
+    return {"split": split, "matches": len(ids),
+            "patterns": {p: {"hits": n, "per_match": round(n / len(ids), 1), "unit": RULES[p][1]}
+                         for p, n in totals.items()}}
+
+
+def save(report):
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"{report['split']}.json"
+    path.write_text(json.dumps({**report, "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
+                               indent=2) + "\n")
+    return path
+
+
+def record(report, path):
+    for pattern, row in report["patterns"].items():
+        entry_path = CORPUS / "entries" / f"{pattern}.json"
+        if not entry_path.exists():
+            continue
+        entry = json.loads(entry_path.read_text())
+        entry["query"]["status"] = "executed"
+        entry["query"]["evaluator"] = EVALUATOR
+        entry["evidence"]["hits"] = {"split": report["split"], "matches": report["matches"], "count": row["hits"],
+                                     "unit": row["unit"], "results_file": str(path.relative_to(ROOT))}
+        entry_path.write_text(json.dumps(entry, indent=2, ensure_ascii=False) + "\n")

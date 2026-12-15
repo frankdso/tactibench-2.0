@@ -1,0 +1,212 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "long_ball_direct",
+  "title": "Direct long ball from the back",
+  "family": "passing_combination",
+  "definition": {
+    "text": "An open-play pass from our defensive third (under 40 units) that ends in the attacking third (80 units or more), skipping midfield. Completion is not required.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function long_ball_direct",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Defender or keeper playing it long."
+      },
+      {
+        "name": "target",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Forward the ball is aimed at."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_start_x",
+        "comparator": "lt",
+        "value": 40,
+        "unit": "sb_units"
+      },
+      {
+        "name": "min_end_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Miss out midfield and go long to the striker.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "Straight from the back to the front man.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Open-play passes from the defensive third into the attacking third.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "From our third straight into theirs, over midfield. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "us",
+        "at": {
+          "x": 0.25,
+          "y": 0.5
+        },
+        "participant": "passer",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "target",
+        "team": "us",
+        "at": {
+          "x": 0.75,
+          "y": 0.45
+        },
+        "participant": "target",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.26,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "long",
+        "kind": "pass",
+        "from": {
+          "x": 0.25,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.76,
+          "y": 0.45
+        },
+        "marker_id": "passer",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "defensive_third",
+        "label": "our defensive third",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      },
+      {
+        "zone_id": "final_third",
+        "label": "final third",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.667,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN long_ball_direct ON match M FOR team US:\n  p : event(type = Pass, team = US, play = open_play) WHERE p.from.x < max_start_x AND p.to.x >= min_end_x\nRETURN clip(p.t - 2s, p.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "play": "open_play"
+          }
+        }
+      ],
+      "conditions": [
+        "p.from.x < max_start_x",
+        "p.to.x >= min_end_x"
+      ],
+      "returns": "clip(p - 2s, p + 5s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 451,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "short_goal_kick"
+  ]
+}

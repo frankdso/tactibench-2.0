@@ -1,0 +1,178 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "progressive_carry",
+  "title": "Progressive carry",
+  "family": "other",
+  "definition": {
+    "text": "A carry that ends in the opponent's half (60 units or more) and finishes at least 10 units closer to the opponent's goal than it started.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Carry",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function progressive_carry",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player running with the ball."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_gain",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "sb_units"
+      },
+      {
+        "name": "min_end_x",
+        "comparator": "gte",
+        "value": 60,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "If there's space, run with it.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He drives forward with the ball into their half.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Carries ending in the opponent half that cut distance to goal by ten units or more.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Running with the ball up into their half. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.6
+        },
+        "participant": "carrier",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.455,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "carry",
+        "kind": "movement",
+        "from": {
+          "x": 0.45,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.62,
+          "y": 0.55
+        },
+        "marker_id": "carrier",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "their_half",
+        "label": "opponent half",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN progressive_carry ON match M FOR team US:\n  c : event(type = Carry, team = US) WHERE c.to.x >= min_end_x\n      AND dist(c.from, goal(OPP)) - dist(c.to, goal(OPP)) >= min_gain\nRETURN clip(c.t - 2s, c.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Carry",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "c.to.x >= min_end_x",
+        "dist(c.from, goal) - dist(c.to, goal) >= min_gain"
+      ],
+      "returns": "clip(c - 2s, c + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 2308,
+      "unit": "carry",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "final_third_entry",
+    "progressive_pass_opta"
+  ]
+}

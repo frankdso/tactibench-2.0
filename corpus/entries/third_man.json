@@ -1,0 +1,232 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "third_man",
+  "title": "Third-man combination",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A passes to B, B lays it off within 1.5 seconds to a third player C (not A), B's pass goes at least 5 units forward, and it ends at least 15 units beyond where A's pass started.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function third_man",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "first",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who starts the move."
+      },
+      {
+        "name": "layoff",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who lays it off first time."
+      },
+      {
+        "name": "third",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who receives ahead of the play."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_layoff_time",
+        "comparator": "lte",
+        "value": 1.5,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_gain",
+        "comparator": "gte",
+        "value": 15,
+        "unit": "sb_units"
+      },
+      {
+        "name": "min_forward",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Bounce it off the nine and find the runner.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "Third-man run, and the lay-off picks him out perfectly.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Pass, first-time lay-off, and forward pass to a third player gaining at least fifteen units.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "A into B, B first time on to C running past: the ball reaches C without A and C ever passing to each other. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "first",
+        "team": "us",
+        "at": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "participant": "first",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "layoff",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "participant": "layoff",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "third",
+        "team": "us",
+        "at": {
+          "x": 0.58,
+          "y": 0.32
+        },
+        "participant": "third",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.51,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "in",
+        "kind": "pass",
+        "from": {
+          "x": 0.5,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "marker_id": "first",
+        "order": 1
+      },
+      {
+        "arrow_id": "run",
+        "kind": "movement",
+        "from": {
+          "x": 0.58,
+          "y": 0.32
+        },
+        "to": {
+          "x": 0.7,
+          "y": 0.3
+        },
+        "marker_id": "third",
+        "order": 2
+      },
+      {
+        "arrow_id": "layoff_pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.7,
+          "y": 0.3
+        },
+        "marker_id": "layoff",
+        "order": 3
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN third_man ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete);\n  b : next pass(team = US, outcome = complete) AFTER a\n      WHERE b.player = a.recipient AND b.recipient NOT IN (a.player)\n      AND b.t - a.t <= max_layoff_time AND b.to.x >= b.from.x + min_forward\n      AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "a",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "outcome": "complete"
+          }
+        },
+        {
+          "name": "b",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "outcome": "complete"
+          }
+        }
+      ],
+      "conditions": [
+        "b.player == a.recipient",
+        "b.recipient != a.player",
+        "b.t - a.t <= max_layoff_time",
+        "b.to.x >= b.from.x + min_forward",
+        "b.to.x >= a.from.x + min_gain"
+      ],
+      "returns": "clip(a - 2s, b + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": [
+      "Should C's run be required, which needs tracking, or is the pass sequence enough?"
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 482,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "wall_pass"
+  ]
+}

@@ -235,6 +235,16 @@ class Verification(Strict):
     report_file: Optional[str] = None
 
 
+class Hits(Strict):
+    """How often an event rule fires, before anyone has checked the hits."""
+
+    split: str
+    matches: int = Field(ge=1)
+    count: int = Field(ge=0)
+    unit: str
+    results_file: Optional[str] = None
+
+
 class Overlap(Strict):
     """How often this definition and a rival one pick the same items on the same matches (Tier C)."""
 
@@ -260,6 +270,7 @@ class Evidence(Strict):
     results: list[Result] = []
     verification: Optional[Verification] = None
     overlaps: list[Overlap] = []
+    hits: Optional[Hits] = None
     notes: Optional[str] = None
 
     @model_validator(mode="after")

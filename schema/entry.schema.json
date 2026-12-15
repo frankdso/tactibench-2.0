@@ -249,6 +249,17 @@
           "title": "Overlaps",
           "type": "array"
         },
+        "hits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "notes": {
           "anyOf": [
             {
@@ -267,6 +278,50 @@
         "availability"
       ],
       "title": "Evidence",
+      "type": "object"
+    },
+    "Hits": {
+      "additionalProperties": false,
+      "description": "How often an event rule fires, before anyone has checked the hits.",
+      "properties": {
+        "split": {
+          "title": "Split",
+          "type": "string"
+        },
+        "matches": {
+          "minimum": 1,
+          "title": "Matches",
+          "type": "integer"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "results_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Results File"
+        }
+      },
+      "required": [
+        "split",
+        "matches",
+        "count",
+        "unit"
+      ],
+      "title": "Hits",
       "type": "object"
     },
     "Logic": {

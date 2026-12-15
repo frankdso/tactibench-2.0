@@ -1,0 +1,204 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "false_nine_drop",
+  "title": "False nine dropping into midfield",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball, our most advanced outfield player starts beyond 70 m from our goal line and within 4 seconds drops at least 10 m to finish at or behind that 70 m line, leaving the centre-backs with no one to mark.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function false_nine_drop",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "nine",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Our most advanced player."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "drop_distance",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "metres"
+      },
+      {
+        "name": "drop_time",
+        "comparator": "lte",
+        "value": 4,
+        "unit": "seconds"
+      },
+      {
+        "name": "max_end_x",
+        "comparator": "lte",
+        "value": 70,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Nine drops in, pull a centre-back with you.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He's playing as a false nine, dropping deep to link play.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "The most advanced player dropping ten metres or more into midfield within four seconds.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "The centre-forward leaves the front line and drops into midfield. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "nine",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.5
+        },
+        "participant": "nine",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "cb1",
+        "team": "opponent",
+        "at": {
+          "x": 0.82,
+          "y": 0.42
+        },
+        "participant": null,
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "cb2",
+        "team": "opponent",
+        "at": {
+          "x": 0.82,
+          "y": 0.58
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.455,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "drop",
+        "kind": "movement",
+        "from": {
+          "x": 0.78,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.63,
+          "y": 0.52
+        },
+        "marker_id": "nine",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN false_nine_drop ON match M FOR team US:\n  n : most_advanced(outfield(US)) AT start;\n  w : window(tracking, drop_time) WHERE possession = US\n      AND x(n, start) > max_end_x AND x(n, end) <= max_end_x AND x(n, start) - x(n, end) >= drop_distance\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "n",
+          "source": "tracking",
+          "match": {
+            "kind": "most_advanced",
+            "team": "us"
+          }
+        },
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "x(n, start) > max_end_x",
+        "x(n, end) <= max_end_x",
+        "x(n, start) - x(n, end) >= drop_distance",
+        "end - start <= drop_time"
+      ],
+      "returns": "clip(w.start - 2s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": [
+      "Should a centre-back following the nine count against it, since the point is that they don't?"
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 112,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "check_to_ball"
+  ]
+}

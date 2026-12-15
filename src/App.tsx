@@ -239,8 +239,16 @@ function Evidence({ entry }: { entry: LoadedEntry }) {
           ))}
         </ul>
       )}
-      {((evidence.results ?? []).length > 0 || (evidence.overlaps ?? []).length > 0) && (
+      {((evidence.results ?? []).length > 0 || (evidence.overlaps ?? []).length > 0 || evidence.hits) && (
         <ul className="facts">
+          {evidence.hits && (
+            <li className="fact">
+              <span className="fact-label">Hits on {evidence.hits.split}</span>
+              <span className="fact-value">
+                {evidence.hits.count} in {evidence.hits.matches} matches ({evidence.hits.unit})
+              </span>
+            </li>
+          )}
           {(evidence.results ?? []).map((r) => (
             <li className="fact" key={r.split}>
               <span className="fact-label">F1 on {r.split}</span>

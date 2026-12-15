@@ -1,0 +1,189 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "long_throw_into_box",
+  "title": "Long throw into the box",
+  "family": "other",
+  "definition": {
+    "text": "A throw-in of at least 20 units that lands in the opponent's penalty area.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: pass.type Throw-in",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function long_throw_into_box",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "thrower",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player taking the throw."
+      },
+      {
+        "name": "target",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Players attacking it in the box."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_length",
+        "comparator": "gte",
+        "value": 20,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Launch the throw into the box.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He's got a long throw, it's like a corner.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Throw-ins of twenty units or more ending in the penalty area.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "A throw from near the corner flag launched into the six-yard area. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "thrower",
+        "team": "us",
+        "at": {
+          "x": 0.86,
+          "y": 0.0
+        },
+        "participant": "thrower",
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "target",
+        "team": "us",
+        "at": {
+          "x": 0.93,
+          "y": 0.45
+        },
+        "participant": "target",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.865,
+          "y": 0.01
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "throw",
+        "kind": "pass",
+        "from": {
+          "x": 0.865,
+          "y": 0.01
+        },
+        "to": {
+          "x": 0.94,
+          "y": 0.45
+        },
+        "marker_id": null,
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN long_throw_into_box ON match M FOR team US:\n  t : event(type = Pass, team = US, pass_type = ThrowIn) WHERE t.length >= min_length\n      AND in(t.to, PenaltyArea(OPP))\nRETURN clip(t.t - 1s, t.t + 5s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "t",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "pass_type": "Throw-in"
+          }
+        }
+      ],
+      "conditions": [
+        "t.length >= min_length",
+        "in(t.to, PenaltyArea(opponent))"
+      ],
+      "returns": "clip(t - 1s, t + 5s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 80,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "short_corner"
+  ]
+}

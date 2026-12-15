@@ -1,0 +1,210 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "diagonal_run",
+  "title": "Diagonal run from wide into the middle",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball no deeper than 10 m inside our half, a player who starts at least 15 m from the middle of the pitch runs at least 5 m forward and at least 8 m inward within 3 seconds, reaching at least 5 m/s.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function diagonal_run",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "runner",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Wide player cutting inside."
+      },
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player on the ball."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "start_wide",
+        "comparator": "gte",
+        "value": 15,
+        "unit": "metres"
+      },
+      {
+        "name": "run_time",
+        "comparator": "lte",
+        "value": 3,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_forward",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "metres"
+      },
+      {
+        "name": "min_inward",
+        "comparator": "gte",
+        "value": 8,
+        "unit": "metres"
+      },
+      {
+        "name": "min_speed",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "m_per_s"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Come off the line on the diagonal.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He's cut in on the blind side of the full-back.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Runs from a wide position that gain at least five metres forward and eight metres inward in three seconds.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Winger runs on the diagonal from the touchline towards goal. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "runner",
+        "team": "us",
+        "at": {
+          "x": 0.7,
+          "y": 0.1
+        },
+        "participant": "runner",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.5
+        },
+        "participant": "carrier",
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "fb",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.18
+        },
+        "participant": null,
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.605,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "diagonal",
+        "kind": "movement",
+        "from": {
+          "x": 0.7,
+          "y": 0.1
+        },
+        "to": {
+          "x": 0.82,
+          "y": 0.35
+        },
+        "marker_id": "runner",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN diagonal_run ON match M FOR team US:\n  r : player(team = US) WHERE abs(y(r, start) - centre.y) >= start_wide;\n  w : window(tracking, run_time) WHERE possession = US AND ball.x >= halfway - 10m\n      AND x(r, end) - x(r, start) >= min_forward\n      AND abs(y(r, start) - centre.y) - abs(y(r, end) - centre.y) >= min_inward\n      AND max_speed(r) >= min_speed\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "tracking",
+          "match": {
+            "kind": "player",
+            "team": "us"
+          }
+        },
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "abs(y(r, start) - centre.y) >= start_wide",
+        "x(r, end) - x(r, start) >= min_forward",
+        "inward distance >= min_inward",
+        "end - start <= run_time",
+        "max_speed(r) >= min_speed"
+      ],
+      "returns": "clip(w.start - 2s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 289,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "run_in_behind"
+  ]
+}

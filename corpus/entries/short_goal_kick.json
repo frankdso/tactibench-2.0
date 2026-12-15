@@ -1,0 +1,189 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "short_goal_kick",
+  "title": "Short goal kick build-up",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A goal kick that ends inside our own defensive third (under 40 units from our goal line): the team builds out short instead of going long.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: pass.type Goal Kick",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function short_goal_kick",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "keeper",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player taking the goal kick."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Defender or midfielder receiving short."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_end_x",
+        "comparator": "lt",
+        "value": 40,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Play it out from the back off goal kicks.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "They're building short from the goal kick again.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Goal kicks that end inside the team's own defensive third.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Goal kick played short to a centre-back inside our third. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "keeper",
+        "team": "us",
+        "at": {
+          "x": 0.04,
+          "y": 0.5
+        },
+        "participant": "keeper",
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.14,
+          "y": 0.25
+        },
+        "participant": "receiver",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.05,
+          "y": 0.47
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "goal_kick",
+        "kind": "pass",
+        "from": {
+          "x": 0.05,
+          "y": 0.47
+        },
+        "to": {
+          "x": 0.14,
+          "y": 0.26
+        },
+        "marker_id": null,
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "defensive_third",
+        "label": "our defensive third",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 0.0
+          },
+          {
+            "x": 0.333,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN short_goal_kick ON match M FOR team US:\n  g : event(type = Pass, team = US, pass_type = GoalKick) WHERE g.to.x < max_end_x\nRETURN clip(g.t - 1s, g.t + 8s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "g",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "pass_type": "Goal Kick"
+          }
+        }
+      ],
+      "conditions": [
+        "g.to.x < max_end_x"
+      ],
+      "returns": "clip(g - 1s, g + 8s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 391,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "press_goalkeeper",
+    "long_ball_direct"
+  ]
+}

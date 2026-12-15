@@ -1,0 +1,210 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "check_to_ball",
+  "title": "Forward checking back to the ball",
+  "family": "spatial_run",
+  "definition": {
+    "text": "While we have the ball, one of our three most advanced outfield players, at least 10 m ahead of the ball, comes at least 5 m back towards our goal within 2 seconds, reaching at least 3 m/s, to offer a pass to feet.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function check_to_ball",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "forward",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Advanced player coming short."
+      },
+      {
+        "name": "carrier",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player on the ball behind them."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "front_players",
+        "comparator": "eq",
+        "value": 3,
+        "unit": "count"
+      },
+      {
+        "name": "ball_gap",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "metres"
+      },
+      {
+        "name": "drop_distance",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "metres"
+      },
+      {
+        "name": "drop_time",
+        "comparator": "lte",
+        "value": 2,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_speed",
+        "comparator": "gte",
+        "value": 3,
+        "unit": "m_per_s"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Come short and show for it.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He drops off his marker to get on the ball.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Advanced players moving at least five metres back towards the ball within two seconds.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "The striker comes short towards the ball to receive to feet. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "forward",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.45
+        },
+        "participant": "forward",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.5
+        },
+        "participant": "carrier",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "cb",
+        "team": "opponent",
+        "at": {
+          "x": 0.84,
+          "y": 0.47
+        },
+        "participant": null,
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.555,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "check",
+        "kind": "movement",
+        "from": {
+          "x": 0.8,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.73,
+          "y": 0.47
+        },
+        "marker_id": "forward",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN check_to_ball ON match M FOR team US:\n  f : player(team = US) WHERE rank_x(f) <= front_players AND x(f) - ball.x >= ball_gap;\n  w : window(tracking, drop_time) WHERE possession = US\n      AND x(f, start) - x(f, end) >= drop_distance AND max_speed(f) >= min_speed\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "f",
+          "source": "tracking",
+          "match": {
+            "kind": "player",
+            "team": "us"
+          }
+        },
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "rank_x(f) <= front_players",
+        "x(f) - ball.x >= ball_gap",
+        "x(f, start) - x(f, end) >= drop_distance",
+        "end - start <= drop_time",
+        "max_speed(f) >= min_speed"
+      ],
+      "returns": "clip(w.start - 2s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 665,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "false_nine_drop"
+  ]
+}

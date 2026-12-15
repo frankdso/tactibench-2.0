@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "tactical_foul",
+  "title": "Tactical foul after losing the ball",
+  "family": "transition",
+  "definition": {
+    "text": "Within 5 seconds of losing the ball in open play, the team that lost it commits a foul at least 40 units from its own goal line, stopping the counter before it starts. Whether the foul was deliberate is not judged.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Foul Committed",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function tactical_foul",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "fouler",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who commits the foul."
+      },
+      {
+        "name": "carrier",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Player who won the ball and is fouled."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_delay",
+        "comparator": "lte",
+        "value": 5,
+        "unit": "seconds"
+      },
+      {
+        "name": "min_foul_x",
+        "comparator": "gte",
+        "value": 40,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Lose it, then take one for the team before they break.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "That's a cynical one to stop the counter.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Fouls by the team that just lost the ball, within five seconds and outside its own defensive third.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "We lose it in midfield and foul straight away so they can't break. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "carrier",
+        "team": "opponent",
+        "at": {
+          "x": 0.55,
+          "y": 0.45
+        },
+        "participant": "carrier",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "fouler",
+        "team": "us",
+        "at": {
+          "x": 0.58,
+          "y": 0.5
+        },
+        "participant": "fouler",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.552,
+          "y": 0.452
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "foul",
+        "kind": "movement",
+        "from": {
+          "x": 0.58,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.56,
+          "y": 0.46
+        },
+        "marker_id": "fouler",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN tactical_foul ON match M FOR team US:\n  l : change(possession, US -> OPP, play = open_play);\n  f : event(type = FoulCommitted, team = US) AFTER l WITHIN max_delay WHERE f.x >= min_foul_x\nRETURN clip(l.t - 3s, f.t + 2s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "l",
+          "source": "derived",
+          "match": {
+            "kind": "turnover",
+            "team": "us"
+          }
+        },
+        {
+          "name": "f",
+          "source": "event",
+          "match": {
+            "type": "Foul Committed",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "f.t - l.t <= max_delay",
+        "f.x >= min_foul_x"
+      ],
+      "returns": "clip(l - 3s, f + 2s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": [
+      "Should a yellow card for the foul be required, as referees mark the tactical ones?"
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 310,
+      "unit": "turnover",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "counterpress",
+    "counterattack_sb"
+  ]
+}

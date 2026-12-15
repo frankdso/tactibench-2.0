@@ -1,0 +1,188 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "take_on_final_third",
+  "title": "Successful take-on in the final third",
+  "family": "other",
+  "definition": {
+    "text": "A completed dribble past an opponent that starts in the attacking third (80 units or more).",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Dribble",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function take_on_final_third",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "dribbler",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player beating their man."
+      },
+      {
+        "name": "defender",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Player beaten."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "final_third_x",
+        "comparator": "gte",
+        "value": 80,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Take your man on in the last third.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He skips past the full-back.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Completed dribbles starting in the attacking third.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "One-v-one in the final third and he goes past his man. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "dribbler",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.2
+        },
+        "participant": "dribbler",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "defender",
+        "team": "opponent",
+        "at": {
+          "x": 0.82,
+          "y": 0.22
+        },
+        "participant": "defender",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.785,
+          "y": 0.2
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "take_on",
+        "kind": "movement",
+        "from": {
+          "x": 0.78,
+          "y": 0.2
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.28
+        },
+        "marker_id": "dribbler",
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "final_third",
+        "label": "final third",
+        "polygon": [
+          {
+            "x": 0.667,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 0.0
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.667,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN take_on_final_third ON match M FOR team US:\n  d : event(type = Dribble, team = US, outcome = Complete) WHERE d.x >= final_third_x\nRETURN clip(d.t - 3s, d.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "d",
+          "source": "event",
+          "match": {
+            "type": "Dribble",
+            "team": "us",
+            "outcome": "Complete"
+          }
+        }
+      ],
+      "conditions": [
+        "d.x >= final_third_x"
+      ],
+      "returns": "clip(d - 3s, d + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 315,
+      "unit": "dribble",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "progressive_carry"
+  ]
+}

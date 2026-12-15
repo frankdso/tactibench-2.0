@@ -104,6 +104,19 @@ def compare(args):
     return 0
 
 
+def count(args):
+    from .event_rules import count as count_hits, record, save
+
+    report = count_hits(args.split)
+    path = save(report)
+    print(f"{'pattern':22} {'hits':>6} {'per match':>10}")
+    for pattern, row in report["patterns"].items():
+        print(f"{pattern:22} {row['hits']:6} {row['per_match']:10}  ({row['unit']})")
+    record(report, path)
+    print(f"\nwrote {path.relative_to(ROOT)} and the counts into the entries")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="tactibench")
     commands = parser.add_subparsers(required=True)
@@ -130,6 +143,10 @@ def main():
     p = commands.add_parser("compare", help="run the rival Tier C definitions side by side")
     p.add_argument("--split", default="dev", choices=["dev"], help="dev only: this isn't scored, so nothing is held out for it")
     p.set_defaults(run=compare)
+
+    p = commands.add_parser("count", help="run the Tier B event rules and count their hits")
+    p.add_argument("--split", default="dev", choices=["dev"])
+    p.set_defaults(run=count)
 
     p = commands.add_parser("schema", help="write schema/entry.schema.json")
     p.set_defaults(run=schema)

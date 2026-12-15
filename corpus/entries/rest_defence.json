@@ -1,0 +1,228 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "rest_defence",
+  "title": "Rest defence with a spare player",
+  "family": "transition",
+  "definition": {
+    "text": "While we have the ball in the opponent's half, we keep at least one more outfield player behind the halfway line than the opponent has there, with at least one opponent staying up, for at least 3 seconds.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function rest_defence",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "rest_defenders",
+        "team": "us",
+        "cardinality": "2+",
+        "description": "Our players behind the ball in our half."
+      },
+      {
+        "name": "forwards",
+        "team": "opponent",
+        "cardinality": "1+",
+        "description": "Opponents left up in our half."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "rest_margin",
+        "comparator": "gte",
+        "value": 1,
+        "unit": "count"
+      },
+      {
+        "name": "min_duration",
+        "comparator": "gte",
+        "value": 3,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Always keep one more at the back than they leave up.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "Even as they push on, they've got the numbers covering behind.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Possession windows in the opponent half with our defenders outnumbering their forwards by one or more.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Attacking, but with one more defender at home than they have forwards there. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "cb1",
+        "team": "us",
+        "at": {
+          "x": 0.4,
+          "y": 0.35
+        },
+        "participant": "rest_defenders",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "cb2",
+        "team": "us",
+        "at": {
+          "x": 0.4,
+          "y": 0.62
+        },
+        "participant": "rest_defenders",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "dm",
+        "team": "us",
+        "at": {
+          "x": 0.47,
+          "y": 0.5
+        },
+        "participant": "rest_defenders",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "st",
+        "team": "opponent",
+        "at": {
+          "x": 0.44,
+          "y": 0.48
+        },
+        "participant": "forwards",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "w",
+        "team": "opponent",
+        "at": {
+          "x": 0.46,
+          "y": 0.75
+        },
+        "participant": "forwards",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "us",
+        "at": {
+          "x": 0.8,
+          "y": 0.3
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.805,
+          "y": 0.31
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [],
+    "zones": [
+      {
+        "zone_id": "our_half",
+        "label": "behind halfway",
+        "polygon": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 0.0
+          },
+          {
+            "x": 0.5,
+            "y": 1.0
+          },
+          {
+            "x": 0.0,
+            "y": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN rest_defence ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.x >= halfway\n      AND count(outfield(OPP) WHERE x < halfway) >= 1\n      AND count(outfield(US) WHERE x < halfway) >= count(outfield(OPP) WHERE x < halfway) + rest_margin\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "us",
+            "ball": "in_play"
+          }
+        }
+      ],
+      "conditions": [
+        "ball.x >= halfway",
+        "count(opponents in our half) >= 1",
+        "count(ours in our half) >= count(opponents in our half) + rest_margin",
+        "duration >= min_duration"
+      ],
+      "returns": "clip(w.start - 3s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": [
+      "Should 'behind the halfway line' be 'behind the ball' instead? Ball-relative is closer to how coaches use it."
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 417,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "high_line",
+    "counterattack_sb"
+  ]
+}

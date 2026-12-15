@@ -1,0 +1,188 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "short_corner",
+  "title": "Short corner",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A corner kick played no more than 20 units, to a teammate near the corner rather than into the box.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: pass.type Corner, pass.length",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function short_corner",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "taker",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Corner taker."
+      },
+      {
+        "name": "receiver",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Teammate who comes short."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_length",
+        "comparator": "lte",
+        "value": 20,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Take it short and work the angle.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "They've gone short with the corner.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Corners played twenty units or less.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Corner played short to a teammate near the flag. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "taker",
+        "team": "us",
+        "at": {
+          "x": 1.0,
+          "y": 0.0
+        },
+        "participant": "taker",
+        "number": 7,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "us",
+        "at": {
+          "x": 0.92,
+          "y": 0.12
+        },
+        "participant": "receiver",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.995,
+          "y": 0.01
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "short",
+        "kind": "pass",
+        "from": {
+          "x": 0.995,
+          "y": 0.01
+        },
+        "to": {
+          "x": 0.92,
+          "y": 0.12
+        },
+        "marker_id": null,
+        "order": 1
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN short_corner ON match M FOR team US:\n  c : event(type = Pass, team = US, pass_type = Corner) WHERE c.length <= max_length\nRETURN clip(c.t - 1s, c.t + 8s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "c",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us",
+            "pass_type": "Corner"
+          }
+        }
+      ],
+      "conditions": [
+        "c.length <= max_length"
+      ],
+      "returns": "clip(c - 1s, c + 8s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 54,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "phase_from_corner"
+  ]
+}

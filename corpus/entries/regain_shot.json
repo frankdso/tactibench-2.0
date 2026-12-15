@@ -1,0 +1,184 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "regain_shot",
+  "title": "Shot within 10 seconds of a regain",
+  "family": "transition",
+  "definition": {
+    "text": "We win the ball in open play and shoot within 10 seconds, in the same possession.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function regain_shot",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose action starts the possession."
+      },
+      {
+        "name": "shooter",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who shoots."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_time",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it and get a shot away quickly.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "From winning the ball to a shot in a matter of seconds.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Open-play regains followed by a shot within ten seconds.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Win it, and a shot follows inside 10 seconds. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.5
+        },
+        "participant": "regainer",
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "shooter",
+        "team": "us",
+        "at": {
+          "x": 0.83,
+          "y": 0.44
+        },
+        "participant": "shooter",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.56,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "forward",
+        "kind": "pass",
+        "from": {
+          "x": 0.55,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.83,
+          "y": 0.44
+        },
+        "marker_id": "regainer",
+        "order": 1
+      },
+      {
+        "arrow_id": "shot",
+        "kind": "pass",
+        "from": {
+          "x": 0.835,
+          "y": 0.44
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.5
+        },
+        "marker_id": null,
+        "order": 2
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN regain_shot ON match M FOR team US:\n  r : regain(team = US, play = open_play);\n  s : event(type = Shot, team = US) AFTER r WITHIN max_time AND same_possession(r, s)\nRETURN clip(r.t - 2s, s.t + 2s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us"
+          }
+        },
+        {
+          "name": "s",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "s.t - r.t <= max_time",
+        "same_possession(r, s)"
+      ],
+      "returns": "clip(r - 2s, s + 2s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 79,
+      "unit": "possession",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "regain_box_entry",
+    "counterattack_sb",
+    "fast_break_opta"
+  ]
+}

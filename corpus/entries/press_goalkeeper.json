@@ -1,0 +1,191 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "press_goalkeeper",
+  "title": "Pressing the goalkeeper",
+  "family": "pressing",
+  "definition": {
+    "text": "The opponent's goalkeeper receives or carries the ball in open play, and within 2 seconds one of our players makes a pressure event within 10 units of the keeper. Counted once per opponent possession.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Pressure, player position",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function press_goalkeeper",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "keeper",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Goalkeeper on the ball."
+      },
+      {
+        "name": "presser",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Player pressing the keeper."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_delay",
+        "comparator": "lte",
+        "value": 2,
+        "unit": "seconds"
+      },
+      {
+        "name": "pressure_radius",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Make the keeper play it under pressure.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "He's charging down the goalkeeper now.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Opponent possessions where the keeper is pressed within two seconds of getting the ball.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "The keeper gets it at their feet and our striker goes straight at them. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "keeper",
+        "team": "opponent",
+        "at": {
+          "x": 0.96,
+          "y": 0.5
+        },
+        "participant": "keeper",
+        "number": 1,
+        "label": null
+      },
+      {
+        "marker_id": "presser",
+        "team": "us",
+        "at": {
+          "x": 0.84,
+          "y": 0.42
+        },
+        "participant": "presser",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "cb",
+        "team": "opponent",
+        "at": {
+          "x": 0.88,
+          "y": 0.25
+        },
+        "participant": null,
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.955,
+          "y": 0.51
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "press",
+        "kind": "movement",
+        "from": {
+          "x": 0.84,
+          "y": 0.42
+        },
+        "to": {
+          "x": 0.93,
+          "y": 0.48
+        },
+        "marker_id": "presser",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN press_goalkeeper ON match M FOR team US:\n  k : event(type IN (BallReceipt, Carry), team = OPP, position = Goalkeeper);\n  r : event(type = Pressure, team = US) AFTER k WITHIN max_delay\n      WHERE dist(r.at, k.at) <= pressure_radius\nRETURN clip(k.t - 3s, r.t + 3s) ONCE PER possession;",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "k",
+          "source": "event",
+          "match": {
+            "team": "opponent",
+            "position": "Goalkeeper"
+          }
+        },
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
+            "type": "Pressure",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "r.t - k.t <= max_delay",
+        "dist(r, k) <= pressure_radius"
+      ],
+      "returns": "clip(k - 3s, r + 3s), once per possession"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 176,
+      "unit": "possession",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "press_backpass",
+    "short_goal_kick"
+  ]
+}

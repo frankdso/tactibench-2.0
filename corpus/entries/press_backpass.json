@@ -1,0 +1,228 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "press_backpass",
+  "title": "Press triggered by a back pass",
+  "family": "pressing",
+  "definition": {
+    "text": "The opponent completes a backward pass of at least 5 units inside their own half, and within 3 seconds one of our players makes a pressure event within 8 units of where that pass ended. The back pass is the trigger; the press is on whoever receives it.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Event specification: Pressure",
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function press_backpass",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "passer",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Player playing the ball backwards."
+      },
+      {
+        "name": "receiver",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Player receiving the back pass."
+      },
+      {
+        "name": "presser",
+        "team": "us",
+        "cardinality": "1+",
+        "description": "Player who presses the receiver."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "min_backward",
+        "comparator": "gte",
+        "value": 5,
+        "unit": "sb_units"
+      },
+      {
+        "name": "own_half_x",
+        "comparator": "lt",
+        "value": 60,
+        "unit": "sb_units"
+      },
+      {
+        "name": "max_delay",
+        "comparator": "lte",
+        "value": 3,
+        "unit": "seconds"
+      },
+      {
+        "name": "pressure_radius",
+        "comparator": "lte",
+        "value": 8,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Ball goes back, we go forward.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "The back pass is the cue and they're straight onto the centre-back.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Pressures within three seconds of an opponent's backward pass in their own half.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "They pass backwards in their own half and we jump on the receiver within 3 seconds. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "passer",
+        "team": "opponent",
+        "at": {
+          "x": 0.74,
+          "y": 0.4
+        },
+        "participant": "passer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "receiver",
+        "team": "opponent",
+        "at": {
+          "x": 0.86,
+          "y": 0.46
+        },
+        "participant": "receiver",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "presser",
+        "team": "us",
+        "at": {
+          "x": 0.72,
+          "y": 0.52
+        },
+        "participant": "presser",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.735,
+          "y": 0.41
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "back_pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.74,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.86,
+          "y": 0.46
+        },
+        "marker_id": "passer",
+        "order": 1
+      },
+      {
+        "arrow_id": "press",
+        "kind": "movement",
+        "from": {
+          "x": 0.72,
+          "y": 0.52
+        },
+        "to": {
+          "x": 0.84,
+          "y": 0.47
+        },
+        "marker_id": "presser",
+        "order": 2
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN press_backpass ON match M FOR team US:\n  p : event(type = Pass, team = OPP, outcome = complete, play = open_play)\n      WHERE p.from.x < own_half_x AND p.to.x <= p.from.x - min_backward;\n  r : event(type = Pressure, team = US) AFTER p WITHIN max_delay\n      WHERE dist(r.at, p.to) <= pressure_radius\nRETURN clip(p.t - 2s, r.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "p",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "opponent",
+            "outcome": "complete"
+          }
+        },
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
+            "type": "Pressure",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "p.from.x < own_half_x",
+        "p.to.x <= p.from.x - min_backward",
+        "r.t - p.t <= max_delay",
+        "dist(r, p.to) <= pressure_radius"
+      ],
+      "returns": "clip(p - 2s, r + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": [
+      "Should sideways passes to a centre-back count as triggers too?"
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 456,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "high_press",
+    "press_goalkeeper"
+  ]
+}

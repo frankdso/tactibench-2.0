@@ -1,0 +1,269 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "offside_trap",
+  "title": "Offside trap: back line steps up",
+  "family": "other",
+  "definition": {
+    "text": "While the opponent has the ball, our deepest outfield player steps at least 4 m up the pitch within 1.5 seconds, and an opponent in our half who was level with or goal-side of that line is now beyond it.",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function offside_trap",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "metres_105x68",
+    "participants": [
+      {
+        "name": "line",
+        "team": "us",
+        "cardinality": "4+",
+        "description": "Our back line, measured by its deepest player."
+      },
+      {
+        "name": "runner",
+        "team": "opponent",
+        "cardinality": "1",
+        "description": "Opponent left beyond the line."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "step_time",
+        "comparator": "lte",
+        "value": 1.5,
+        "unit": "seconds"
+      },
+      {
+        "name": "step_distance",
+        "comparator": "gte",
+        "value": 4,
+        "unit": "metres"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Step up as one and catch him.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "The back four push out and the flag goes up.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Back-line step-ups of four metres in 1.5 seconds that leave an opponent beyond the line.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "The back line steps up together and leaves the striker offside. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "d1",
+        "team": "us",
+        "at": {
+          "x": 0.32,
+          "y": 0.3
+        },
+        "participant": "line",
+        "number": 2,
+        "label": null
+      },
+      {
+        "marker_id": "d2",
+        "team": "us",
+        "at": {
+          "x": 0.32,
+          "y": 0.45
+        },
+        "participant": "line",
+        "number": 4,
+        "label": null
+      },
+      {
+        "marker_id": "d3",
+        "team": "us",
+        "at": {
+          "x": 0.32,
+          "y": 0.6
+        },
+        "participant": "line",
+        "number": 5,
+        "label": null
+      },
+      {
+        "marker_id": "d4",
+        "team": "us",
+        "at": {
+          "x": 0.32,
+          "y": 0.75
+        },
+        "participant": "line",
+        "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "runner",
+        "team": "opponent",
+        "at": {
+          "x": 0.33,
+          "y": 0.52
+        },
+        "participant": "runner",
+        "number": 9,
+        "label": null
+      },
+      {
+        "marker_id": "carrier",
+        "team": "opponent",
+        "at": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.495,
+          "y": 0.5
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "step1",
+        "kind": "movement",
+        "from": {
+          "x": 0.32,
+          "y": 0.3
+        },
+        "to": {
+          "x": 0.36,
+          "y": 0.3
+        },
+        "marker_id": "d1",
+        "order": 1
+      },
+      {
+        "arrow_id": "step2",
+        "kind": "movement",
+        "from": {
+          "x": 0.32,
+          "y": 0.45
+        },
+        "to": {
+          "x": 0.36,
+          "y": 0.45
+        },
+        "marker_id": "d2",
+        "order": 1
+      },
+      {
+        "arrow_id": "step3",
+        "kind": "movement",
+        "from": {
+          "x": 0.32,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.36,
+          "y": 0.6
+        },
+        "marker_id": "d3",
+        "order": 1
+      },
+      {
+        "arrow_id": "step4",
+        "kind": "movement",
+        "from": {
+          "x": 0.32,
+          "y": 0.75
+        },
+        "to": {
+          "x": 0.36,
+          "y": 0.75
+        },
+        "marker_id": "d4",
+        "order": 1
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN offside_trap ON match M FOR team US:\n  w : window(tracking, step_time) WHERE possession = OPP\n      AND min_x(outfield(US), end) - min_x(outfield(US), start) >= step_distance;\n  o : player(team = OPP) WHERE x(o, start) >= min_x(outfield(US), start)\n      AND x(o, end) < min_x(outfield(US), end) AND x(o, end) < halfway\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "w",
+          "source": "tracking",
+          "match": {
+            "possession": "opponent"
+          }
+        },
+        {
+          "name": "o",
+          "source": "tracking",
+          "match": {
+            "kind": "player",
+            "team": "opponent"
+          }
+        }
+      ],
+      "conditions": [
+        "line(end) - line(start) >= step_distance",
+        "end - start <= step_time",
+        "x(o, start) >= line(start)",
+        "x(o, end) < line(end)",
+        "x(o, end) < halfway"
+      ],
+      "returns": "clip(w.start - 2s, w.end + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
+    "open_questions": [
+      "Our deepest outfield player stands in for the offside line; strictly it is the second-last opponent, keeper included."
+    ]
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "tracking",
+    "datasets": [
+      "idsse"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "verification": {
+      "dataset": "idsse",
+      "matches": 7,
+      "hits_found": 135,
+      "hits_sampled": 5,
+      "near_misses_sampled": 1,
+      "sample_file": "results/tier_b/sample.json",
+      "raters": [],
+      "precision": null,
+      "kappa": null,
+      "report_file": null
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "high_line"
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "regain_box_entry",
+  "title": "Into the box within 10 seconds of a regain",
+  "family": "transition",
+  "definition": {
+    "text": "We win the ball in open play and, within 10 seconds and the same possession, the ball is played or carried into the opponent's penalty area (or we are already in it).",
+    "citations": [
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function regain_box_entry",
+        "quote": null
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "regainer",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player whose action starts the possession."
+      },
+      {
+        "name": "entrant",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who gets the ball into the box."
+      }
+    ],
+    "time_window": null,
+    "thresholds": [
+      {
+        "name": "max_time",
+        "comparator": "lte",
+        "value": 10,
+        "unit": "seconds"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "Win it and get in their box fast.",
+      "source_register": "coaching"
+    },
+    {
+      "text": "They turn it over and they're in the area in a flash.",
+      "source_register": "broadcast"
+    },
+    {
+      "text": "Open-play regains that reach the penalty area within ten seconds.",
+      "source_register": "analyst"
+    }
+  ],
+  "sketch": {
+    "caption": "Win it, then get into their box before they recover. Frame: we attack left to right.",
+    "markers": [
+      {
+        "marker_id": "regainer",
+        "team": "us",
+        "at": {
+          "x": 0.6,
+          "y": 0.6
+        },
+        "participant": "regainer",
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "entrant",
+        "team": "us",
+        "at": {
+          "x": 0.78,
+          "y": 0.35
+        },
+        "participant": "entrant",
+        "number": 11,
+        "label": null
+      },
+      {
+        "marker_id": "ball",
+        "team": "ball",
+        "at": {
+          "x": 0.61,
+          "y": 0.6
+        },
+        "participant": null,
+        "number": null,
+        "label": null
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "pass",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.78,
+          "y": 0.35
+        },
+        "marker_id": "regainer",
+        "order": 1
+      },
+      {
+        "arrow_id": "carry",
+        "kind": "movement",
+        "from": {
+          "x": 0.78,
+          "y": 0.35
+        },
+        "to": {
+          "x": 0.88,
+          "y": 0.4
+        },
+        "marker_id": "entrant",
+        "order": 2
+      }
+    ],
+    "zones": [
+      {
+        "zone_id": "penalty_area",
+        "label": "penalty area",
+        "polygon": [
+          {
+            "x": 0.843,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.2
+          },
+          {
+            "x": 1.0,
+            "y": 0.8
+          },
+          {
+            "x": 0.843,
+            "y": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "query": {
+    "pitchql": "PATTERN regain_box_entry ON match M FOR team US:\n  r : regain(team = US, play = open_play);\n  e : event(type IN (Pass, Carry), team = US) AFTER r WITHIN max_time\n      WHERE in(e.to, PenaltyArea(OPP)) AND same_possession(r, e)\nRETURN clip(r.t - 2s, e.t + 3s);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "r",
+          "source": "derived",
+          "match": {
+            "kind": "regain",
+            "team": "us"
+          }
+        },
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.t - r.t <= max_time",
+        "in(e.to, PenaltyArea(opponent))",
+        "same_possession(r, e)"
+      ],
+      "returns": "clip(r - 2s, e + 3s)"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "competitions": [],
+    "provider_flag": null,
+    "results": [],
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 190,
+      "unit": "possession",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "review": {
+    "status": "draft",
+    "reviewers": [],
+    "notes": null
+  },
+  "conflicts_with": [],
+  "related": [
+    "regain_shot",
+    "high_turnover_opta"
+  ]
+}
