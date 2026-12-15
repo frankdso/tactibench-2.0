@@ -218,12 +218,13 @@
       ],
       "conditions": [
         "t.end.x - t.start.x >= min_forward",
-        "count(f.players where t.start.x < x < t.end.x and path(t) passes between them) >= defenders_split"
+        "t.start.x < deepest visible outfield opponent's x < t.end.x",
+        "count(opponents in f the ball goes past) >= defenders_split, with at least one on each side of the path"
       ],
       "returns": "clip(t - 2s, t + 4s)"
     },
-    "status": "specification_reviewed",
-    "evaluator": null,
+    "status": "executed",
+    "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
       "What does 'passes between them' mean when only one of the two defenders is visible in the freeze frame?",
       "Is the 10-unit forward minimum right? It is proposed, not taken from the spec."
@@ -240,8 +241,25 @@
       "UEFA Euro 2020"
     ],
     "provider_flag": "Through Ball",
-    "results": [],
-    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule must not read technique. Needs 360 freeze frames, which both tournaments have, but they only show players visible on the broadcast, so some defenders will be missing."
+    "results": [
+      {
+        "split": "test",
+        "matches": 16,
+        "precision": 0.035,
+        "recall": 0.803,
+        "f1": 0.067,
+        "results_file": "results/through_ball.test.json"
+      },
+      {
+        "split": "euro2020",
+        "matches": 51,
+        "precision": 0.052,
+        "recall": 0.664,
+        "f1": 0.097,
+        "results_file": "results/through_ball.euro2020.json"
+      }
+    ],
+    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule doesn't read technique. Uses the 360 freeze frames, which only show players visible on the broadcast. Run as written, the rule finds most flagged through balls but around 20 times as many passes as StatsBomb flags. Even with thresholds fitted on dev it stayed near F1 0.11, so 'cuts the last line of defence' is an annotator judgement (intent, a runner, space) that the freeze-frame geometry doesn't recover."
   },
   "review": {
     "status": "draft",

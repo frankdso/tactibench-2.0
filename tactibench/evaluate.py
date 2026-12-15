@@ -2,10 +2,10 @@ import json
 from datetime import datetime, timezone
 
 from .corpus import CORPUS, ROOT
-from .detectors import DETECTORS
+from .detectors import DETECTORS, NEEDS_FRAMES
 from .flags import FLAGS
 from .splits import match_ids
-from .statsbomb import events
+from .statsbomb import events, freeze_frames
 
 RESULTS = ROOT / "results"
 
@@ -24,7 +24,8 @@ def run(pattern, split, **options):
     found, truth, per_match = set(), set(), []
     for match_id in match_ids(split):
         evs = events(match_id)
-        f = {(match_id, key) for key in detect(evs, **options)}
+        found_here = detect(evs, freeze_frames(match_id), **options) if pattern in NEEDS_FRAMES else detect(evs, **options)
+        f = {(match_id, key) for key in found_here}
         t = {(match_id, key) for key in flags(evs)}
         found |= f
         truth |= t

@@ -1,0 +1,447 @@
+{
+  "pattern": "through_ball",
+  "split": "dev",
+  "matches": 48,
+  "options": {},
+  "flags": 193,
+  "found": 4241,
+  "hits": 133,
+  "precision": 0.031,
+  "recall": 0.689,
+  "f1": 0.06,
+  "per_match": [
+    {
+      "match_id": 3857254,
+      "flags": 2,
+      "found": 98,
+      "hits": 1,
+      "precision": 0.01,
+      "recall": 0.5,
+      "f1": 0.02
+    },
+    {
+      "match_id": 3857255,
+      "flags": 6,
+      "found": 74,
+      "hits": 5,
+      "precision": 0.068,
+      "recall": 0.833,
+      "f1": 0.125
+    },
+    {
+      "match_id": 3857256,
+      "flags": 6,
+      "found": 94,
+      "hits": 3,
+      "precision": 0.032,
+      "recall": 0.5,
+      "f1": 0.06
+    },
+    {
+      "match_id": 3857257,
+      "flags": 2,
+      "found": 114,
+      "hits": 2,
+      "precision": 0.018,
+      "recall": 1.0,
+      "f1": 0.034
+    },
+    {
+      "match_id": 3857258,
+      "flags": 3,
+      "found": 54,
+      "hits": 1,
+      "precision": 0.019,
+      "recall": 0.333,
+      "f1": 0.035
+    },
+    {
+      "match_id": 3857259,
+      "flags": 4,
+      "found": 120,
+      "hits": 3,
+      "precision": 0.025,
+      "recall": 0.75,
+      "f1": 0.048
+    },
+    {
+      "match_id": 3857260,
+      "flags": 5,
+      "found": 90,
+      "hits": 3,
+      "precision": 0.033,
+      "recall": 0.6,
+      "f1": 0.063
+    },
+    {
+      "match_id": 3857261,
+      "flags": 4,
+      "found": 45,
+      "hits": 4,
+      "precision": 0.089,
+      "recall": 1.0,
+      "f1": 0.163
+    },
+    {
+      "match_id": 3857262,
+      "flags": 6,
+      "found": 101,
+      "hits": 5,
+      "precision": 0.05,
+      "recall": 0.833,
+      "f1": 0.093
+    },
+    {
+      "match_id": 3857263,
+      "flags": 10,
+      "found": 89,
+      "hits": 7,
+      "precision": 0.079,
+      "recall": 0.7,
+      "f1": 0.141
+    },
+    {
+      "match_id": 3857264,
+      "flags": 1,
+      "found": 69,
+      "hits": 1,
+      "precision": 0.014,
+      "recall": 1.0,
+      "f1": 0.029
+    },
+    {
+      "match_id": 3857265,
+      "flags": 1,
+      "found": 106,
+      "hits": 1,
+      "precision": 0.009,
+      "recall": 1.0,
+      "f1": 0.019
+    },
+    {
+      "match_id": 3857266,
+      "flags": 4,
+      "found": 67,
+      "hits": 2,
+      "precision": 0.03,
+      "recall": 0.5,
+      "f1": 0.056
+    },
+    {
+      "match_id": 3857267,
+      "flags": 3,
+      "found": 101,
+      "hits": 2,
+      "precision": 0.02,
+      "recall": 0.667,
+      "f1": 0.038
+    },
+    {
+      "match_id": 3857268,
+      "flags": 10,
+      "found": 74,
+      "hits": 6,
+      "precision": 0.081,
+      "recall": 0.6,
+      "f1": 0.143
+    },
+    {
+      "match_id": 3857269,
+      "flags": 0,
+      "found": 89,
+      "hits": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "match_id": 3857270,
+      "flags": 3,
+      "found": 93,
+      "hits": 1,
+      "precision": 0.011,
+      "recall": 0.333,
+      "f1": 0.021
+    },
+    {
+      "match_id": 3857271,
+      "flags": 1,
+      "found": 103,
+      "hits": 1,
+      "precision": 0.01,
+      "recall": 1.0,
+      "f1": 0.019
+    },
+    {
+      "match_id": 3857272,
+      "flags": 0,
+      "found": 82,
+      "hits": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "match_id": 3857273,
+      "flags": 9,
+      "found": 123,
+      "hits": 7,
+      "precision": 0.057,
+      "recall": 0.778,
+      "f1": 0.106
+    },
+    {
+      "match_id": 3857274,
+      "flags": 1,
+      "found": 91,
+      "hits": 1,
+      "precision": 0.011,
+      "recall": 1.0,
+      "f1": 0.022
+    },
+    {
+      "match_id": 3857275,
+      "flags": 2,
+      "found": 68,
+      "hits": 1,
+      "precision": 0.015,
+      "recall": 0.5,
+      "f1": 0.029
+    },
+    {
+      "match_id": 3857276,
+      "flags": 3,
+      "found": 83,
+      "hits": 2,
+      "precision": 0.024,
+      "recall": 0.667,
+      "f1": 0.047
+    },
+    {
+      "match_id": 3857277,
+      "flags": 2,
+      "found": 92,
+      "hits": 1,
+      "precision": 0.011,
+      "recall": 0.5,
+      "f1": 0.021
+    },
+    {
+      "match_id": 3857278,
+      "flags": 6,
+      "found": 96,
+      "hits": 4,
+      "precision": 0.042,
+      "recall": 0.667,
+      "f1": 0.078
+    },
+    {
+      "match_id": 3857279,
+      "flags": 6,
+      "found": 84,
+      "hits": 4,
+      "precision": 0.048,
+      "recall": 0.667,
+      "f1": 0.089
+    },
+    {
+      "match_id": 3857280,
+      "flags": 1,
+      "found": 73,
+      "hits": 1,
+      "precision": 0.014,
+      "recall": 1.0,
+      "f1": 0.027
+    },
+    {
+      "match_id": 3857281,
+      "flags": 7,
+      "found": 102,
+      "hits": 6,
+      "precision": 0.059,
+      "recall": 0.857,
+      "f1": 0.11
+    },
+    {
+      "match_id": 3857282,
+      "flags": 2,
+      "found": 91,
+      "hits": 2,
+      "precision": 0.022,
+      "recall": 1.0,
+      "f1": 0.043
+    },
+    {
+      "match_id": 3857283,
+      "flags": 4,
+      "found": 73,
+      "hits": 3,
+      "precision": 0.041,
+      "recall": 0.75,
+      "f1": 0.078
+    },
+    {
+      "match_id": 3857284,
+      "flags": 5,
+      "found": 86,
+      "hits": 2,
+      "precision": 0.023,
+      "recall": 0.4,
+      "f1": 0.044
+    },
+    {
+      "match_id": 3857285,
+      "flags": 5,
+      "found": 68,
+      "hits": 3,
+      "precision": 0.044,
+      "recall": 0.6,
+      "f1": 0.082
+    },
+    {
+      "match_id": 3857286,
+      "flags": 5,
+      "found": 100,
+      "hits": 3,
+      "precision": 0.03,
+      "recall": 0.6,
+      "f1": 0.057
+    },
+    {
+      "match_id": 3857287,
+      "flags": 1,
+      "found": 111,
+      "hits": 1,
+      "precision": 0.009,
+      "recall": 1.0,
+      "f1": 0.018
+    },
+    {
+      "match_id": 3857288,
+      "flags": 3,
+      "found": 113,
+      "hits": 2,
+      "precision": 0.018,
+      "recall": 0.667,
+      "f1": 0.034
+    },
+    {
+      "match_id": 3857289,
+      "flags": 0,
+      "found": 54,
+      "hits": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "match_id": 3857290,
+      "flags": 9,
+      "found": 117,
+      "hits": 4,
+      "precision": 0.034,
+      "recall": 0.444,
+      "f1": 0.063
+    },
+    {
+      "match_id": 3857291,
+      "flags": 5,
+      "found": 68,
+      "hits": 4,
+      "precision": 0.059,
+      "recall": 0.8,
+      "f1": 0.11
+    },
+    {
+      "match_id": 3857292,
+      "flags": 8,
+      "found": 98,
+      "hits": 5,
+      "precision": 0.051,
+      "recall": 0.625,
+      "f1": 0.094
+    },
+    {
+      "match_id": 3857293,
+      "flags": 5,
+      "found": 82,
+      "hits": 5,
+      "precision": 0.061,
+      "recall": 1.0,
+      "f1": 0.115
+    },
+    {
+      "match_id": 3857294,
+      "flags": 7,
+      "found": 75,
+      "hits": 4,
+      "precision": 0.053,
+      "recall": 0.571,
+      "f1": 0.098
+    },
+    {
+      "match_id": 3857295,
+      "flags": 1,
+      "found": 79,
+      "hits": 1,
+      "precision": 0.013,
+      "recall": 1.0,
+      "f1": 0.025
+    },
+    {
+      "match_id": 3857296,
+      "flags": 4,
+      "found": 90,
+      "hits": 3,
+      "precision": 0.033,
+      "recall": 0.75,
+      "f1": 0.064
+    },
+    {
+      "match_id": 3857297,
+      "flags": 2,
+      "found": 94,
+      "hits": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "match_id": 3857298,
+      "flags": 5,
+      "found": 95,
+      "hits": 4,
+      "precision": 0.042,
+      "recall": 0.8,
+      "f1": 0.08
+    },
+    {
+      "match_id": 3857299,
+      "flags": 1,
+      "found": 89,
+      "hits": 1,
+      "precision": 0.011,
+      "recall": 1.0,
+      "f1": 0.022
+    },
+    {
+      "match_id": 3857300,
+      "flags": 12,
+      "found": 89,
+      "hits": 10,
+      "precision": 0.112,
+      "recall": 0.833,
+      "f1": 0.198
+    },
+    {
+      "match_id": 3857301,
+      "flags": 1,
+      "found": 94,
+      "hits": 1,
+      "precision": 0.011,
+      "recall": 1.0,
+      "f1": 0.021
+    }
+  ],
+  "run_at": "2026-12-15T01:56:40+00:00"
+}

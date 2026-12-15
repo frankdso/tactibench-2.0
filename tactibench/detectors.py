@@ -224,6 +224,36 @@ def corner_possession(events):
     return found
 
 
+# --- through ball (needs 360 freeze frames) ---------------------------------
+
+def through_ball(events, frames, min_forward=10, defenders_split=2):
+    found = set()
+    for e in events:
+        if e["type"]["name"] != "Pass" or name(e, "pass", "type") in RESTART_PASSES - {"Free Kick"}:
+            continue
+        frame = frames.get(e["id"])
+        if not frame:
+            continue
+        (sx, sy), (ex, ey) = e["location"], e["pass"]["end_location"][:2]
+        defenders = [p["location"] for p in frame if not p["teammate"] and not p["keeper"]]
+        if ex - sx < min_forward or not defenders:
+            continue
+        deepest = max(x for x, _ in defenders)
+        if not sx < deepest < ex:
+            continue
+        # defenders the ball goes past, and which side of the ball's path each one is on
+        sides = []
+        for x, y in defenders:
+            if sx < x < ex:
+                path_y = sy + (ey - sy) * (x - sx) / (ex - sx)
+                sides.append(y > path_y)
+        if len(sides) >= defenders_split and any(sides) and not all(sides):
+            found.add(e["id"])
+    return found
+
+
+NEEDS_FRAMES = {"through_ball"}
+
 DETECTORS = {
     "counterpress": counterpress,
     "cross_sb": cross,
@@ -232,6 +262,5 @@ DETECTORS = {
     "pass_shot_assist": shot_assist,
     "counterattack_sb": counterattack,
     "phase_from_corner": corner_possession,
+    "through_ball": through_ball,
 }
-
-# through_ball needs the 360 freeze frames, which aren't downloaded yet.

@@ -1,5 +1,8 @@
 import json
+import ssl
 import urllib.request
+
+import certifi
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +18,8 @@ def fetch(path):
     if not local.exists():
         local.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {path}")
-        with urllib.request.urlopen(f"{RAW}/{path}") as response:
+        context = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(f"{RAW}/{path}", context=context) as response:
             local.write_bytes(response.read())
     return json.loads(local.read_text())
 
@@ -43,3 +47,8 @@ def name(event, *path):
         if value is None:
             return None
     return value.get("name") if isinstance(value, dict) else value
+
+
+def freeze_frames(match_id):
+    """event id -> list of visible players, from the 360 data."""
+    return {f["event_uuid"]: f["freeze_frame"] for f in fetch(f"three-sixty/{match_id}.json")}

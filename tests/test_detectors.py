@@ -1,8 +1,8 @@
 import pytest
 
-from tactibench.detectors import DETECTORS, in_cross_origin, path_crosses_target
+from tactibench.detectors import DETECTORS, NEEDS_FRAMES, in_cross_origin, path_crosses_target
 from tactibench.flags import FLAGS, without_labels
-from tactibench.statsbomb import DATA, events
+from tactibench.statsbomb import DATA, events, freeze_frames
 
 MATCH = 3857254  # a World Cup 2022 group-stage (dev) match
 have_data = (DATA / "events" / f"{MATCH}.json").exists()
@@ -14,7 +14,8 @@ def test_detector_never_reads_the_flag(pattern):
     evs = events(MATCH)
     clean = without_labels(evs)
     assert not FLAGS[pattern](clean), "stripping should remove every label"
-    assert DETECTORS[pattern](clean) == DETECTORS[pattern](evs)
+    extra = [freeze_frames(MATCH)] if pattern in NEEDS_FRAMES else []
+    assert DETECTORS[pattern](clean, *extra) == DETECTORS[pattern](evs, *extra)
 
 
 def test_cross_zones():
