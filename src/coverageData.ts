@@ -82,11 +82,6 @@ export function scored(row: CoverageRow) {
   )
 }
 
-export function review(row: CoverageRow) {
-  if (row.review_clips == null) return null
-  return row.raters ? `${row.review_clips}, labelled by ${row.raters}` : `${row.review_clips}, not labelled`
-}
-
 export interface Funnel {
   entries: number
   tactics: number
@@ -96,9 +91,7 @@ export interface Funnel {
   counted: number
   compared: number
   clips: number
-  clipsLabelled: number
   phrasings: number
-  audited: number
 }
 
 export function funnel(rows: CoverageRow[]): Funnel {
@@ -112,9 +105,7 @@ export function funnel(rows: CoverageRow[]): Funnel {
     counted: rows.filter((r) => r.hits != null).length,
     compared: rows.filter((r) => r.overlaps_with.length).length,
     clips: rows.reduce((n, r) => n + (r.review_clips ?? 0), 0),
-    clipsLabelled: rows.reduce((n, r) => n + (r.raters ? (r.review_clips ?? 0) : 0), 0),
     phrasings: rows.reduce((n, r) => n + r.phrasings, 0),
-    audited: rows.reduce((n, r) => n + r.phrasings_audited, 0),
   }
 }
 

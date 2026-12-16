@@ -9,7 +9,6 @@ import {
   funnel,
   matrix,
   origin,
-  review,
   scored,
   sorted,
   type CoverageRow,
@@ -56,7 +55,6 @@ function found(row: CoverageRow) {
 function Row({ row, onOpen }: { row: CoverageRow; onOpen: (id: string) => void }) {
   const runs = row.query_status === 'executed'
   const result = found(row)
-  const audited = row.phrasings_audited
   return (
     <tr>
       <th scope="row">
@@ -75,10 +73,6 @@ function Row({ row, onOpen }: { row: CoverageRow; onOpen: (id: string) => void }
             {line}
           </span>
         ))}
-      </Cell>
-      <Cell state={row.review_clips == null ? undefined : row.raters ? 'done' : 'waiting'}>{review(row)}</Cell>
-      <Cell state={audited === row.phrasings ? 'done' : 'waiting'}>
-        {audited} of {row.phrasings}
       </Cell>
     </tr>
   )
@@ -130,8 +124,8 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
         <div>
           <h1 className="entry-title display">Coverage</h1>
           <p className="cov-intro">
-            How far each entry has got, left to right: where the definition comes from, whether we can run it, what
-            it found, and whether we’ve checked it ourselves. {all.tactics} tactics, {all.entries} entries, and only{' '}
+            How far each entry has got, left to right: where the definition comes from, what data it runs on, whether
+            we can run it, and what it found. {all.tactics} tactics, {all.entries} entries, and only{' '}
             {all.scored} can be scored against a provider’s own labels.
           </p>
         </div>
@@ -192,8 +186,6 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
               </th>
               <Head value={f.runs} of={f.entries} label="Runs" />
               <Head value={f.scored + f.counted + f.compared} of={f.entries} label="What it found" />
-              <Head value={f.clipsLabelled} of={f.clips} label="Clips labelled" />
-              <Head value={f.audited} of={f.phrasings} label="Phrasings checked" />
             </tr>
           </thead>
           <tbody>
@@ -214,7 +206,7 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
           <Mark state="done" /> done
         </span>
         <span className="cov-cell">
-          <Mark state="waiting" /> waiting on us
+          <Mark state="waiting" /> not yet
         </span>
         <span>– doesn’t apply</span>
       </p>

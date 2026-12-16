@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { csv, data, filter, funnel, matrix, origin, review, scored, sorted } from './coverageData'
+import { csv, data, filter, funnel, matrix, origin, scored, sorted } from './coverageData'
 
 const rows = matrix!.rows
 const row = (id: string) => rows.find((r) => r.pattern_id === id)!
@@ -18,7 +18,6 @@ describe('coverage page data', () => {
     expect(f.runs).toBe(t.query_status.executed)
     expect(f.scored).toBe(8)
     expect(f.clips).toBe(t.review_clips)
-    expect(f.audited).toBe(t.phrasings_audited)
   })
 
   it('describes where a definition comes from and what it reads', () => {
@@ -33,8 +32,6 @@ describe('coverage page data', () => {
   it('shows held-out scores only for tier A', () => {
     expect(scored(row('through_ball'))).toHaveLength(2)
     expect(scored(row('wall_pass'))).toEqual([])
-    expect(review(row('high_press'))).toMatch(/not labelled$/)
-    expect(review(row('wall_pass'))).toBeNull()
   })
 
   it('filters and sorts', () => {
