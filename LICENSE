@@ -20,21 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
--------------------------------------------------------------------------------
-
-What this licence covers
-
-The MIT licence above covers the code: tactibench/, src/, tests/, scripts/,
-schema/ and the build and config files at the top level.
-
-The corpus (corpus/) and our results files (results/) are licensed separately
-under Creative Commons Attribution 4.0 International; see corpus/LICENSE.
-
-Not ours, and not covered by either licence:
-- public/verify/clips.json holds positions from the IDSSE dataset (Bassek, Rein,
-  Weber & Memmert 2025, https://doi.org/10.1038/s41597-025-04505-y), changed by
-  us, redistributed under that dataset's own CC BY 4.0 licence.
-- StatsBomb open data is not included. Anyone who downloads it does so under
-  StatsBomb's own terms (attribution, non-commercial use).
-- Short quotes from Opta, Wyscout, FIFA, StatsBomb and the cited papers stay
-  with their owners and are used here for citation.

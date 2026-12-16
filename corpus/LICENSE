@@ -13,6 +13,9 @@ link to the licence and say whether you made changes. Suggested credit:
   benchmark of soccer tactical queries. Carleton University, 2026.
   https://github.com/frankdso/tactibench-2.0
 
+The code (tactibench/, src/, tests/, scripts/, schema/ and the build and
+config files) is MIT licensed instead; see LICENSE at the top of the repository.
+
 This covers only what we wrote and computed. It does not change the terms of
 the data or text we drew on:
 - Quotes from provider definitions (Opta, Wyscout, FIFA, StatsBomb) and from
@@ -25,3 +28,8 @@ the data or text we drew on:
   citation: Bassek, Rein, Weber & Memmert (2025), An integrated dataset of
   spatiotemporal and event data in elite soccer, Scientific Data 12:195,
   https://doi.org/10.1038/s41597-025-04505-y (CC BY 4.0).
+- public/verify/clips.json holds IDSSE positions, changed by us (resampled,
+  rotated, rounded, cut into clips), redistributed under IDSSE's own CC BY 4.0
+  licence with the citation above.
+- StatsBomb open data itself is not included. Anyone who downloads it does so
+  under StatsBomb's terms.
