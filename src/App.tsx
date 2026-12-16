@@ -80,7 +80,7 @@ const TIERS: Record<string, string> = {
 const TIER_NOTES: Record<string, string> = {
   A: 'Our rule rebuilds one of StatsBomb’s own labels and gets scored against it. That shows how closely we follow StatsBomb, not who’s right.',
   B: 'Nobody labels this one for us, so all we can do is count how often it fires. That’s a count, not a score.',
-  C: 'Other sources define the same idea differently. We keep each version and compare them; none of them is the right answer.',
+  C: 'Other sources define the same idea differently. We keep each version, run our own StatsBomb-based take on it where we can, and compare them. None of them is the right answer.',
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`

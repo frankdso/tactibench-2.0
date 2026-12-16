@@ -14,8 +14,8 @@ RULES = [
     "Every entry and source has to match the schema, or it doesn't load at all.",
     "Links have to point somewhere real: citations to a source we have, links to an entry we have, and a rivalry "
     "listed on both entries.",
-    "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and has to "
-    "actually be used by the query.",
+    "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and its name "
+    "has to appear in one of the query's conditions.",
     "Each entry needs at least three phrasings, in at least two styles, with no repeats. Quoted ones have to say "
     "where they're from.",
     "The sketch can only have one ball, arrows have to start at their player, and every player marked as a role has "
@@ -114,7 +114,7 @@ def build(report=None):
             gaps.append([entries[pid].title, "The sketch doesn't show the "
                          + " or ".join(x.replace("_", " ") for x in r["missing_roles"]) + "."])
         if r["unstated"]:
-            gaps.append([entries[pid].title, "No phrasing writes " + " or ".join(r["unstated"])
+            gaps.append([entries[pid].title, "No phrasing mentions " + " or ".join(r["unstated"])
                          + ". Probably said another way, but worth checking."])
 
     tier_a = [r for r in cov["rows"] if r["held_out"]]
@@ -130,36 +130,40 @@ def build(report=None):
 
     sections = [
         section("summary", "Where things stand", facts=[
-            ["Checker", "Nothing wrong: no errors or warnings across all "
-                        f"{n} entries and {len(report.sources)} sources." if not report.warnings and not report.errors
+            ["Checker", f"No errors or warnings across all {n} entries and {len(report.sources)} sources. That "
+                        "covers structure and links, not whether the meanings match." if not report.warnings and not report.errors
                         else f"{len(report.errors)} errors and {len(report.warnings)} warnings."],
             ["Sketches", f"{full_sketch} of {n} show every role the definition talks about."],
-            ["Phrasings", f"{all_said} of {n} write out every number in the definition somewhere."],
-            ["Tier A", f"{len(tier_a)} entries checked against StatsBomb on matches we never tuned on. Precision "
+            ["Phrasings", f"{all_said} of {n} mention every number in the definition somewhere. Nobody has checked "
+                          "that they mean the same thing."],
+            ["Tier A", f"{len(tier_a)} entries checked against StatsBomb on the games we kept back for testing. Precision "
                        f"runs from {pct(min(s['precision'] for s in held))} to {pct(max(s['precision'] for s in held))}, "
                        f"recall from {pct(min(s['recall'] for s in held))} to {pct(max(s['recall'] for s in held))}."],
             ["Tier B", f"{len(tracked)} tracking rules run on three IDSSE games. We have counts for them, "
                        "not precision, since nobody labels these."],
-            ["Tier C", f"{len(pairs)} pairs of rival definitions compared. Agreement (kappa) runs from "
+            ["Tier C", f"{len(pairs)} pairs of rival definitions compared, using our own StatsBomb-based "
+                       "versions of each. Agreement (kappa) runs from "
                        f"{min(kappas):.2f} to {max(kappas):.2f}."],
         ]),
         section("rules", "What the checker won't let through", lists=[{"title": None, "items": RULES}],
                 paragraphs=None if not report.warnings else ["Current warnings: " + "; ".join(report.warnings)]),
         section("consistency", "Do the text and the sketch agree?",
                 paragraphs=[
-                    "The checker already makes sure every number is used by the query and every marked player is a "
-                    "real role. This goes the other way: does the sketch show every role, and does at least one "
-                    "phrasing write out each number?",
-                    "The second one is just a text search, so it misses things like 'half a second'. Treat it as a "
-                    "pointer, not proof.",
+                    "The checker already makes sure every number's name shows up in a query condition and every "
+                    "marked player is a real role. This goes the other way: does the sketch show every role, and does "
+                    "at least one phrasing mention each number?",
+                    "The second one is only a text search for the number. It doesn't check the unit, whether it's 'at "
+                    "least' or 'at most', or what the number belongs to, so 'no more than forty seconds' would pass "
+                    "for a rule that needs at least 40 units. It also misses things like 'half a second'. Treat it as "
+                    "a pointer, not proof that the meaning matches.",
                 ],
-                table={"columns": ["Entry", "Roles drawn", "Numbers written out"],
+                table={"columns": ["Entry", "Roles drawn", "Numbers mentioned"],
                        "rows": [[entries[pid].title, f"{r['roles_in_sketch']} of {r['roles']}",
                                  f"{r['thresholds_in_phrasings']} of {r['thresholds']}" if r["thresholds"] else "–"]
                                 for pid, r in rows.items()]}),
         section("gaps", "Worth a second look",
                 table={"columns": ["Entry", "What"], "rows": gaps} if gaps else None,
-                paragraphs=None if gaps else ["Nothing: every sketch shows every role and every number is written out."]),
+                paragraphs=None if gaps else ["Nothing: every sketch shows every role and every number is mentioned somewhere."]),
     ]
     for s in sections:
         for key in ("table", "paragraphs"):

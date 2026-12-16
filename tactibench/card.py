@@ -46,7 +46,7 @@ NOT_FOR = [
     "Judging players, teams or coaches. The rules find patterns; they don't say whether it was a good idea.",
     "Ranking data providers. Tier A checks our rules against StatsBomb's own labels, so it shows how closely we "
     "follow StatsBomb, not how accurate StatsBomb is.",
-    "Saying how often something happens in football. The counts come from 48 World Cup group games and 7 German "
+    "Saying how often something happens in football. The counts come from 48 World Cup group games and 3 German "
     "games, and nothing here tells you what the rules miss.",
     "Live use. None of it has been timed or built for live data.",
 ]
@@ -73,6 +73,8 @@ LIMITATIONS = [
     "straight from a source), so a phrasing can say a little more or less than the definition does.",
     "{own} entries use numbers we picked ourselves. They're written down, but nobody has tested whether they're the "
     "right numbers.",
+    "We kept the knockouts and Euro 2020 out of tuning, and the code only lets each rule run on them once. We "
+    "didn't keep a dated log of when each rule was frozen, though, so that part is our word for it.",
     "The three IDSSE games were picked by us, not held out. We didn't keep a log of tuning, and five of the "
     "seven IDSSE games involve Fortuna Düsseldorf.",
     "StatsBomb's 360 frames only show players who are on the TV picture, so the through-ball rules can't see "
@@ -183,6 +185,7 @@ def build(report=None):
     versions = sorted({e.query.pitchql_version for e in entries.values()})
     schema = sorted({e.schema_version for e in entries.values()})
     tracked, tracking_table = tier_b_tracking(entries)
+    tier_c_runs = sum(e.evidence.tier == "C" and e.query.status == "executed" for e in entries.values())
     events = read("results/events/dev.json")
     contested = read("results/contested/dev.json")
     dev_matches = read(f"results/{next(p for p, e in entries.items() if e.evidence.tier == 'A')}.dev.json")["matches"]
@@ -244,8 +247,8 @@ def build(report=None):
                 "rows": [
                     ["World Cup 2022 group stage", dev_matches, "writing and tuning every rule, and all the Tier B "
                                                                 "and C counts"],
-                    ["World Cup 2022 knockouts", split_matches.get("test", 0), "Tier A, run once per rule after "
-                                                                              "we stopped changing it"],
+                    ["World Cup 2022 knockouts", split_matches.get("test", 0), "Tier A, run once per rule, kept "
+                                                                              "out of tuning"],
                     ["Euro 2020", split_matches.get("euro2020", 0), "Tier A again, run once, on a different "
                                                                      "tournament"],
                     ["Three IDSSE games", len(tracked["games"]), "counting the Tier B tracking rules (picked by "
@@ -256,14 +259,16 @@ def build(report=None):
                             "of something it trained on."]),
             section("tiers", "How each tier is checked", lists=[{"title": None, "items": [
                 f"Tier A ({tiers['A']} entries): our rule rebuilds one of StatsBomb's labels from the raw events, "
-                "without looking at the label, and we score it with precision and recall. The held-out games were "
-                "only run once.",
+                "without looking at the label, and we score it with precision and recall. The rules are Python we "
+                "wrote by hand, not a compiled query, and the held-out games were only run once.",
                 f"Tier B ({tiers['B']} entries): no provider labels these. We count the event rules on the group "
                 f"stage ({len(events['patterns'])} rules, {events['matches']} games), and the tracking rules on three "
                 "IDSSE games. Nobody labels these, so it's a count, not a score.",
-                f"Tier C ({tiers['C']} entries): rival definitions of the same idea run on the same "
-                f"{contested['matches']} games, and we compare how much they overlap (Jaccard) and agree (kappa). "
-                "Neither side is scored as right.",
+                f"Tier C ({tiers['C']} entries): rival definitions of the same idea. {tier_c_runs} of them run, on "
+                f"the same {contested['matches']} games, and we compare how much they overlap (Jaccard) and agree "
+                f"(kappa); the other {tiers['C'] - tier_c_runs} still have open questions about the query. Every "
+                "version runs on StatsBomb events, so comparing Opta with Wyscout really compares our stand-ins for "
+                "them. Neither side is scored as right.",
             ]}]),
             section("tier_a", "Tier A results", table=tier_a_table(entries), paragraphs=[
                 "P is precision and R is recall, both against StatsBomb's own label. Through balls score low on "
@@ -271,7 +276,10 @@ def build(report=None):
                 "numbers."]),
             section("tier_b_events", "Tier B event counts (group stage)", table=tier_b_events(entries)),
             section("tier_b_tracking", "Tier B tracking counts", table=tracking_table),
-            section("tier_c", "Tier C overlaps (group stage)", table=tier_c_table(entries)),
+            section("tier_c", "Tier C overlaps (group stage)", table=tier_c_table(entries), paragraphs=[
+                "These are our StatsBomb-based versions of each definition, not the providers' own labels. The "
+                "Recovery pair in particular says nothing about Opta and Wyscout: our Wyscout version accepts every "
+                "possession start in the pool, so the Opta one is a subset by construction and kappa comes out at 0."]),
             section("limits", "What it can't tell you", lists=[{"title": None, "items": [
                 line.format(**numbers) for line in LIMITATIONS]}]),
             section("ethics", "Licences and the people in the data", lists=[{"title": None, "items": ETHICS}]),

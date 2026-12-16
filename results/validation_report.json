@@ -7,7 +7,7 @@
       "facts": [
         [
           "Checker",
-          "Nothing wrong: no errors or warnings across all 60 entries and 10 sources."
+          "No errors or warnings across all 60 entries and 10 sources. That covers structure and links, not whether the meanings match."
         ],
         [
           "Sketches",
@@ -15,11 +15,11 @@
         ],
         [
           "Phrasings",
-          "59 of 60 write out every number in the definition somewhere."
+          "59 of 60 mention every number in the definition somewhere. Nobody has checked that they mean the same thing."
         ],
         [
           "Tier A",
-          "8 entries checked against StatsBomb on matches we never tuned on. Precision runs from 4% to 100%, recall from 66% to 100%."
+          "8 entries checked against StatsBomb on the games we kept back for testing. Precision runs from 4% to 100%, recall from 66% to 100%."
         ],
         [
           "Tier B",
@@ -27,7 +27,7 @@
         ],
         [
           "Tier C",
-          "14 pairs of rival definitions compared. Agreement (kappa) runs from 0.00 to 0.75."
+          "14 pairs of rival definitions compared, using our own StatsBomb-based versions of each. Agreement (kappa) runs from 0.00 to 0.75."
         ]
       ]
     },
@@ -40,7 +40,7 @@
           "items": [
             "Every entry and source has to match the schema, or it doesn't load at all.",
             "Links have to point somewhere real: citations to a source we have, links to an entry we have, and a rivalry listed on both entries.",
-            "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and has to actually be used by the query.",
+            "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and its name has to appear in one of the query's conditions.",
             "Each entry needs at least three phrasings, in at least two styles, with no repeats. Quoted ones have to say where they're from.",
             "The sketch can only have one ball, arrows have to start at their player, and every player marked as a role has to be a role the definition names.",
             "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
@@ -54,14 +54,14 @@
       "id": "consistency",
       "title": "Do the text and the sketch agree?",
       "paragraphs": [
-        "The checker already makes sure every number is used by the query and every marked player is a real role. This goes the other way: does the sketch show every role, and does at least one phrasing write out each number?",
-        "The second one is just a text search, so it misses things like 'half a second'. Treat it as a pointer, not proof."
+        "The checker already makes sure every number's name shows up in a query condition and every marked player is a real role. This goes the other way: does the sketch show every role, and does at least one phrasing mention each number?",
+        "The second one is only a text search for the number. It doesn't check the unit, whether it's 'at least' or 'at most', or what the number belongs to, so 'no more than forty seconds' would pass for a rule that needs at least 40 units. It also misses things like 'half a second'. Treat it as a pointer, not proof that the meaning matches."
       ],
       "table": {
         "columns": [
           "Entry",
           "Roles drawn",
-          "Numbers written out"
+          "Numbers mentioned"
         ],
         "rows": [
           [
@@ -378,7 +378,7 @@
         "rows": [
           [
             "Cross (TactiBench end-point reading)",
-            "No phrasing writes 22 units. Probably said another way, but worth checking."
+            "No phrasing mentions 22 units. Probably said another way, but worth checking."
           ]
         ]
       }

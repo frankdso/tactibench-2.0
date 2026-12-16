@@ -4,7 +4,7 @@ TactiBench is our COMP 4900 final project (P3-c) at Carleton. We're Khush Golani
 
 The idea is pretty simple. Football people use the same words for different things. Ask three data providers what a "counterpress" or a "ball recovery" is and you'll get three slightly different answers. So we took 40 tactics and wrote each one down four ways: a precise definition with where it comes from, a few ways a coach, a commentator or an analyst might say it, a sketch on a pitch, and a PitchQL query. When the sources disagree, we don't pick a winner. Each version gets its own entry, which is how 40 tactics turned into 60 entries.
 
-Then, wherever the data let us, we ran the queries on real matches to see what they actually find.
+Then, wherever the data let us, we ran them on real matches to see what they actually find. There's no PitchQL compiler yet, so what actually runs is Python we wrote by hand to follow each definition.
 
 You can try it without installing anything at https://tactibench-20.vercel.app.
 
@@ -12,11 +12,11 @@ You can try it without installing anything at https://tactibench-20.vercel.app.
 
 Not every tactic can be checked the same way, so each entry sits in one of three tiers.
 
-Tier A is the strongest. StatsBomb already marks some things itself, like through balls and crosses, so for those 8 entries we rebuilt StatsBomb's label from the raw events without letting the rule look at it. Then we scored it with precision and recall on games we never touched while writing the rules: the World Cup 2022 knockouts and Euro 2020. Keep in mind this tells you how closely we follow StatsBomb, not whether StatsBomb is right.
+Tier A is the strongest. StatsBomb already marks some things itself, like through balls and crosses, so for those 8 entries we rebuilt StatsBomb's label from the raw events without letting the rule look at it. Then we scored it with precision and recall on games we kept back while writing the rules: the World Cup 2022 knockouts and Euro 2020. We didn't keep a dated log of when each rule was frozen, so that part you'll have to take on trust, but the code only lets each rule run on those games once. Keep in mind this tells you how closely we follow StatsBomb, not whether StatsBomb is right.
 
 Tier B is for things nobody labels, which is most of tactics. For those 28 entries, all we can honestly do is count how often each rule fires. The event rules are counted on the World Cup group stage, and the ones that need every player's position are counted on three games of IDSSE tracking data. These are counts, not scores.
 
-Tier C is where the definitions fight. For those 24 entries we run the rival versions on the same games and see how much they overlap and agree, using Jaccard and kappa.
+Tier C is where the definitions fight. Of those 24 entries, 13 run so far, and we run the rival versions on the same games to see how much they overlap and agree, using Jaccard and kappa. The other 11 still have open questions about the query. Every version runs on StatsBomb events, though, so when we compare Opta with Wyscout we're really comparing our stand-ins for them, not their own data.
 
 The benchmark card inside the app has all the numbers, along with a list of what TactiBench can't tell you. It's worth a read before you trust anything here.
 
