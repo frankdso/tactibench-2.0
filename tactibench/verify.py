@@ -194,11 +194,11 @@ def mean_kappa(raters, names, clips):
     return (round(sum(values) / len(values), 3) if values else None), rated
 
 
-def score(min_raters=2):
+def score(min_raters=2, labels=None, save=True):
     sample = json.loads((OUT / "sample.json").read_text())
     windows = {w["clip"]: w for w in sample["windows"]}
     raters = {}
-    for path in sorted((OUT / "labels").glob("*.json")):
+    for path in sorted((labels or OUT / "labels").glob("*.json")):
         data = json.loads(path.read_text())
         if data.get("sample") != sample["sample"]:
             raise SystemExit(f"{path.name} labels a different sample ({data.get('sample')}), not {sample['sample']}")
@@ -220,7 +220,8 @@ def score(min_raters=2):
         row["kappa"], row["rated_by_a_pair"] = mean_kappa(raters, names, clips) if len(names) >= 2 else (None, 0)
         report["patterns"][pattern] = row
     report["kappa"] = mean_kappa(raters, names, list(windows))[0] if len(names) >= 2 else None
-    (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    if save:
+        (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 
 

@@ -1,0 +1,301 @@
+"""A small read-mostly JSON API over the corpus, the evidence behind each entry and the review records.
+
+python -m tactibench serve            -> http://localhost:8000/api
+"""
+
+import json
+import re
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from . import verify
+from .corpus import CORPUS, ROOT
+
+RESULTS = ROOT / "results"
+LABELS = verify.OUT / "labels"
+ANSWERS = {"yes", "no", "unsure"}
+MAX_BODY = 1_000_000
+
+
+class Problem(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def read(path):
+    if not path.is_file():
+        raise Problem(404, f"{path.relative_to(ROOT)} not found")
+    return json.loads(path.read_text())
+
+
+def entry(pid):
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", pid):
+        raise Problem(404, f"no entry {pid}")
+    return read(CORPUS / "entries" / f"{pid}.json")
+
+
+def all_entries():
+    return [json.loads(p.read_text()) for p in sorted((CORPUS / "entries").glob("*.json"))]
+
+
+def summary(e):
+    ev = e["evidence"]
+    return {
+        "pattern_id": e["pattern_id"],
+        "title": e["title"],
+        "family": e["family"],
+        "tier": ev["tier"],
+        "availability": ev["availability"],
+        "status": e["review"]["status"],
+        "query_status": e["query"]["status"],
+        "conflicts_with": e["conflicts_with"],
+        "url": f"/api/entries/{e['pattern_id']}",
+    }
+
+
+def list_entries(query):
+    rows = [summary(e) for e in all_entries()]
+    for key in ("tier", "family", "status", "availability"):
+        if key in query:
+            rows = [r for r in rows if r[key] == query[key]]
+    if "q" in query:
+        words = query["q"].lower()
+        rows = [r for r in rows if words in r["title"].lower() or words in r["pattern_id"]]
+    return {"count": len(rows), "entries": rows}
+
+
+def result_file(rel):
+    path = (ROOT / rel).resolve()
+    if not path.is_relative_to(RESULTS.resolve()) or path.suffix != ".json":
+        raise Problem(404, f"{rel} isn't a results file")
+    return read(path)
+
+
+def evidence(pid):
+    """The entry's evidence block, plus the results files it points to, so the numbers come with
+    their match ids, split and run time."""
+    ev = entry(pid)["evidence"]
+    files = {r["results_file"] for r in ev.get("results", []) if r.get("results_file")}
+    files |= {o["results_file"] for o in ev.get("overlaps", []) if o.get("results_file")}
+    for part in ("hits", "verification"):
+        if ev.get(part):
+            files |= {ev[part].get(k) for k in ("results_file", "sample_file", "report_file")} - {None}
+
+    linked = {}
+    for rel in sorted(files):
+        data = result_file(rel)
+        if rel.startswith("results/events/"):
+            data = {**data, "patterns": {pid: data["patterns"].get(pid)}}
+        elif rel.startswith("results/contested/"):
+            data = {**data, "groups": {g: row for g, row in data["groups"].items() if pid in row["counts"]}}
+        elif rel.endswith("sample.json"):
+            data = {**data, "windows": [w for w in data["windows"] if w["pattern"] == pid]}
+        elif rel.endswith("report.json"):
+            data = {**data, "patterns": {pid: data["patterns"].get(pid)}}
+        linked[rel] = data
+    return {"pattern_id": pid, "evidence": ev, "files": linked}
+
+
+def sources():
+    rows = [json.loads(p.read_text()) for p in sorted((CORPUS / "sources").glob("*.json"))]
+    return {"count": len(rows), "sources": rows}
+
+
+def source(sid):
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", sid):
+        raise Problem(404, f"no source {sid}")
+    return read(CORPUS / "sources" / f"{sid}.json")
+
+
+def scores(labels):
+    try:
+        return verify.score(labels=labels, save=False)
+    except SystemExit as e:
+        raise Problem(409, str(e))
+
+
+def review():
+    sample = read(verify.OUT / "sample.json")
+    return {
+        "sample": sample["sample"],
+        "seed": sample["seed"],
+        "review_matches": sample["review_matches"],
+        "counts": sample["counts"],
+        "clips": len(sample["windows"]),
+        "raters": [r["rater"] for r in raters()],
+        "score": scores(LABELS),
+    }
+
+
+def clips(query):
+    data = read(verify.CLIPS)
+    windows = {w["clip"]: w for w in read(verify.OUT / "sample.json")["windows"]}
+    rows = [{**windows[c["clip"]], "url": f"/api/review/clips/{c['clip']}"} for c in data["clips"]]
+    for key in ("pattern", "kind", "match"):
+        if key in query:
+            rows = [r for r in rows if r[key] == query[key]]
+    return {"sample": data["sample"], "attribution": data["attribution"], "count": len(rows), "clips": rows}
+
+
+def clip(cid):
+    data = read(verify.CLIPS)
+    for c in data["clips"]:
+        if c["clip"] == cid:
+            return {"sample": data["sample"], "attribution": data["attribution"],
+                    "definition": data["definitions"][c["pattern"]], **c}
+    raise Problem(404, f"no clip {cid}")
+
+
+def rater_file(name):
+    slug = re.sub(r"\W+", "_", name.strip().lower()).strip("_")
+    if not slug:
+        raise Problem(400, "rater needs a name")
+    return LABELS / f"{slug}.json"
+
+
+def raters():
+    rows = []
+    for path in sorted(LABELS.glob("*.json")):
+        data = json.loads(path.read_text())
+        rows.append({"rater": data["rater"], "sample": data.get("sample"), "labelled": len(data["labels"]),
+                     "exported_at": data.get("exported_at"), "url": f"/api/review/labels/{path.stem}"})
+    return rows
+
+
+def labels_of(name):
+    return read(rater_file(name))
+
+
+def save_labels(body):
+    """Store one rater's labels (the file Verify's Export button makes). Refused unless it labels the
+    current sample with known clips and yes/no/unsure answers."""
+    if not isinstance(body, dict):
+        raise Problem(400, "send a JSON object")
+    sample = read(verify.OUT / "sample.json")
+    if body.get("sample") != sample["sample"]:
+        raise Problem(409, f"these labels are for sample {body.get('sample')}, the current one is {sample['sample']}")
+    rater = body.get("rater")
+    if not isinstance(rater, str):
+        raise Problem(400, "rater needs a name")
+    path = rater_file(rater)
+
+    labels = body.get("labels")
+    if not isinstance(labels, dict) or not labels:
+        raise Problem(400, "labels should be an object of clip -> answer")
+    known = {w["clip"] for w in sample["windows"]}
+    unknown = sorted(set(labels) - known)
+    if unknown:
+        raise Problem(400, f"not in this sample: {', '.join(unknown[:5])}")
+    bad = sorted(c for c, a in labels.items() if a not in ANSWERS)
+    if bad:
+        raise Problem(400, f"answers must be yes, no or unsure: {', '.join(bad[:5])}")
+
+    record = {"sample": sample["sample"], "rater": rater.strip(),
+              "exported_at": body.get("exported_at") or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "labels": dict(sorted(labels.items()))}
+    LABELS.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2) + "\n")
+    return {"saved": f"/api/review/labels/{path.stem}", "labelled": len(labels), "score": scores(LABELS)}
+
+
+ROUTES = [
+    ("GET", r"/api/?", lambda q: INDEX),
+    ("GET", r"/api/entries", list_entries),
+    ("GET", r"/api/entries/([^/]+)", lambda q, pid: entry(pid)),
+    ("GET", r"/api/entries/([^/]+)/evidence", lambda q, pid: evidence(pid)),
+    ("GET", r"/api/sources", lambda q: sources()),
+    ("GET", r"/api/sources/([^/]+)", lambda q, sid: source(sid)),
+    ("GET", r"/api/results/(.+)", lambda q, rel: result_file(f"results/{rel}")),
+    ("GET", r"/api/review", lambda q: review()),
+    ("GET", r"/api/review/clips", clips),
+    ("GET", r"/api/review/clips/([^/]+)", lambda q, cid: clip(cid)),
+    ("GET", r"/api/review/labels", lambda q: {"raters": raters()}),
+    ("GET", r"/api/review/labels/([^/]+)", lambda q, name: labels_of(name)),
+    ("POST", r"/api/review/labels", None),
+]
+
+INDEX = {
+    "name": "TactiBench API",
+    "endpoints": {
+        "GET /api/entries": "every entry, short form; filter with ?tier= &family= &status= &availability= &q=",
+        "GET /api/entries/{id}": "one entry as stored in corpus/entries",
+        "GET /api/entries/{id}/evidence": "its evidence block with the results files it cites (match ids, split, run time)",
+        "GET /api/sources": "every source",
+        "GET /api/sources/{id}": "one source",
+        "GET /api/results/{path}": "any file under results/, e.g. through_ball.dev.json",
+        "GET /api/review": "the Tier B review sample, who has labelled it and the current scores",
+        "GET /api/review/clips": "the sampled clips without positions; filter with ?pattern= &kind= &match=",
+        "GET /api/review/clips/{clip}": "one clip with positions and the definition raters see",
+        "GET /api/review/labels": "who has sent labels",
+        "GET /api/review/labels/{rater}": "one rater's labels",
+        "POST /api/review/labels": "send the file Verify's Export button makes: {sample, rater, labels}",
+    },
+}
+
+
+def handle(method, url, body=None):
+    """Returns (status, payload). Split from the HTTP handler so the tests can call it directly."""
+    parts = urlparse(url)
+    query = {k: v[-1] for k, v in parse_qs(parts.query).items()}
+    path = parts.path.rstrip("/") or "/"
+    found = False
+    try:
+        for verb, pattern, fn in ROUTES:
+            m = re.fullmatch(pattern, path)
+            if not m:
+                continue
+            found = True
+            if verb != method:
+                continue
+            if fn is None:
+                return 201, save_labels(body)
+            return 200, fn(query, *m.groups())
+        if found:
+            return 405, {"error": f"{method} not allowed on {path}"}
+        return 404, {"error": f"nothing at {path}; see /api"}
+    except Problem as e:
+        return e.status, {"error": str(e)}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, status, payload):
+        data = json.dumps(payload, indent=2, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.send(*handle("GET", self.path))
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        if size > MAX_BODY:
+            return self.send(413, {"error": "too big"})
+        try:
+            body = json.loads(self.rfile.read(size) or b"null")
+        except json.JSONDecodeError as e:
+            return self.send(400, {"error": f"not valid JSON ({e})"})
+        self.send(*handle("POST", self.path, body))
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+
+def serve(host="127.0.0.1", port=8000):
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"TactiBench API on http://{host}:{server.server_port}/api  (ctrl-c to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

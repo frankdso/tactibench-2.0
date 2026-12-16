@@ -125,6 +125,13 @@ def count(args):
     return 0
 
 
+def serve(args):
+    from .api import serve as run_server
+
+    run_server(args.host, args.port)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="tactibench")
     commands = parser.add_subparsers(required=True)
@@ -156,6 +163,11 @@ def main():
     p = commands.add_parser("count", help="run the Tier B event rules and count their hits")
     p.add_argument("--split", default="dev", choices=["dev"])
     p.set_defaults(run=count)
+
+    p = commands.add_parser("serve", help="run the JSON API over entries, evidence and review records")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.set_defaults(run=serve)
 
     p = commands.add_parser("schema", help="write schema/entry.schema.json")
     p.set_defaults(run=schema)
