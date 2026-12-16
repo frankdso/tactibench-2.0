@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
+import Card from './Card'
 import Coverage from './Coverage'
 import ExportSvg from './ExportSvg'
 import Pitch from './Pitch'
@@ -465,7 +466,7 @@ export default function App() {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null)
   const [editorDirty, setEditorDirty] = useState(false)
   const [view, setView] = useState<'perspective' | 'plan' | 'edit'>('perspective')
-  const [page, setPage] = useState<'catalogue' | 'coverage'>('catalogue')
+  const [page, setPage] = useState<'catalogue' | 'coverage' | 'card'>('catalogue')
 
   /**
    * Ask before throwing away unsaved work.
@@ -562,17 +563,27 @@ export default function App() {
             {entries.length} {entries.length === 1 ? 'entry' : 'entries'} ·{' '}
             {Object.keys(sources).length} sources
           </p>
-          <button
-            className="rail-coverage"
-            aria-current={page === 'coverage'}
-            onClick={() => {
-              if (page === 'coverage' || !mayDiscard()) return
-              setEditorDirty(false)
-              setPage('coverage')
-            }}
-          >
-            Coverage
-          </button>
+          <div className="rail-pages">
+            {(
+              [
+                ['coverage', 'Coverage'],
+                ['card', 'Benchmark card'],
+              ] as const
+            ).map(([target, label]) => (
+              <button
+                key={target}
+                className="rail-page"
+                aria-current={page === target}
+                onClick={() => {
+                  if (page === target || (page === 'catalogue' && !mayDiscard())) return
+                  setEditorDirty(false)
+                  setPage(target)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         {Object.entries(byFamily).map(([family, familyEntries]) => (
           <div className="family" key={family}>
@@ -583,7 +594,7 @@ export default function App() {
                 key={e.pattern_id}
                 aria-current={page === 'catalogue' && e.pattern_id === selectedId}
                 onClick={() => {
-                  if (page === 'coverage') {
+                  if (page !== 'catalogue') {
                     setPage('catalogue')
                     setSelectedId(e.pattern_id)
                     return
@@ -601,7 +612,9 @@ export default function App() {
         ))}
       </nav>
 
-      {page === 'coverage' ? (
+      {page === 'card' ? (
+        <Card />
+      ) : page === 'coverage' ? (
         <Coverage
           onOpen={(id) => {
             setSelectedId(id)

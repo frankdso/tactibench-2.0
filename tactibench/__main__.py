@@ -6,18 +6,24 @@ from .models import json_schema
 
 
 def refresh_coverage():
+    from .card import save as save_card
     from .coverage import save
 
     save()
-    print("coverage matrix updated")
+    save_card()
+    print("coverage matrix and benchmark card updated")
 
 
 def validate(args):
     from .coverage import stale
 
+    from .card import stale as card_stale
+
     report = check()
     if not report.errors and stale(report):
         report.error("results/coverage.json", "is out of date; run python -m tactibench coverage")
+    if not report.errors and card_stale(report):
+        report.error("results/benchmark_card.json", "is out of date; run python -m tactibench card")
     for line in report.errors:
         print("error  ", line)
     for line in report.warnings:
@@ -159,6 +165,15 @@ def coverage(args):
     return 0
 
 
+def card(args):
+    from .card import OUT, save
+
+    c = save()
+    print(c["summary"])
+    print(f"{len(c['sections'])} sections; wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
 def serve(args):
     from .api import serve as run_server
 
@@ -200,6 +215,9 @@ def main():
 
     p = commands.add_parser("coverage", help="write the coverage matrix to results/coverage.json and .csv")
     p.set_defaults(run=coverage)
+
+    p = commands.add_parser("card", help="write the benchmark card to results/benchmark_card.json")
+    p.set_defaults(run=card)
 
     p = commands.add_parser("serve", help="run the JSON API over entries, evidence and review records")
     p.add_argument("--host", default="127.0.0.1")
