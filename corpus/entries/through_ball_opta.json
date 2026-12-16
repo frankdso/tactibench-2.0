@@ -303,11 +303,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "through_pass_wyscout",
     "through_ball"

@@ -53,7 +53,6 @@ def test_totals_add_up():
     t = MATRIX["totals"]
     assert sum(sum(v.values()) for v in t["tier_by_availability"].values()) == 60
     assert sum(t["query_status"].values()) == 60
-    assert t["review_clips"] == 98
     assert t["phrasings"] == sum(r["phrasings"] for r in ROWS.values())
 
 

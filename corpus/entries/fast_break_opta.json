@@ -204,11 +204,6 @@
     "results": [],
     "notes": "Contested with counterattack_sb, counterattack_fifa and counterattack_wyscout. Opta labels attempts and the others label possessions, so comparing them needs each shot mapped to its possession; it is not a subset of the others by construction. It is the only one of the four that requires the regain in our own half. The Analyst's wording (an attempt created after a team quickly turns defence into attack, winning the ball in its own half) was checked on 2026-12-16; paraphrased, not quoted."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "counterattack_fifa",
     "counterattack_wyscout",

@@ -11,7 +11,7 @@ def test_release_bundles_with_matching_checksums(tmp_path, monkeypatch):
     assert zip_path.exists() and (folder / "manifest.json").exists()
     paths = {f["path"] for f in manifest["files"]}
     assert "LICENSE" in paths and "corpus/LICENSE" in paths
-    assert not any(p.startswith("data/") for p in paths)
+    assert not any(p.startswith(("data/", "public/")) for p in paths)
     assert manifest["counts"]["entries"] == 60
     assert release.check(folder) == []
 

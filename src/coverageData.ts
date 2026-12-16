@@ -23,13 +23,9 @@ export interface CoverageRow {
   evidence: string[]
   held_out: Record<string, { precision: number; recall: number }> | null
   hits: number | null
-  review_clips: number | null
-  raters: number | null
   overlaps_with: string[]
   phrasings: number
   phrasings_cited: number
-  phrasings_audited: number
-  review_status: string
   gap: string | null
 }
 
@@ -90,7 +86,6 @@ export interface Funnel {
   scored: number
   counted: number
   compared: number
-  clips: number
   phrasings: number
 }
 
@@ -104,7 +99,6 @@ export function funnel(rows: CoverageRow[]): Funnel {
     scored: rows.filter((r) => r.held_out).length,
     counted: rows.filter((r) => r.hits != null).length,
     compared: rows.filter((r) => r.overlaps_with.length).length,
-    clips: rows.reduce((n, r) => n + (r.review_clips ?? 0), 0),
     phrasings: rows.reduce((n, r) => n + r.phrasings, 0),
   }
 }

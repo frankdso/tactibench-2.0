@@ -10,24 +10,20 @@
           "Nothing wrong: no errors or warnings across all 60 entries and 10 sources."
         ],
         [
-          "Frozen",
-          "None yet. Everything is still a draft."
-        ],
-        [
           "Sketches",
           "60 of 60 show every role the definition talks about."
         ],
         [
           "Phrasings",
-          "59 of 60 write out every number in the definition somewhere. 0 of 190 have been checked by one of us."
+          "59 of 60 write out every number in the definition somewhere."
         ],
         [
           "Tier A",
           "8 entries checked against StatsBomb on matches we never tuned on. Precision runs from 4% to 100%, recall from 66% to 100%."
         ],
         [
-          "Tier B clips",
-          "Nobody has labelled any yet."
+          "Tier B",
+          "14 tracking rules run on three IDSSE games. We have counts for them, not precision, since nobody labels these."
         ],
         [
           "Tier C",
@@ -49,8 +45,7 @@
             "The sketch can only have one ball, arrows have to start at their player, and every player marked as a role has to be a role the definition names.",
             "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
             "A Tier A entry has to say which StatsBomb flag it's checked against, and its query can't peek at that flag. Tier B needs a dataset. Tier C has to name its rivals.",
-            "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. Nothing gets frozen while its query syntax is still open.",
-            "The generated pages (coverage, card, this report and the clips) have to be up to date."
+            "The generated pages (coverage, card and this report) have to be up to date."
           ]
         }
       ]
@@ -60,375 +55,314 @@
       "title": "Do the text and the sketch agree?",
       "paragraphs": [
         "The checker already makes sure every number is used by the query and every marked player is a real role. This goes the other way: does the sketch show every role, and does at least one phrasing write out each number?",
-        "The second one is just a text search, so it misses things like 'half a second'. Treat it as a pointer for the phrasing check, not a replacement for it."
+        "The second one is just a text search, so it misses things like 'half a second'. Treat it as a pointer, not proof."
       ],
       "table": {
         "columns": [
           "Entry",
           "Roles drawn",
-          "Numbers written out",
-          "Phrasings checked"
+          "Numbers written out"
         ],
         "rows": [
           [
             "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
             "1 of 1",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Recovery (Wyscout)",
             "1 of 1",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Big chance (Opta)",
             "1 of 1",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Big chance by xG threshold",
             "1 of 1",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Front-three player comes short",
             "2 of 2",
-            "5 of 5",
-            "0 of 3"
+            "5 of 5"
           ],
           [
             "Counter-attack (FIFA description, 10 s / four-pass reading)",
             "2 of 2",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Counterattack (StatsBomb)",
             "2 of 2",
-            "3 of 3",
-            "0 of 4"
+            "3 of 3"
           ],
           [
             "Counterattack (Wyscout)",
             "2 of 2",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Counterpress",
             "2 of 2",
-            "1 of 1",
-            "0 of 4"
+            "1 of 1"
           ],
           [
             "Counterpressing recovery (Wyscout)",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Three players around the ball after losing it (counterpress proxy)",
             "3 of 3",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Cross (TactiBench end-point reading)",
             "2 of 2",
-            "3 of 4",
-            "0 of 4"
+            "3 of 4"
           ],
           [
             "Cross (Opta)",
             "2 of 2",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Cross (StatsBomb)",
             "2 of 2",
-            "5 of 5",
-            "0 of 4"
+            "5 of 5"
           ],
           [
             "Cross (TactiBench tracking-geometry reading)",
             "1 of 1",
-            "2 of 2",
-            "0 of 4"
+            "2 of 2"
           ],
           [
             "Cross (Wyscout)",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Pull-back (Opta)",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Cutback (StatsBomb)",
             "2 of 2",
-            "6 of 6",
-            "0 of 4"
+            "6 of 6"
           ],
           [
             "Diagonal run from wide towards the middle",
             "2 of 2",
-            "5 of 5",
-            "0 of 3"
+            "5 of 5"
           ],
           [
             "Most advanced player drops deep (false-nine style)",
             "1 of 1",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Fast break (Opta)",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Entry into the final third",
             "1 of 1",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "High defensive line",
             "2 of 2",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "High press on the opponent's build-up",
             "3 of 3",
-            "5 of 5",
-            "0 of 3"
+            "5 of 5"
           ],
           [
             "High recovery (Wyscout)",
             "1 of 1",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "High turnover (Opta)",
             "1 of 1",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "High regain after the opponent's build-up on our left",
             "4 of 4",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "Line break by opponents passed",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Line break (FIFA)",
             "2 of 2",
-            "–",
-            "0 of 3"
+            "–"
           ],
           [
             "Direct long ball from the back",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Long throw into the box",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Low defensive block",
             "2 of 2",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "Back line steps up past an opponent (offside-trap shape)",
             "2 of 2",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Overlapping run past the ball on the outside",
             "2 of 2",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "Shot assist (StatsBomb)",
             "2 of 2",
-            "1 of 1",
-            "0 of 4"
+            "1 of 1"
           ],
           [
             "Possession from a corner (StatsBomb)",
             "2 of 2",
-            "–",
-            "0 of 4"
+            "–"
           ],
           [
             "Press triggered by a back pass",
             "3 of 3",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "Pressing the goalkeeper",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "High press from pressure events",
             "1 of 1",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Progressive carry",
             "1 of 1",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Progressive pass (Opta)",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Progressive pass (Wyscout)",
             "1 of 1",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Into the box within 10 seconds of a regain",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Shot within 10 seconds of a regain",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Spare outfielder in our half while we attack (rest-defence headcount)",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Run in behind the defensive line",
             "2 of 2",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Overlap: ball played to the overlapper",
             "2 of 2",
-            "3 of 3",
-            "0 of 3"
+            "3 of 3"
           ],
           [
             "Overlap: running round the outside",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Short corner",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Short goal kick",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Switch of play (StatsBomb)",
             "2 of 2",
-            "1 of 1",
-            "0 of 4"
+            "1 of 1"
           ],
           [
             "Foul soon after losing the ball",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Successful take-on in the final third",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Quick lay-off to a third player (third-man style)",
             "3 of 3",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "Through ball (StatsBomb)",
             "3 of 3",
-            "2 of 2",
-            "0 of 4"
+            "2 of 2"
           ],
           [
             "Through ball (Opta)",
             "3 of 3",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Through pass (Wyscout)",
             "2 of 2",
-            "1 of 1",
-            "0 of 3"
+            "1 of 1"
           ],
           [
             "Underlapping run past the ball on the inside",
             "2 of 2",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ],
           [
             "One-two (wall pass)",
             "2 of 2",
-            "2 of 2",
-            "0 of 3"
+            "2 of 2"
           ],
           [
             "Wide overload in the attacking half",
             "3 of 3",
-            "4 of 4",
-            "0 of 3"
+            "4 of 4"
           ]
         ]
       }
@@ -448,152 +382,6 @@
           ]
         ]
       }
-    },
-    {
-      "id": "tier_b_review",
-      "title": "Clip labels",
-      "table": {
-        "columns": [
-          "Entry",
-          "Clips",
-          "Yes",
-          "No",
-          "Not decided",
-          "Precision",
-          "Kappa"
-        ],
-        "rows": [
-          [
-            "Front-three player comes short",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Three players around the ball after losing it (counterpress proxy)",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Diagonal run from wide towards the middle",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Most advanced player drops deep (false-nine style)",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "High defensive line",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "High press on the opponent's build-up",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "High regain after the opponent's build-up on our left",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Low defensive block",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Back line steps up past an opponent (offside-trap shape)",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Overlapping run past the ball on the outside",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Spare outfielder in our half while we attack (rest-defence headcount)",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Run in behind the defensive line",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Underlapping run past the ball on the inside",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ],
-          [
-            "Wide overload in the attacking half",
-            5,
-            0,
-            0,
-            5,
-            "–",
-            "–"
-          ]
-        ]
-      },
-      "paragraphs": [
-        "A clip only counts as yes or no once two of us have given the same answer. Anything else stays undecided. Precision is the share of decided clips that were a yes."
-      ]
     }
   ],
   "entries": {
@@ -603,10 +391,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "ball_recovery_wyscout": {
       "roles": 1,
@@ -614,10 +399,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "big_chance_opta": {
       "roles": 1,
@@ -625,10 +407,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "big_chance_xg": {
       "roles": 1,
@@ -636,10 +415,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "check_to_ball": {
       "roles": 2,
@@ -647,10 +423,7 @@
       "missing_roles": [],
       "thresholds": 5,
       "thresholds_in_phrasings": 5,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterattack_fifa": {
       "roles": 2,
@@ -658,10 +431,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterattack_sb": {
       "roles": 2,
@@ -669,10 +439,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterattack_wyscout": {
       "roles": 2,
@@ -680,10 +447,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterpress": {
       "roles": 2,
@@ -691,10 +455,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterpress_recovery_wyscout": {
       "roles": 2,
@@ -702,10 +463,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "counterpress_swarm": {
       "roles": 3,
@@ -713,10 +471,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cross_event_based": {
       "roles": 2,
@@ -726,10 +481,7 @@
       "thresholds_in_phrasings": 3,
       "unstated": [
         "22 units"
-      ],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      ]
     },
     "cross_opta": {
       "roles": 2,
@@ -737,10 +489,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cross_sb": {
       "roles": 2,
@@ -748,10 +497,7 @@
       "missing_roles": [],
       "thresholds": 5,
       "thresholds_in_phrasings": 5,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cross_tracking_based": {
       "roles": 1,
@@ -759,10 +505,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cross_wyscout": {
       "roles": 2,
@@ -770,10 +513,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cutback_opta": {
       "roles": 2,
@@ -781,10 +521,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "cutback_sb": {
       "roles": 2,
@@ -792,10 +529,7 @@
       "missing_roles": [],
       "thresholds": 6,
       "thresholds_in_phrasings": 6,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "diagonal_run": {
       "roles": 2,
@@ -803,10 +537,7 @@
       "missing_roles": [],
       "thresholds": 5,
       "thresholds_in_phrasings": 5,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "false_nine_drop": {
       "roles": 1,
@@ -814,10 +545,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "fast_break_opta": {
       "roles": 2,
@@ -825,10 +553,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "final_third_entry": {
       "roles": 1,
@@ -836,10 +561,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "high_line": {
       "roles": 2,
@@ -847,10 +569,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "high_press": {
       "roles": 3,
@@ -858,10 +577,7 @@
       "missing_roles": [],
       "thresholds": 5,
       "thresholds_in_phrasings": 5,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "high_recovery_wyscout": {
       "roles": 1,
@@ -869,10 +585,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "high_turnover_opta": {
       "roles": 1,
@@ -880,10 +593,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "left_press_trap": {
       "roles": 4,
@@ -891,10 +601,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "line_break_defenders_passed": {
       "roles": 2,
@@ -902,10 +609,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "line_break_fifa": {
       "roles": 2,
@@ -913,10 +617,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "long_ball_direct": {
       "roles": 2,
@@ -924,10 +625,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "long_throw_into_box": {
       "roles": 2,
@@ -935,10 +633,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "low_block": {
       "roles": 2,
@@ -946,10 +641,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "offside_trap": {
       "roles": 2,
@@ -957,10 +649,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "overlapping_run": {
       "roles": 2,
@@ -968,10 +657,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "pass_shot_assist": {
       "roles": 2,
@@ -979,10 +665,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "phase_from_corner": {
       "roles": 2,
@@ -990,10 +673,7 @@
       "missing_roles": [],
       "thresholds": 0,
       "thresholds_in_phrasings": 0,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "press_backpass": {
       "roles": 3,
@@ -1001,10 +681,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "press_goalkeeper": {
       "roles": 2,
@@ -1012,10 +689,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "press_high_zone_events": {
       "roles": 1,
@@ -1023,10 +697,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "progressive_carry": {
       "roles": 1,
@@ -1034,10 +705,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "progressive_pass_opta": {
       "roles": 2,
@@ -1045,10 +713,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "progressive_pass_wyscout": {
       "roles": 1,
@@ -1056,10 +721,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "regain_box_entry": {
       "roles": 2,
@@ -1067,10 +729,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "regain_shot": {
       "roles": 2,
@@ -1078,10 +737,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "rest_defence": {
       "roles": 2,
@@ -1089,10 +745,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "run_in_behind": {
       "roles": 2,
@@ -1100,10 +753,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "run_overlap_advance_ball": {
       "roles": 2,
@@ -1111,10 +761,7 @@
       "missing_roles": [],
       "thresholds": 3,
       "thresholds_in_phrasings": 3,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "run_overlap_outside": {
       "roles": 2,
@@ -1122,10 +769,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "short_corner": {
       "roles": 2,
@@ -1133,10 +777,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "short_goal_kick": {
       "roles": 2,
@@ -1144,10 +785,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "switch_sb": {
       "roles": 2,
@@ -1155,10 +793,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "tactical_foul": {
       "roles": 2,
@@ -1166,10 +801,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "take_on_final_third": {
       "roles": 2,
@@ -1177,10 +809,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "third_man": {
       "roles": 3,
@@ -1188,10 +817,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "through_ball": {
       "roles": 3,
@@ -1199,10 +825,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 4,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "through_ball_opta": {
       "roles": 3,
@@ -1210,10 +833,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "through_pass_wyscout": {
       "roles": 2,
@@ -1221,10 +841,7 @@
       "missing_roles": [],
       "thresholds": 1,
       "thresholds_in_phrasings": 1,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "underlap": {
       "roles": 2,
@@ -1232,10 +849,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "wall_pass": {
       "roles": 2,
@@ -1243,10 +857,7 @@
       "missing_roles": [],
       "thresholds": 2,
       "thresholds_in_phrasings": 2,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     },
     "wide_overload": {
       "roles": 3,
@@ -1254,10 +865,7 @@
       "missing_roles": [],
       "thresholds": 4,
       "thresholds_in_phrasings": 4,
-      "unstated": [],
-      "phrasings": 3,
-      "audited": 0,
-      "same_meaning": 0
+      "unstated": []
     }
   }
 }

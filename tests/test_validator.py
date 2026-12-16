@@ -84,16 +84,6 @@ def test_needs_two_registers():
     fails(data, "2 different registers")
 
 
-def test_reviewed_entry_needs_audited_phrasings():
-    data = entry(review__status="reviewed", review__reviewers=["francis"])
-    fails(data, "isn't audited")
-
-    for p in data["phrasings"]:
-        if p.get("origin") != "cited":
-            p["audit"] = {"checked_by": "khush", "same_meaning": True}
-    Entry.model_validate(data)
-
-
 def test_arrow_must_start_at_its_marker():
     data = entry()
     data["sketch"]["arrows"][0]["from"] = {"x": 0.1, "y": 0.1}

@@ -259,11 +259,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "fast_break_opta",
     "counterattack_wyscout",

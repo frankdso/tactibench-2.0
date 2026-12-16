@@ -155,11 +155,6 @@
     "results": [],
     "notes": "Contested with big_chance_opta. The 0.3 cut-off is our choice and we have no source for it. It reads StatsBomb's own xG model, so it inherits that model's choices, including a fixed 0.7835 for every penalty, shoot-out kicks included."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "big_chance_opta"
   ],

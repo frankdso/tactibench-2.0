@@ -190,29 +190,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 273 hits and a looser version of it 97 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule only sees one of the front three moving back towards our goal; it doesn't check that they move towards the ball, get free of a marker, or receive a pass. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The counts come from three of them (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), picked so two of the three don't involve Düsseldorf. They aren't a clean held-out split: no tuning log was kept. In them the rule finds 273 hits. Nobody labels these, so there's no precision or recall, just the count. The rule only sees one of the front three moving back towards our goal; it doesn't check that they move towards the ball, get free of a marker, or receive a pass. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,
-      "hits_found": 273,
-      "review_matches": [
+      "games": [
         "J03WMX",
         "J03WN1",
         "J03WR9"
       ],
-      "hits_sampled": 5,
-      "near_misses_sampled": 2,
-      "sample_file": "results/tier_b/sample.json",
-      "raters": [],
-      "precision": null,
-      "kappa": null,
-      "report_file": null
+      "hits_found": 273,
+      "counts_file": "results/tier_b/counts.json"
     }
-  },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
   },
   "conflicts_with": [],
   "related": [

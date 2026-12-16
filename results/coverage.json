@@ -9,7 +9,7 @@
     "title": "title",
     "family": "pattern family",
     "conflict_group": "entries that read the same idea differently share a group (smallest id in it)",
-    "tier": "A provider flag to score against, B our rule with counts or review clips, C competing readings compared",
+    "tier": "A provider flag to score against, B our rule with hit counts, C competing readings compared",
     "availability": "what the entry says can represent it: provider_labels, events, tracking or none",
     "source_kinds": "kinds of source the definition cites",
     "sources": "sources the definition cites",
@@ -24,14 +24,10 @@
     "evaluated_on": "splits or matches it has been run on",
     "evidence": "what that run produced",
     "held_out": "Tier A precision / recall on held-out splits",
-    "hits": "Tier B event hits on dev",
-    "review_clips": "Tier B tracking clips sampled for human review (hits + near-misses)",
-    "raters": "people who have labelled its clips",
+    "hits": "Tier B hits: event rules on dev, tracking rules on three IDSSE games",
     "overlaps_with": "rival readings it is compared with (Tier C)",
     "phrasings": "phrasings",
     "phrasings_cited": "phrasings quoted from a source",
-    "phrasings_audited": "phrasings checked for same meaning",
-    "review_status": "draft, in_review, reviewed or frozen",
     "gap": "what stops it being run, for entries that haven't been"
   },
   "totals": {
@@ -112,20 +108,14 @@
     },
     "evidence": {
       "held-out scores": 8,
-      "hit counts": 14,
+      "hit counts": 28,
       "none": 11,
-      "overlap with rivals": 18,
-      "review clips, unlabelled": 14
+      "overlap with rivals": 18
     },
     "conflict_groups": 12,
     "in_a_conflict_group": 32,
-    "review_status": {
-      "draft": 60
-    },
     "phrasings": 190,
-    "phrasings_cited": 6,
-    "phrasings_audited": 0,
-    "review_clips": 98
+    "phrasings_cited": 6
   },
   "rows": [
     {
@@ -161,15 +151,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "ball_recovery_wyscout"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -206,15 +192,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "ball_recovery_opta"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -244,13 +226,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "When there is no shot, which moment is the chance attached to (e.g. the last touch before a missed tap-in)?"
     },
     {
@@ -286,13 +264,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "Is 0.3 the right cut-off, and should it be calibrated against Opta big-chance counts where both exist?"
     },
     {
@@ -323,20 +297,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 273,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -374,15 +344,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "counterattack_sb"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -430,15 +396,11 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "counterattack_fifa"
       ],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -470,13 +432,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "Wyscout's public events and StatsBomb's open data share few matches; is there a tournament in both (e.g. WC 2018) to compare labels on?"
     },
     {
@@ -524,15 +482,11 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "counterpress_recovery_wyscout"
       ],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -569,15 +523,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "counterpress"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -608,20 +558,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 472,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -661,16 +607,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "cross_sb",
         "cross_wyscout"
       ],
       "phrasings": 4,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -704,13 +646,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "What are 'a wide position' and 'a central area in close proximity to the goal' in coordinates? Opta's public definition gives neither."
     },
     {
@@ -758,16 +696,12 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "cross_event_based",
         "cross_wyscout"
       ],
       "phrasings": 4,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -803,13 +737,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 4,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "The 15 m lateral-displacement threshold is provisional and ours, not taken from the cited source. It must be either sourced or recorded as an authored operational choice before this entry leaves draft."
     },
     {
@@ -846,16 +776,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "cross_event_based",
         "cross_sb"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -891,15 +817,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "cutback_sb"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -947,15 +869,11 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "cutback_opta"
       ],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -986,20 +904,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 120,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1030,20 +944,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 41,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1077,13 +987,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "What makes the switch 'quick'? Opta gives no time or pass limit, so quick(r, s) is undefined until we choose one."
     },
     {
@@ -1119,13 +1025,9 @@
       ],
       "held_out": null,
       "hits": 4296,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1156,20 +1058,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 296,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1200,20 +1098,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 119,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1250,16 +1144,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "high_turnover_opta",
         "high_turnover_opta (goal-line reading)"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1295,16 +1185,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "high_recovery_wyscout",
         "high_turnover_opta (goal-line reading)"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1336,20 +1222,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 64,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1386,13 +1268,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "Use the positions at reception, or where the opponents are once they have reacted (e.g. 1 s later)?"
     },
     {
@@ -1429,13 +1307,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "How are players assigned to units? FIFA's algorithm isn't public; k-means on x positions is one option."
     },
     {
@@ -1471,13 +1345,9 @@
       ],
       "held_out": null,
       "hits": 451,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1515,13 +1385,9 @@
       ],
       "held_out": null,
       "hits": 80,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1552,20 +1418,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 67,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1596,20 +1458,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 55,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1640,20 +1498,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 80,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1699,13 +1553,9 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1751,13 +1601,9 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1795,13 +1641,9 @@
       ],
       "held_out": null,
       "hits": 418,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1839,13 +1681,9 @@
       ],
       "held_out": null,
       "hits": 158,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1881,13 +1719,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "Do pressures on the goalkeeper count? StatsBomb records them, and keeper presses inflate the count."
     },
     {
@@ -1925,13 +1759,9 @@
       ],
       "held_out": null,
       "hits": 2308,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -1967,15 +1797,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "progressive_pass_wyscout"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2012,15 +1838,11 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "progressive_pass_opta"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2056,13 +1878,9 @@
       ],
       "held_out": null,
       "hits": 151,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2098,13 +1916,9 @@
       ],
       "held_out": null,
       "hits": 83,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2135,20 +1949,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 155,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2179,20 +1989,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 26,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2228,13 +2034,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "Should a decoy overlap that pulls a defender wide count as successful even without the pass?"
     },
     {
@@ -2270,13 +2072,9 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": "The rule doesn't require the carrier to be in a wide area; should a central overlap count?"
     },
     {
@@ -2314,13 +2112,9 @@
       ],
       "held_out": null,
       "hits": 54,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2358,13 +2152,9 @@
       ],
       "held_out": null,
       "hits": 391,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2410,13 +2200,9 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 4,
       "phrasings_cited": 1,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2454,13 +2240,9 @@
       ],
       "held_out": null,
       "hits": 273,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2498,13 +2280,9 @@
       ],
       "held_out": null,
       "hits": 315,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2540,13 +2318,9 @@
       ],
       "held_out": null,
       "hits": 409,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2594,16 +2368,12 @@
         }
       },
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "through_ball_opta",
         "through_pass_wyscout"
       ],
       "phrasings": 4,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2639,16 +2409,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "through_ball",
         "through_pass_wyscout"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2685,16 +2451,12 @@
       ],
       "held_out": null,
       "hits": null,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [
         "through_ball",
         "through_ball_opta"
       ],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2725,20 +2487,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 87,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2774,13 +2532,9 @@
       ],
       "held_out": null,
       "hits": 364,
-      "review_clips": null,
-      "raters": null,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     },
     {
@@ -2811,20 +2565,16 @@
       "query_status": "executed",
       "evaluator": "tracking_detectors",
       "evaluated_on": [
-        "idsse review matches (3)"
+        "idsse (3 matches)"
       ],
       "evidence": [
-        "review clips, unlabelled"
+        "hit counts"
       ],
       "held_out": null,
-      "hits": null,
-      "review_clips": 7,
-      "raters": 0,
+      "hits": 12,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
-      "phrasings_audited": 0,
-      "review_status": "draft",
       "gap": null
     }
   ]

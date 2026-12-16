@@ -18,7 +18,7 @@ COLUMNS = [
     ("title", "title"),
     ("family", "pattern family"),
     ("conflict_group", "entries that read the same idea differently share a group (smallest id in it)"),
-    ("tier", "A provider flag to score against, B our rule with counts or review clips, C competing readings compared"),
+    ("tier", "A provider flag to score against, B our rule with hit counts, C competing readings compared"),
     ("availability", "what the entry says can represent it: provider_labels, events, tracking or none"),
     ("source_kinds", "kinds of source the definition cites"),
     ("sources", "sources the definition cites"),
@@ -33,14 +33,10 @@ COLUMNS = [
     ("evaluated_on", "splits or matches it has been run on"),
     ("evidence", "what that run produced"),
     ("held_out", "Tier A precision / recall on held-out splits"),
-    ("hits", "Tier B event hits on dev"),
-    ("review_clips", "Tier B tracking clips sampled for human review (hits + near-misses)"),
-    ("raters", "people who have labelled its clips"),
+    ("hits", "Tier B hits: event rules on dev, tracking rules on three IDSSE games"),
     ("overlaps_with", "rival readings it is compared with (Tier C)"),
     ("phrasings", "phrasings"),
     ("phrasings_cited", "phrasings quoted from a source"),
-    ("phrasings_audited", "phrasings checked for same meaning"),
-    ("review_status", "draft, in_review, reviewed or frozen"),
     ("gap", "what stops it being run, for entries that haven't been"),
 ]
 
@@ -86,8 +82,8 @@ def row(e, sources, group):
         evidence.append("hit counts")
     if ev.verification:
         v = ev.verification
-        evaluated.append(f"{v.dataset} review matches ({v.matches})")
-        evidence.append("review clips, labelled" if v.raters else "review clips, unlabelled")
+        evaluated.append(f"{v.dataset} ({v.matches} matches)")
+        evidence.append("hit counts")
     if ev.overlaps:
         o = ev.overlaps[0]
         evaluated.append(f"{o.split} ({o.matches} matches)")
@@ -113,14 +109,10 @@ def row(e, sources, group):
         "evaluated_on": sorted(set(evaluated)),
         "evidence": evidence or ["none"],
         "held_out": {r.split: {"precision": r.precision, "recall": r.recall} for r in ev.results} or None,
-        "hits": ev.hits.count if ev.hits else None,
-        "review_clips": ev.verification.hits_sampled + ev.verification.near_misses_sampled if ev.verification else None,
-        "raters": len(ev.verification.raters) if ev.verification else None,
+        "hits": ev.hits.count if ev.hits else ev.verification.hits_found if ev.verification else None,
         "overlaps_with": sorted({o.other for o in ev.overlaps}),
         "phrasings": len(e.phrasings),
         "phrasings_cited": sum(p.origin == "cited" for p in e.phrasings),
-        "phrasings_audited": sum(p.audit is not None for p in e.phrasings),
-        "review_status": e.review.status,
         "gap": q.open_questions[0] if q.status != "executed" and q.open_questions else None,
     }
 
@@ -162,11 +154,8 @@ def build(report=None):
         "evidence": count(rows, "evidence"),
         "conflict_groups": len({r["conflict_group"] for r in rows if r["conflict_group"]}),
         "in_a_conflict_group": sum(r["conflict_group"] is not None for r in rows),
-        "review_status": count(rows, "review_status"),
         "phrasings": sum(r["phrasings"] for r in rows),
         "phrasings_cited": sum(r["phrasings_cited"] for r in rows),
-        "phrasings_audited": sum(r["phrasings_audited"] for r in rows),
-        "review_clips": sum(r["review_clips"] or 0 for r in rows),
     }
     return {
         "splits": SPLIT_NAMES,

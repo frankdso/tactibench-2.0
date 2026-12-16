@@ -18,7 +18,6 @@ import EditablePitch from './editor/EditablePitch'
 import SelectionInspector from './editor/SelectionInspector'
 import Toolbar from './editor/Toolbar'
 import { useEditor } from './editor/useEditor'
-import { post, savedName, saveName } from './api'
 import type { Tool } from './editor/tools'
 import type { Selection } from './editor/scene'
 import datasetRegistry from './data/datasets.json'
@@ -51,13 +50,6 @@ export const FAMILY_NAMES: Record<string, string> = {
   other: 'Other',
 }
 
-const STATUS_NAMES: Record<string, string> = {
-  draft: 'Draft',
-  in_review: 'In review',
-  reviewed: 'Reviewed',
-  frozen: 'Frozen',
-}
-
 const REGISTERS: Record<string, string> = {
   coaching: 'Coach',
   broadcast: 'Commentator',
@@ -87,7 +79,7 @@ const TIERS: Record<string, string> = {
 // What each tier can and can't tell you, said plainly.
 const TIER_NOTES: Record<string, string> = {
   A: 'Our rule rebuilds one of StatsBomb’s own labels and gets scored against it. That shows how closely we follow StatsBomb, not who’s right.',
-  B: 'Nobody labels this one for us, so we count it and check a sample of clips by eye. That gives agreement, not how much the rule misses.',
+  B: 'Nobody labels this one for us, so all we can do is count how often it fires. That’s a count, not a score.',
   C: 'Other sources define the same idea differently. We keep each version and compare them; none of them is the right answer.',
 }
 
@@ -145,42 +137,11 @@ function Definition({
   )
 }
 
-function Phrasings({
-  entry,
-  sources,
-  onSaved,
-}: {
-  entry: LoadedEntry
-  sources: Record<string, Source>
-  onSaved: () => void
-}) {
-  const audited = entry.phrasings.filter((p) => p.audit).length
-  const [auditing, setAuditing] = useState(false)
-  const [name, setName] = useState(savedName)
-  const [notes, setNotes] = useState<Record<number, string>>({})
-  const [status, setStatus] = useState('')
-
-  async function audit(index: number, same: boolean) {
-    if (!name.trim()) {
-      setStatus('Add your name first.')
-      return
-    }
-    saveName(name)
-    const reply = await post(`/api/entries/${entry.pattern_id}/audits`, {
-      checked_by: name,
-      audits: [{ index, text: entry.phrasings[index].text, same_meaning: same, notes: notes[index] ?? '' }],
-    })
-    setStatus(reply.ok ? `Saved: phrasing ${index + 1} ${same ? 'means the same' : 'means something different'}.` : reply.message)
-    if (reply.ok) onSaved()
-  }
-
+function Phrasings({ entry, sources }: { entry: LoadedEntry; sources: Record<string, Source> }) {
   return (
-    <Section
-      title="Phrasings"
-      status={audited ? `${audited} of ${entry.phrasings.length} checked` : 'Not checked yet'}
-    >
+    <Section title="Phrasings">
       <div className="phrasings">
-        {entry.phrasings.map((phrasing, i) => (
+        {entry.phrasings.map((phrasing) => (
           <div className="phrasing" key={phrasing.text}>
             <span className="phrasing-register">
               {REGISTERS[phrasing.source_register] ?? phrasing.source_register}
@@ -188,44 +149,9 @@ function Phrasings({
                 `, quoted from ${sources[phrasing.citation!.source_id]?.title ?? 'the source'}`}
             </span>
             <p className="phrasing-text">{phrasing.text}</p>
-            {phrasing.audit && (
-              <p className="phrasing-audit">
-                {phrasing.audit.same_meaning ? 'Means the same' : 'Means something different'}, says{' '}
-                {phrasing.audit.checked_by}
-                {phrasing.audit.notes ? `: ${phrasing.audit.notes}` : ''}
-              </p>
-            )}
-            {auditing && (
-              <div className="phrasing-check">
-                <input
-                  value={notes[i] ?? ''}
-                  onChange={(e) => setNotes({ ...notes, [i]: e.target.value })}
-                  placeholder="Note (optional)"
-                  aria-label={`Note on phrasing ${i + 1}`}
-                />
-                <button onClick={() => audit(i, true)}>Same meaning</button>
-                <button onClick={() => audit(i, false)}>Different</button>
-              </div>
-            )}
           </div>
         ))}
       </div>
-      <div className="audit-bar">
-        {auditing && (
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-            aria-label="Your name"
-          />
-        )}
-        <button onClick={() => setAuditing(!auditing)}>{auditing ? 'Done' : 'Check these'}</button>
-      </div>
-      {auditing && (
-        <p className="note">
-          Does each one say exactly what the definition says, with nothing added or left out? {status}
-        </p>
-      )}
     </Section>
   )
 }
@@ -253,7 +179,6 @@ function Evidence({ entry, titles }: { entry: LoadedEntry; titles: Record<string
   const { evidence } = entry
   const named = evidence.datasets.filter((d) => d in DATASETS)
   const v = evidence.verification
-  const raters = v?.raters ?? []
   const name = (id: string) => {
     const [base, ...rest] = id.split(' (')
     return (titles[base] ?? base.replace(/_/g, ' ')) + (rest.length ? ` (${rest.join(' (')}` : '')
@@ -280,12 +205,8 @@ function Evidence({ entry, titles }: { entry: LoadedEntry; titles: Record<string
         )}
         {v && (
           <li className="fact">
-            <span className="fact-label">Clips to check</span>
-            <span className="fact-value">
-              {raters.length === 0
-                ? `${v.hits_sampled + v.near_misses_sampled}, none labelled yet`
-                : `labelled by ${raters.length}, precision ${v.precision ?? '–'}`}
-            </span>
+            <span className="fact-label">Found in {v.matches} IDSSE games</span>
+            <span className="fact-value">{v.hits_found.toLocaleString()}</span>
           </li>
         )}
         {(evidence.overlaps ?? []).map((o) => (
@@ -382,18 +303,7 @@ function Editor({
     return () => window.removeEventListener('beforeunload', warn)
   }, [editor.isDirty])
 
-  const reviewed = entry.review.status === 'reviewed' || entry.review.status === 'frozen'
-
   const onSave = async () => {
-    if (
-      reviewed &&
-      !window.confirm(
-        `${entry.title} has been ${entry.review.status}. Saving a new sketch ` +
-          `sends it back to draft so it is reviewed again. Continue?`,
-      )
-    ) {
-      return
-    }
     const outcome = await editor.save()
     if (outcome.ok) onSaved()
   }
@@ -446,10 +356,6 @@ function Editor({
                 : 'Saved'}
           </span>
         </div>
-
-        {editor.result?.demoted && (
-          <p className="note">Saved, and sent back to draft for review.</p>
-        )}
 
         {findings.length > 0 && (
           <ul className="findings">
@@ -535,7 +441,7 @@ export default function App() {
       <div>
         <h1 className="entry-title display">{entry.title}</h1>
         <p className="entry-meta">
-          {FAMILY_NAMES[entry.family] ?? entry.family} · {STATUS_NAMES[entry.review.status]}
+          {FAMILY_NAMES[entry.family] ?? entry.family}
         </p>
       </div>
 
@@ -647,7 +553,7 @@ export default function App() {
 
       <aside className="inspector">
         <Definition entry={entry} onHoverRole={setHoveredRole} />
-        <Phrasings key={entry.pattern_id} entry={entry} sources={sources} onSaved={refresh} />
+        <Phrasings key={entry.pattern_id} entry={entry} sources={sources} />
         <Query entry={entry} titles={titles} />
         <Evidence entry={entry} titles={titles} />
         <Links entry={entry} titles={titles} onSelect={setSelectedId} />

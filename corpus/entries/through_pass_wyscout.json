@@ -291,11 +291,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "through_ball_opta",
     "through_ball"

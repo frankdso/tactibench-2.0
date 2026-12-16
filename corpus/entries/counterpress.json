@@ -247,11 +247,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "counterpress_recovery_wyscout",
     "counterpress_swarm"

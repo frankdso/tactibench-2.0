@@ -169,11 +169,6 @@
       "results_file": "results/events/dev.json"
     }
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [],
   "related": [
     "progressive_pass_opta",

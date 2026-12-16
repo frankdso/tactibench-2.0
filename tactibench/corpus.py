@@ -91,15 +91,6 @@ def check(corpus=CORPUS):
         if entry.evidence.tier == "A" and entry.query.status != "executed":
             report.warn(where, "tier A but the query hasn't been run against the flag yet")
 
-    # the labelling page must show raters the definitions as they are now
-    clips = ROOT / "public" / "verify" / "clips.json"
-    if corpus == CORPUS and clips.exists():
-        shown = json.loads(clips.read_text()).get("definitions", {})
-        for pid, d in shown.items():
-            entry = report.entries.get(pid)
-            if entry and (d["title"], d["text"]) != (entry.title, entry.definition.text):
-                report.error("public/verify/clips.json", f"shows an out-of-date definition of {pid}; redraw the sample")
-
     for sid in report.sources:
         if sid not in cited:
             report.warn(f"sources/{sid}.json", "not cited by any entry")
@@ -109,13 +100,12 @@ def check(corpus=CORPUS):
 
 def summary(report):
     entries = report.entries.values()
-    frozen = sum(e.review.status == "frozen" for e in entries)
     families = Counter(e.family for e in entries)
     tiers = Counter(e.evidence.tier for e in entries)
     phrasings = [p for e in entries for p in e.phrasings]
     cited = sum(p.origin == "cited" for p in phrasings)
     return [
-        f"{len(report.entries)} entries ({frozen} frozen, goal {GOAL}), {len(report.sources)} sources",
+        f"{len(report.entries)} entries (goal {GOAL}), {len(report.sources)} sources",
         "families: " + ", ".join(f"{k} {v}" for k, v in sorted(families.items())),
         "tiers: " + ", ".join(f"{k} {v}" for k, v in sorted(tiers.items())),
         f"phrasings: {len(phrasings)} ({cited} cited)",

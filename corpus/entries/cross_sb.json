@@ -343,11 +343,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "cross_event_based",
     "cross_opta",

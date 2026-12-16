@@ -247,11 +247,6 @@
     "results": [],
     "notes": "Contested with high_press, the tracking definition. Both claim the name 'high press'; this one sees only the players the data provider credited with a pressure, the tracking one sees everyone but no intent. Running both on matches with events and tracking would show how much they overlap. The three thresholds are ours."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "high_press"
   ],

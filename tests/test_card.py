@@ -18,7 +18,7 @@ def test_sections_are_unique_and_filled():
 
 def test_no_unfilled_placeholders():
     text = json.dumps(CARD)
-    for word in ("{entries}", "{runs}", "{clips}", "{phrasings}", "{cited}", "{own}"):
+    for word in ("{entries}", "{runs}", "{phrasings}", "{cited}", "{own}"):
         assert word not in text
 
 
@@ -27,7 +27,7 @@ def test_numbers_agree_with_the_coverage_matrix():
     facts = dict(SECTIONS["glance"]["facts"])
     assert facts["Entries"].startswith("60 (40 distinct tactics")
     assert f"{totals['query_status']['executed']} run" in facts["Queries"]
-    assert f"{totals['phrasings_audited']} audited" in facts["Phrasings"]
+    assert facts["Phrasings"].startswith(f"{totals['phrasings']},")
 
 
 def test_tier_a_table_has_every_tier_a_entry():
@@ -36,9 +36,9 @@ def test_tier_a_table_has_every_tier_a_entry():
     assert all("/" in cell for row in rows for cell in row[1:])
 
 
-def test_limits_are_honest_about_review():
+def test_limits_are_honest():
     items = " ".join(SECTIONS["limits"]["lists"][0]["items"])
-    assert "No human has labelled a review clip yet (98 are waiting)" in items
+    assert "counts but no precision" in items
     assert "picked by us, not held out" in items
 
 

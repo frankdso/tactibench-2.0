@@ -186,11 +186,6 @@
     "results": [],
     "notes": "Contested with run_overlap_outside and overlapping_run. Requiring the pass makes this one a subset of the run reading and needs events and tracking together, which IDSSE provides synchronised."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "run_overlap_outside",
     "overlapping_run"

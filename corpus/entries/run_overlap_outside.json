@@ -166,11 +166,6 @@
     "results": [],
     "notes": "Contested with run_overlap_advance_ball and with overlapping_run (Tier B). Coaches use 'overlap' for the run itself; some analysts only count it when the ball follows. We found no provider definition, so both readings are ours and we keep both. The Tier B overlapping_run rule is a looser surrogate: it measures the runner against the ball rather than an identified carrier, and checks that he is more than 1 m wider than the ball at the end of the run rather than when level, so this entry's at-level condition is narrower."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "run_overlap_advance_ball",
     "overlapping_run"

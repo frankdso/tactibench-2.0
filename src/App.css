@@ -1048,46 +1048,6 @@
   }
 }
 
-/* ------------------------------------------------------- phrasing audits */
-
-.phrasing-audit {
-  color: var(--faint);
-  font-size: var(--step--1);
-  margin: 0.25rem 0 0;
-}
-
-.phrasing-check,
-.audit-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.phrasing-check input {
-  flex: 1 1 10rem;
-}
-
-.phrasing-check button,
-.audit-bar button {
-  background: var(--panel-raised);
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: var(--step--1);
-  padding: 0.3rem 0.7rem;
-}
-
-.phrasing-check button:hover,
-.audit-bar button:hover {
-  color: var(--ink);
-}
-
-.audit-bar {
-  margin-top: 0.9rem;
-}
-
 /* Labels for the perspective view. Drawn as HTML over the canvas rather than
    as 3D text: text in a scene fights the camera, and this stays crisp. */
 .gl-labels {

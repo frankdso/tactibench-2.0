@@ -47,7 +47,7 @@ NOT_FOR = [
     "Ranking data providers. Tier A checks our rules against StatsBomb's own labels, so it shows how closely we "
     "follow StatsBomb, not how accurate StatsBomb is.",
     "Saying how often something happens in football. The counts come from 48 World Cup group games and 7 German "
-    "games, and the review samples can't tell you what the rules miss.",
+    "games, and nothing here tells you what the rules miss.",
     "Live use. None of it has been timed or built for live data.",
 ]
 
@@ -59,23 +59,21 @@ ENTRY_FIELDS = [
     ["Sketch", "players, ball, runs, passes and zones on a pitch, which you can download as a picture"],
     ["Query", "the PitchQL query plus the same logic step by step, and whether we can run it yet"],
     ["Evidence", "which tier it's in, what data it runs on, and every result we've got for it"],
-    ["Review", "draft, in review, reviewed or frozen, and who reviewed it"],
     ["Links", "rival definitions and related entries"],
 ]
 
 LIMITATIONS = [
-    "Nothing is frozen yet. All {entries} entries are drafts, so definitions and answers can still change.",
     "There's no PitchQL compiler. The {runs} queries that run go through Python we wrote by hand to follow each "
     "definition. That's a stand-in, not a compiler.",
     "Tier A reads StatsBomb's events and is scored against StatsBomb's labels, so it measures how closely we follow "
     "StatsBomb, not whether either of us is right about what happened.",
-    "No human has labelled a review clip yet ({clips} are waiting), so the tracking rules have counts but no "
-    "precision. A clip only counts once two of us agree on it.",
-    "None of the {phrasings} phrasings has been checked for meaning the same as its definition yet ({cited} are "
-    "quoted straight from a source).",
+    "Nobody labels the tracking rules for us, so they have counts but no precision. We can't say how often they're "
+    "wrong or what they miss.",
+    "We didn't go through the {phrasings} phrasings one by one against their definitions ({cited} are quoted "
+    "straight from a source), so a phrasing can say a little more or less than the definition does.",
     "{own} entries use numbers we picked ourselves. They're written down, but nobody has tested whether they're the "
     "right numbers.",
-    "The three IDSSE review games were picked by us, not held out. We didn't keep a log of tuning, and five of the "
+    "The three IDSSE games were picked by us, not held out. We didn't keep a log of tuning, and five of the "
     "seven IDSSE games involve Fortuna Düsseldorf.",
     "StatsBomb's 360 frames only show players who are on the TV picture, so the through-ball rules can't see "
     "anyone off screen.",
@@ -91,8 +89,7 @@ ETHICS = [
     "anything worked out from StatsBomb data still falls under StatsBomb's non-commercial terms.",
     "All the matches are professional games that were on TV. StatsBomb's data names players, so we don't include it; "
     "everyone downloads it themselves under StatsBomb's terms.",
-    "The review clips only carry IDSSE player positions: no names, no shirt numbers. They credit the dataset (CC BY "
-    "4.0) and say what we changed.",
+    "We don't include any IDSSE positions, only our counts from them. The dataset is CC BY 4.0 and credited below.",
     "Provider definitions are quoted briefly with a link. We don't copy their documents.",
 ]
 
@@ -102,11 +99,10 @@ REPRODUCE = [
     ["python -m tactibench run all --split dev", "score the Tier A rules (downloads StatsBomb's data the first time)"],
     ["python -m tactibench count", "count the Tier B event rules"],
     ["python -m tactibench compare", "run the Tier C rival definitions side by side"],
-    ["python -m tactibench agreement", "score the clip labels"],
-    ["python -m tactibench review <entry> reviewed --by A --by B", "mark an entry reviewed or frozen"],
+    ["python -m tactibench track", "count the Tier B tracking rules (needs the IDSSE files)"],
     ["python -m tactibench reports", "rewrite the coverage table, this card and the validation report"],
     ["python -m tactibench release --version 0.1.0", "bundle a release with checksums"],
-    ["python -m tactibench serve", "start the API, which the app needs for saving"],
+    ["python -m tactibench serve", "start the read-only API"],
     ["pnpm install && pnpm dev", "open the app in a browser"],
 ]
 
@@ -147,13 +143,10 @@ def tier_b_events(entries):
 
 
 def tier_b_tracking(entries):
-    sample = read("results/tier_b/sample.json")
-    rows = [[entries[p].title if p in entries else p, c["hits"], c["near_misses"],
-             sum(w["pattern"] == p and w["kind"] == "hit" for w in sample["windows"]),
-             sum(w["pattern"] == p and w["kind"] == "near_miss" for w in sample["windows"])]
-            for p, c in sorted(sample["counts"].items())]
-    return sample, {"columns": ["Entry", "Found", "Near misses", "Clips of hits", "Clips of near misses"],
-                    "rows": rows}
+    data = read("results/tier_b/counts.json")
+    rows = [[entries[p].title if p in entries else p, f"{n:,}"]
+            for p, n in sorted(data["counts"].items(), key=lambda kv: -kv[1])]
+    return data, {"columns": ["Entry", f"Found in {len(data['games'])} games"], "rows": rows}
 
 
 def tier_c_table(entries):
@@ -189,14 +182,14 @@ def build(report=None):
     source_kinds = Counter(s.kind for s in sources.values())
     versions = sorted({e.query.pitchql_version for e in entries.values()})
     schema = sorted({e.schema_version for e in entries.values()})
-    sample, tracking_table = tier_b_tracking(entries)
+    tracked, tracking_table = tier_b_tracking(entries)
     events = read("results/events/dev.json")
     contested = read("results/contested/dev.json")
     dev_matches = read(f"results/{next(p for p, e in entries.items() if e.evidence.tier == 'A')}.dev.json")["matches"]
     split_matches = {r.split: r.matches for e in entries.values() for r in e.evidence.results}
 
     numbers = {
-        "entries": len(entries), "runs": t["query_status"].get("executed", 0), "clips": t["review_clips"],
+        "entries": len(entries), "runs": t["query_status"].get("executed", 0),
         "phrasings": t["phrasings"], "cited": t["phrasings_cited"], "own": t["own_thresholds"].get("true", 0),
     }
 
@@ -208,7 +201,6 @@ def build(report=None):
         "authors": AUTHORS,
         "made_for": "COMP 4900 final project (P3-c), Carleton University, 2026",
         "repository": REPOSITORY,
-        "status": "draft" if not any(e.review.status == "frozen" for e in entries.values()) else "partly frozen",
         "sections": [
             section("glance", "At a glance", facts=[
                 ["Entries", f"{len(entries)} ({tactics} distinct tactics; {t['in_a_conflict_group']} of the entries "
@@ -217,13 +209,11 @@ def build(report=None):
                 ["Tiers", f"A {tiers['A']}, B {tiers['B']}, C {tiers['C']}"],
                 ["Queries", f"{numbers['runs']} run on our own code, "
                             f"{t['query_status'].get('unresolved_syntax', 0)} still have open syntax questions"],
-                ["Phrasings", f"{t['phrasings']}, of which {t['phrasings_cited']} are quoted from a source; "
-                              f"{t['phrasings_audited']} audited so far"],
+                ["Phrasings", f"{t['phrasings']}, of which {t['phrasings_cited']} are quoted from a source"],
                 ["Sources", f"{len(sources)} ("
                             + ", ".join(f"{SOURCE_KINDS.get(k, k)} {n}" for k, n in sorted(source_kinds.items())) + ")"],
                 ["Versions", f"entry format {', '.join(schema)}, PitchQL {', '.join(versions)}, StatsBomb open data "
                              "1.1.0"],
-                ["Status", "everything is still a draft"],
                 ["Licence", "code is MIT; entries and results are CC BY 4.0; the data keeps its own licences "
                             "(see below)"],
             ]),
@@ -244,8 +234,8 @@ def build(report=None):
                      split_matches.get("euro2020", 0), "credit, non-commercial", "no, downloaded on first run"],
                     ["StatsBomb 360 frames (same games)", "the through-ball rules", "as above",
                      "credit, non-commercial", "no"],
-                    ["IDSSE (Bassek et al. 2025)", "Tier B tracking rules and review clips", 7, "CC BY 4.0",
-                     "only the short clips, with credit"],
+                    ["IDSSE (Bassek et al. 2025)", "Tier B tracking rules", 7, "CC BY 4.0",
+                     "no, only our counts"],
                     ["Opta, Wyscout and FIFA definitions", "the wording of Tier C entries", "–",
                      "quoted briefly", "links only"],
                 ]}),
@@ -258,8 +248,8 @@ def build(report=None):
                                                                               "we stopped changing it"],
                     ["Euro 2020", split_matches.get("euro2020", 0), "Tier A again, run once, on a different "
                                                                      "tournament"],
-                    ["Three IDSSE games", len(sample["review_matches"]), "the Tier B review clips (picked by us, "
-                                                                         "not held out)"],
+                    ["Three IDSSE games", len(tracked["games"]), "counting the Tier B tracking rules (picked by "
+                                                                 "us, not held out)"],
                 ]},
                 paragraphs=["If you split the entries themselves (to train and test a text-to-query model, say), keep "
                             "rival definitions of the same idea on the same side, or the model gets tested on the twin "
@@ -269,9 +259,8 @@ def build(report=None):
                 "without looking at the label, and we score it with precision and recall. The held-out games were "
                 "only run once.",
                 f"Tier B ({tiers['B']} entries): no provider labels these. We count the event rules on the group "
-                f"stage ({len(events['patterns'])} rules, {events['matches']} games). For the tracking rules we cut "
-                f"{t['review_clips']} short clips (up to 5 hits and 2 near misses each) for two of us to label yes, "
-                "no or unsure, with the definition on screen and the rule's answer hidden.",
+                f"stage ({len(events['patterns'])} rules, {events['matches']} games), and the tracking rules on three "
+                "IDSSE games. Nobody labels these, so it's a count, not a score.",
                 f"Tier C ({tiers['C']} entries): rival definitions of the same idea run on the same "
                 f"{contested['matches']} games, and we compare how much they overlap (Jaccard) and agree (kappa). "
                 "Neither side is scored as right.",
@@ -281,10 +270,7 @@ def build(report=None):
                 "precision because our rule finds far more of them than StatsBomb marks; that entry's notes have the "
                 "numbers."]),
             section("tier_b_events", "Tier B event counts (group stage)", table=tier_b_events(entries)),
-            section("tier_b_tracking", "Tier B review clips", table=tracking_table, paragraphs=[
-                f"Labelled so far: none of the {t['review_clips']} clips."
-                if not any(r["raters"] for r in rows) else
-                "The scored labels are in results/tier_b/report.json."]),
+            section("tier_b_tracking", "Tier B tracking counts", table=tracking_table),
             section("tier_c", "Tier C overlaps (group stage)", table=tier_c_table(entries)),
             section("limits", "What it can't tell you", lists=[{"title": None, "items": [
                 line.format(**numbers) for line in LIMITATIONS]}]),
@@ -294,7 +280,7 @@ def build(report=None):
             section("cite", "Citing it", paragraphs=[
                 f"{' and '.join(AUTHORS)}. TactiBench: a visual and reproducible benchmark of soccer tactical "
                 f"queries. COMP 4900 project, Carleton University, 2026. {REPOSITORY}",
-                "If you use the review clips, please also cite Bassek, Rein, Weber and Memmert (2025), An integrated "
+                "The tracking counts use IDSSE, so please also cite Bassek, Rein, Weber and Memmert (2025), An integrated "
                 "dataset of spatiotemporal and event data in elite soccer, Scientific Data 12:195, "
                 "https://doi.org/10.1038/s41597-025-04505-y.",
             ]),

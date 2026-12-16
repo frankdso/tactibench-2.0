@@ -17,7 +17,6 @@ Convention = Literal["statsbomb_120x80", "metres_105x68"]
 QueryStatus = Literal["executed", "specification_reviewed", "unresolved_syntax"]
 Tier = Literal["A", "B", "C"]
 Availability = Literal["provider_labels", "events", "tracking", "none"]
-ReviewStatus = Literal["draft", "in_review", "reviewed", "frozen"]
 SourceKind = Literal["provider_spec", "coaching", "academic", "analysis", "internal"]
 
 UNIT_RANGES = {
@@ -100,18 +99,11 @@ class Definition(Strict):
         return self
 
 
-class Audit(Strict):
-    checked_by: str
-    same_meaning: bool
-    notes: Optional[str] = None
-
-
 class Phrasing(Strict):
     text: str = Field(min_length=10)
     source_register: Register
     origin: Optional[Origin] = None
     citation: Optional[Citation] = None
-    audit: Optional[Audit] = None
 
     @model_validator(mode="after")
     def check(self):
@@ -226,14 +218,8 @@ class Verification(Strict):
     dataset: str
     matches: int = Field(ge=1)
     hits_found: int = Field(ge=0)
-    review_matches: list[str] = []
-    hits_sampled: int = Field(ge=0)
-    near_misses_sampled: int = Field(ge=0)
-    sample_file: str
-    raters: list[str] = []
-    precision: Optional[float] = Field(default=None, ge=0, le=1)
-    kappa: Optional[float] = Field(default=None, ge=-1, le=1)
-    report_file: Optional[str] = None
+    games: list[str] = []
+    counts_file: str
 
 
 class Hits(Strict):
@@ -288,12 +274,6 @@ class Evidence(Strict):
         return self
 
 
-class Review(Strict):
-    status: ReviewStatus = "draft"
-    reviewers: list[str] = []
-    notes: Optional[str] = None
-
-
 class Entry(Strict):
     schema_version: Literal["2.0"] = SCHEMA_VERSION
     pattern_id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
@@ -304,7 +284,6 @@ class Entry(Strict):
     sketch: Sketch
     query: Query
     evidence: Evidence
-    review: Review = Review()
     conflicts_with: list[str] = []
     related: list[str] = []
 
@@ -339,16 +318,6 @@ class Entry(Strict):
             problems.append("tier C needs conflicts_with")
         if self.pattern_id in self.conflicts_with + self.related:
             problems.append("entry links to itself")
-
-        if self.review.status in ("reviewed", "frozen"):
-            if not self.review.reviewers:
-                problems.append(f"{self.review.status} needs reviewers")
-            for i, p in enumerate(self.phrasings, 1):
-                if p.origin != "cited" and not (p.audit and p.audit.same_meaning):
-                    problems.append(f"phrasing {i} ({p.source_register}) isn't audited as meaning the same as "
-                                    f"the definition")
-        if self.review.status == "frozen" and self.query.status == "unresolved_syntax":
-            problems.append("can't freeze an entry with unresolved query syntax")
 
         if problems:
             raise ValueError("; ".join(problems))

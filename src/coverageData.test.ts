@@ -17,7 +17,6 @@ describe('coverage page data', () => {
     expect(f.tactics).toBe(40)
     expect(f.runs).toBe(t.query_status.executed)
     expect(f.scored).toBe(8)
-    expect(f.clips).toBe(t.review_clips)
   })
 
   it('describes where a definition comes from and what it reads', () => {

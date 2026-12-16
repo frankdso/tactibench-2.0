@@ -351,11 +351,6 @@
       }
     ]
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "counterattack_fifa",
     "fast_break_opta",

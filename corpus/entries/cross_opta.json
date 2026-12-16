@@ -162,11 +162,6 @@
     "results": [],
     "notes": "Contested with cross_sb, cross_wyscout, cross_event_based and cross_tracking_based. Opta names its areas (wide, central, close to goal) but gives no coordinates for them, so wide(), central_near_goal() and targets_teammate() have to be defined before it can run. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "cross_event_based",
     "cross_sb",

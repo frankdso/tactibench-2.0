@@ -36,9 +36,6 @@ export type Phrasings = [Phrasing, Phrasing, Phrasing, ...Phrasing[]];
 export type Text1 = string;
 export type SourceRegister = "provider_spec" | "coaching" | "academic" | "broadcast" | "analyst";
 export type Origin = ("cited" | "written") | null;
-export type CheckedBy = string;
-export type SameMeaning = boolean;
-export type Notes = string | null;
 export type Caption = string;
 /**
  * @minItems 1
@@ -91,14 +88,8 @@ export type Results = Result[];
 export type Dataset = string;
 export type Matches1 = number;
 export type HitsFound = number;
-export type ReviewMatches = string[];
-export type HitsSampled = number;
-export type NearMissesSampled = number;
-export type SampleFile = string;
-export type Raters = string[];
-export type Precision1 = number | null;
-export type Kappa = number | null;
-export type ReportFile = string | null;
+export type Games = string[];
+export type CountsFile = string;
 export type Other = string;
 export type Split1 = string;
 export type Matches2 = number;
@@ -108,7 +99,7 @@ export type Count = number;
 export type OtherCount = number;
 export type Both = number;
 export type Jaccard = number | null;
-export type Kappa1 = number | null;
+export type Kappa = number | null;
 export type ResultsFile1 = string | null;
 export type Overlaps = Overlap[];
 export type Split2 = string;
@@ -116,10 +107,7 @@ export type Matches3 = number;
 export type Count1 = number;
 export type Unit2 = string;
 export type ResultsFile2 = string | null;
-export type Notes1 = string | null;
-export type Status1 = "draft" | "in_review" | "reviewed" | "frozen";
-export type Reviewers = string[];
-export type Notes2 = string | null;
+export type Notes = string | null;
 export type ConflictsWith = string[];
 export type Related = string[];
 
@@ -133,7 +121,6 @@ export interface Entry {
   sketch: Sketch;
   query: Query;
   evidence: Evidence;
-  review?: Review;
   conflicts_with?: ConflictsWith;
   related?: Related;
 }
@@ -172,12 +159,6 @@ export interface Phrasing {
   source_register: SourceRegister;
   origin?: Origin;
   citation?: Citation | null;
-  audit?: Audit | null;
-}
-export interface Audit {
-  checked_by: CheckedBy;
-  same_meaning: SameMeaning;
-  notes?: Notes;
 }
 export interface Sketch {
   caption: Caption;
@@ -244,7 +225,7 @@ export interface Evidence {
   verification?: Verification | null;
   overlaps?: Overlaps;
   hits?: Hits | null;
-  notes?: Notes1;
+  notes?: Notes;
 }
 export interface Result {
   split: Split;
@@ -258,14 +239,8 @@ export interface Verification {
   dataset: Dataset;
   matches: Matches1;
   hits_found: HitsFound;
-  review_matches?: ReviewMatches;
-  hits_sampled: HitsSampled;
-  near_misses_sampled: NearMissesSampled;
-  sample_file: SampleFile;
-  raters?: Raters;
-  precision?: Precision1;
-  kappa?: Kappa;
-  report_file?: ReportFile;
+  games?: Games;
+  counts_file: CountsFile;
 }
 /**
  * How often this definition and a rival one pick the same items on the same matches (Tier C).
@@ -280,7 +255,7 @@ export interface Overlap {
   other_count: OtherCount;
   both: Both;
   jaccard?: Jaccard;
-  kappa?: Kappa1;
+  kappa?: Kappa;
   results_file?: ResultsFile1;
 }
 /**
@@ -292,9 +267,4 @@ export interface Hits {
   count: Count1;
   unit: Unit2;
   results_file?: ResultsFile2;
-}
-export interface Review {
-  status?: Status1;
-  reviewers?: Reviewers;
-  notes?: Notes2;
 }

@@ -1,4 +1,4 @@
-"""Bundle a versioned release: the corpus, schema, results and review clips, with a manifest of checksums."""
+"""Bundle a versioned release: the corpus, schema and results, with a manifest of checksums."""
 
 import hashlib
 import json
@@ -12,10 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "release"
 FOLDERS = ["corpus", "schema", "results"]
-EXTRA = ["LICENSE", "public/verify/clips.json"]
+EXTRA = ["LICENSE"]
 DATA = {
     "statsbomb_open_data": "1.1.0 (not included; download with python -m tactibench run)",
-    "idsse_tracking": "Bassek et al. 2025, CC BY 4.0 (review clips only, in public/verify/clips.json)",
+    "idsse_tracking": "Bassek et al. 2025, CC BY 4.0 (not included; only our hit counts, in results/tier_b/counts.json)",
 }
 
 
@@ -38,7 +38,6 @@ def counts():
         "entries": len(entries),
         "sources": len(list((ROOT / "corpus/sources").glob("*.json"))),
         "tiers": dict(sorted(Counter(e["evidence"]["tier"] for e in entries).items())),
-        "review_status": dict(sorted(Counter(e["review"]["status"] for e in entries).items())),
         "phrasings": sum(len(e["phrasings"]) for e in entries),
     }
 

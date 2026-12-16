@@ -13,7 +13,6 @@ export interface BenchmarkCard {
   authors: string[]
   made_for: string
   repository: string
-  status: string
   sections: Section[]
 }
 
@@ -25,7 +24,7 @@ export default function Card() {
       intro={card.summary}
       meta={
         <>
-          {card.authors.join(' and ')}, {card.made_for}. Status: {card.status}.{' '}
+          {card.authors.join(' and ')}, {card.made_for}.{' '}
           <a href={card.repository}>Repository</a>
         </>
       }

@@ -242,11 +242,6 @@
     ],
     "notes": "Rebuild the flag from pass and shot events without reading it, and without the shot's key_pass_id, which links the two directly. Goal assists carry a separate flag (goal_assist) and are excluded here. The touch list and the allowance for any number of the recipient's own touches are ours; the cited phrasing is StatsBomb's broader wording and the other phrasings carry the full conditions. F1 is 0.999 on dev, 0.996 on test and 0.996 on Euro 2020."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [],
   "related": []
 }

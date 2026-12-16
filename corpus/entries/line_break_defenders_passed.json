@@ -192,11 +192,6 @@
     "results": [],
     "notes": "Our counting alternative to line_break_fifa. Commercial 'opponents bypassed' metrics exist, but we could not find a public definition to cite, so this one is our own and recorded as such. It can fire without breaking a whole unit (three players from different lines), and miss a break of a two-player line."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "line_break_fifa"
   ],

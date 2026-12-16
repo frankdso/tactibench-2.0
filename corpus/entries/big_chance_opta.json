@@ -153,11 +153,6 @@
     "results": [],
     "notes": "Contested with big_chance_xg. Opta's is a human judgement and isn't in any open dataset we use, so it can't be run. It's kept to show what an xG threshold is standing in for. The Analyst's wording was checked on 2026-12-16; paraphrased, not quoted."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "big_chance_xg"
   ],

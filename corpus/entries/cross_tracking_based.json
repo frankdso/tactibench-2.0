@@ -179,11 +179,6 @@
     "results": [],
     "notes": "Our authored reading, contested with cross_event_based and the provider crosses. Both this and cross_event_based ignore ball height; they differ in where the delivery may start and in using the ball's path and a 15 m lateral move here, the event's end point there. No provider flag applies. The 15 m threshold is an authored choice, not sourced. IDSSE ships no video, so verification would use 2-D top-view animations. How a delivery is segmented (which frames start and end it) is not defined yet."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "cross_event_based",
     "cross_opta",

@@ -207,11 +207,6 @@
     "results": [],
     "notes": "Contested with line_break_defenders_passed. FIFA's needs players grouped into units, which its algorithm does and which isn't published; our alternative just counts opponents passed. FIFA's metric page, re-read on 2026-12-16, gives only the one-sentence definition; the pass, cross or carry and the through/around/over breakdown are from FIFA's Enhanced Football Intelligence guide (p. 6), which has no source record of its own yet. Paraphrased; no wording is quoted."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "line_break_defenders_passed"
   ],

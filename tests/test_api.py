@@ -5,16 +5,7 @@ import urllib.request
 
 import pytest
 
-from tactibench import api, verify
-
-SAMPLE = json.loads((verify.OUT / "sample.json").read_text())
-FIRST = SAMPLE["windows"][0]["clip"]
-
-
-@pytest.fixture(autouse=True)
-def labels(tmp_path, monkeypatch):
-    monkeypatch.setattr(api, "LABELS", tmp_path / "labels")
-    return tmp_path / "labels"
+from tactibench import api
 
 
 def get(url):
@@ -53,8 +44,8 @@ def test_evidence_brings_its_results_files():
 
 def test_evidence_is_cut_down_to_the_entry():
     _, body = get("/api/entries/high_press/evidence")
-    sample = body["files"]["results/tier_b/sample.json"]
-    assert sample["windows"] and all(w["pattern"] == "high_press" for w in sample["windows"])
+    counts = body["files"]["results/tier_b/counts.json"]
+    assert counts["counts"] == {"high_press": 119}
 
 
 def test_results_stay_inside_results():
@@ -68,37 +59,8 @@ def test_sources():
     assert get("/api/sources/idsse_2025")[0] == 200
 
 
-def test_review_and_clips():
-    status, body = get("/api/review")
-    assert status == 200 and body["clips"] == 98 and body["raters"] == []
-    _, listed = get("/api/review/clips?kind=near_miss")
-    assert listed["count"] == 28 and "ball" not in listed["clips"][0]
-    status, one = get(f"/api/review/clips/{FIRST}")
-    assert status == 200 and "ball" in one and one["definition"]["title"]
-
-
-def test_post_labels_then_read_them(labels):
-    body = {"sample": SAMPLE["sample"], "rater": "Khush G", "labels": {FIRST: "yes"}}
-    status, saved = api.handle("POST", "/api/review/labels", body)
-    assert status == 201 and saved["labelled"] == 1
-    assert (labels / "khush_g.json").exists()
-    _, back = get("/api/review/labels/khush_g")
-    assert back["labels"] == {FIRST: "yes"}
-    _, review = get("/api/review")
-    assert review["raters"] == ["Khush G"]
-
-
-def test_post_refuses_bad_labels():
-    good = {"sample": SAMPLE["sample"], "rater": "A", "labels": {FIRST: "yes"}}
-    assert api.handle("POST", "/api/review/labels", {**good, "sample": "old"})[0] == 409
-    assert api.handle("POST", "/api/review/labels", {**good, "rater": "  "})[0] == 400
-    assert api.handle("POST", "/api/review/labels", {**good, "labels": {"zz99": "yes"}})[0] == 400
-    assert api.handle("POST", "/api/review/labels", {**good, "labels": {FIRST: "maybe"}})[0] == 400
-    assert api.handle("POST", "/api/review/labels", [1, 2])[0] == 400
-
-
 def test_wrong_method_and_missing_path():
-    assert api.handle("POST", "/api/entries", {})[0] == 405
+    assert api.handle("POST", "/api/entries")[0] == 405
     assert get("/api/nothing")[0] == 404
 
 
@@ -110,8 +72,8 @@ def test_over_http():
         with urllib.request.urlopen(f"{base}/api/entries/counterpress") as r:
             assert r.status == 200 and json.load(r)["pattern_id"] == "counterpress"
         with pytest.raises(urllib.error.HTTPError) as e:
-            urllib.request.urlopen(urllib.request.Request(f"{base}/api/review/labels", data=b"{nope", method="POST"))
-        assert e.value.code == 400
+            urllib.request.urlopen(f"{base}/api/nothing")
+        assert e.value.code == 404
     finally:
         server.shutdown()
         server.server_close()

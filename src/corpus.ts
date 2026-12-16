@@ -10,7 +10,6 @@ import type {
   Marker,
   Point,
   Query,
-  Review,
   Sketch,
   Threshold,
   TimeWindow,
@@ -31,13 +30,11 @@ export interface LoadedEntry extends Entry {
   sketch: LoadedScene
   query: Query & { open_questions: string[] }
   evidence: Evidence & { datasets: string[] }
-  review: Review & { status: NonNullable<Review['status']>; reviewers: string[] }
   conflicts_with: string[]
   related: string[]
 }
 
 function normalise(entry: Entry): LoadedEntry {
-  const review = entry.review ?? {}
   return {
     ...entry,
     definition: {
@@ -52,7 +49,6 @@ function normalise(entry: Entry): LoadedEntry {
     },
     query: { ...entry.query, open_questions: entry.query.open_questions ?? [] },
     evidence: { ...entry.evidence, datasets: entry.evidence.datasets ?? [] },
-    review: { ...review, status: review.status ?? 'draft', reviewers: review.reviewers ?? [] },
     conflicts_with: entry.conflicts_with ?? [],
     related: entry.related ?? [],
   }
@@ -127,7 +123,7 @@ async function loadLive(): Promise<Corpus | null> {
   }
 }
 
-/** Read the corpus: live from the API if it's running (so saved audits show at once), else the bundled copy. */
+/** Read the corpus: live from the API if it's running (so fresh results show at once), else the bundled copy. */
 export async function loadCorpus(): Promise<Corpus> {
   return (await loadLive()) ?? loadBundled()
 }

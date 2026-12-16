@@ -16,8 +16,6 @@ export interface WriteResult {
   ok: boolean
   /** The stored copy changed since it was loaded; nothing was written. */
   stale: boolean
-  /** The entry was sent back to draft because it was reviewed or frozen. */
-  demoted: boolean
   entryFindings: Finding[]
   corpusFindings: Finding[]
   sketchSha: string
@@ -31,7 +29,6 @@ export async function saveSketch(
   return {
     ok: false,
     stale: false,
-    demoted: false,
     entryFindings: [
       {
         severity: 'error',

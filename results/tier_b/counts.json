@@ -1,0 +1,24 @@
+{
+  "dataset": "idsse",
+  "games": [
+    "J03WMX",
+    "J03WN1",
+    "J03WR9"
+  ],
+  "counts": {
+    "check_to_ball": 273,
+    "counterpress_swarm": 472,
+    "diagonal_run": 120,
+    "false_nine_drop": 41,
+    "high_line": 296,
+    "high_press": 119,
+    "left_press_trap": 64,
+    "low_block": 67,
+    "offside_trap": 55,
+    "overlapping_run": 80,
+    "rest_defence": 155,
+    "run_in_behind": 26,
+    "underlap": 87,
+    "wide_overload": 12
+  }
+}

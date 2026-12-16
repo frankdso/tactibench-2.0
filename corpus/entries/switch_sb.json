@@ -204,11 +204,6 @@
     ],
     "notes": "The flag is a derived attribute: a fixed function of the recorded coordinates. The rule matches it exactly on dev, test and Euro 2020 (1,412, 478 and 1,622 passes; 22, 4 and 15 of them exactly 40 units), so a perfect score shows the derivation rule, not recognition quality. The cited phrasing says 'more than 40'; the other phrasings carry the rule's 'at least 40'. Kept as the easy end of the Tier A range."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [],
   "related": []
 }

@@ -269,11 +269,6 @@
     ],
     "notes": "A baseline: the rule is close to reading the restart type, and it matches the flag exactly on dev, test and Euro 2020 (432, 139 and 461 possessions). It is kept to show the easy end of the range, like switch_sb. A shot taken directly from a corner is a corner-type Shot, not a Pass; the rule counts it, and dev has two such possessions. The cited phrasing is StatsBomb's broader wording; the other phrasings carry the rule."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [],
   "related": []
 }

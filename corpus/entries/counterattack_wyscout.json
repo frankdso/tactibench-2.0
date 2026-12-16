@@ -173,11 +173,6 @@
     "results": [],
     "notes": "Contested with counterattack_sb, fast_break_opta and counterattack_fifa. Only this one is about the opponent's shape, which no event field records, so it can only be reproduced by trusting the tag. Wyscout's public event data carries the tag, so comparing it with StatsBomb's 'From Counter' on a common tournament would measure disagreement directly; nothing has been run yet. Glossary wording checked on 2026-12-16, paraphrased, not quoted."
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [
     "counterattack_fifa",
     "fast_break_opta",

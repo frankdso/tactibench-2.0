@@ -21,7 +21,6 @@ const writes = (shas: string[]) => {
     return {
       ok: true,
       stale: false,
-      demoted: false,
       entryFindings: [],
       corpusFindings: [],
       sketchSha: shas[n++],
@@ -63,7 +62,6 @@ describe('createSession', () => {
     const failed: WriteResult = {
       ok: false,
       stale: false,
-      demoted: false,
       entryFindings: [{ severity: 'error', where: 'x', message: 'nope' }],
       corpusFindings: [],
       sketchSha: '',
@@ -84,8 +82,7 @@ describe('createSession', () => {
       return {
         ok,
         stale: false,
-        demoted: false,
-        entryFindings: ok ? [] : [{ severity: 'error' as const, where: 'x', message: 'no' }],
+          entryFindings: ok ? [] : [{ severity: 'error' as const, where: 'x', message: 'no' }],
         corpusFindings: [],
         sketchSha: ok ? 'after-retry' : '',
       }

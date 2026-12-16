@@ -4,7 +4,6 @@ import numpy as np
 
 from tactibench.tracking import HZ
 from tactibench.tracking_detectors import counterpress_swarm, high_line, merge, run_in_behind, runs
-from tactibench.verify import kappa, verdict
 
 
 def scene(frames, us, opp, ball, holder):
@@ -69,18 +68,3 @@ def test_run_in_behind_needs_the_runner_to_get_past_the_line():
     assert run_in_behind(scene(n, runner, line, ball, [1] * n))
     runner[:, 0, 0] = 79.0
     assert not run_in_behind(scene(n, runner, line, ball, [1] * n))
-
-
-def test_kappa():
-    assert kappa(["yes", "no", "yes", "no"], ["yes", "no", "yes", "no"]) == 1.0
-    assert kappa(["yes", "yes", "no", "no"], ["yes", "no", "yes", "no"]) == 0.0
-    assert kappa(["yes", "yes"], ["yes", "yes"]) is None  # undefined, not perfect agreement
-
-
-def test_verdict_keeps_unsure_apart_from_no():
-    assert verdict(["yes", "yes"]) == "confirmed"
-    assert verdict(["yes", "no"]) == "rejected"
-    assert verdict(["yes", "unsure"]) == "unclear"
-    assert verdict([]) == "unclear"
-    assert verdict(["yes"]) == "unclear"  # one rater alone decides nothing
-    assert verdict(["no"]) == "unclear"

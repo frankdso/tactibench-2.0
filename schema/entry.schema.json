@@ -49,37 +49,6 @@
       "title": "Arrow",
       "type": "object"
     },
-    "Audit": {
-      "additionalProperties": false,
-      "properties": {
-        "checked_by": {
-          "title": "Checked By",
-          "type": "string"
-        },
-        "same_meaning": {
-          "title": "Same Meaning",
-          "type": "boolean"
-        },
-        "notes": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Notes"
-        }
-      },
-      "required": [
-        "checked_by",
-        "same_meaning"
-      ],
-      "title": "Audit",
-      "type": "object"
-    },
     "Citation": {
       "additionalProperties": false,
       "properties": {
@@ -596,17 +565,6 @@
             }
           ],
           "default": null
-        },
-        "audit": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Audit"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
         }
       },
       "required": [
@@ -743,44 +701,6 @@
         "f1"
       ],
       "title": "Result",
-      "type": "object"
-    },
-    "Review": {
-      "additionalProperties": false,
-      "properties": {
-        "status": {
-          "default": "draft",
-          "enum": [
-            "draft",
-            "in_review",
-            "reviewed",
-            "frozen"
-          ],
-          "title": "Status",
-          "type": "string"
-        },
-        "reviewers": {
-          "default": [],
-          "items": {
-            "type": "string"
-          },
-          "title": "Reviewers",
-          "type": "array"
-        },
-        "notes": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Notes"
-        }
-      },
-      "title": "Review",
       "type": "object"
     },
     "Sketch": {
@@ -966,84 +886,24 @@
           "title": "Hits Found",
           "type": "integer"
         },
-        "review_matches": {
+        "games": {
           "default": [],
           "items": {
             "type": "string"
           },
-          "title": "Review Matches",
+          "title": "Games",
           "type": "array"
         },
-        "hits_sampled": {
-          "minimum": 0,
-          "title": "Hits Sampled",
-          "type": "integer"
-        },
-        "near_misses_sampled": {
-          "minimum": 0,
-          "title": "Near Misses Sampled",
-          "type": "integer"
-        },
-        "sample_file": {
-          "title": "Sample File",
+        "counts_file": {
+          "title": "Counts File",
           "type": "string"
-        },
-        "raters": {
-          "default": [],
-          "items": {
-            "type": "string"
-          },
-          "title": "Raters",
-          "type": "array"
-        },
-        "precision": {
-          "anyOf": [
-            {
-              "maximum": 1,
-              "minimum": 0,
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Precision"
-        },
-        "kappa": {
-          "anyOf": [
-            {
-              "maximum": 1,
-              "minimum": -1,
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Kappa"
-        },
-        "report_file": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Report File"
         }
       },
       "required": [
         "dataset",
         "matches",
         "hits_found",
-        "hits_sampled",
-        "near_misses_sampled",
-        "sample_file"
+        "counts_file"
       ],
       "title": "Verification",
       "type": "object"
@@ -1124,14 +984,6 @@
     },
     "evidence": {
       "$ref": "#/$defs/Evidence"
-    },
-    "review": {
-      "$ref": "#/$defs/Review",
-      "default": {
-        "status": "draft",
-        "reviewers": [],
-        "notes": null
-      }
     },
     "conflicts_with": {
       "default": [],

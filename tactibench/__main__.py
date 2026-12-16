@@ -68,46 +68,16 @@ def run(args):
     return 0
 
 
-def sample(args):
-    from .tracking_detectors import RULES
-    from .verify import OUT, build, record_sample
+def track(args):
+    from .track import count as count_hits, record, save
 
-    if args.refresh:
-        from .verify import refresh
-        print("definitions re-embedded; sample is now", refresh())
-        refresh_coverage()
-        return 0
-    if (OUT / "sample.json").exists() and not args.again:
-        print("results/tier_b/sample.json already exists; the sample is drawn once. Use --again to redraw.")
-        return 1
-    counts, chosen = build(list(RULES), hits_each=args.hits, near_each=args.near)
-    print(f"{'pattern':20} {'hits':>6} {'near':>6}")
-    for pattern, c in counts.items():
-        print(f"{pattern:20} {c['hits']:6} {c['near_misses']:6}")
-    record_sample(counts, chosen)
-    print(f"{len(chosen)} clips written to public/verify/clips.json; label them at /verify.html")
-    refresh_coverage()
-    return 0
-
-
-def agreement(args):
-    from .verify import record_agreement, score
-
-    report = score()
-    if not report["raters"]:
-        print("No label files in results/tier_b/labels/ yet.")
-        return 1
-    print("raters:", ", ".join(report["raters"]))
-    if len(report["raters"]) < report["min_raters"]:
-        print(f"Only {len(report['raters'])} rater(s); precision needs {report['min_raters']}.")
-    print(f"{'pattern':20} {'hits':>5} {'yes':>5} {'no':>5} {'?':>5} {'P':>6} {'kappa':>6}")
-    for pattern, row in report["patterns"].items():
-        hit = row["hit"]
-        print(f"{pattern:20} {hit['windows']:5} {hit['confirmed']:5} {hit['rejected']:5} {hit['unclear']:5} "
-              f"{row['precision'] if row['precision'] is not None else '-':>6} "
-              f"{row['kappa'] if row['kappa'] is not None else '-':>6}")
-    print("overall kappa:", report.get("kappa"))
-    record_agreement(report)
+    report = count_hits()
+    save(report)
+    print(f"{'pattern':20} {'found':>6}")
+    for pattern, hits in report["counts"].items():
+        print(f"{pattern:20} {hits:6}")
+    record(report)
+    print("\nwrote results/tier_b/counts.json and the counts into the entries")
     refresh_coverage()
     return 0
 
@@ -155,7 +125,7 @@ def coverage(args):
     print()
     print("query status:", ", ".join(f"{k} {v}" for k, v in t["query_status"].items()))
     print("evidence:", ", ".join(f"{k} {v}" for k, v in t["evidence"].items()))
-    print(f"phrasings: {t['phrasings']} ({t['phrasings_cited']} cited, {t['phrasings_audited']} audited)")
+    print(f"phrasings: {t['phrasings']} ({t['phrasings_cited']} cited)")
     print(f"\nwrote {JSON_FILE.relative_to(ROOT)} and {CSV_FILE.relative_to(ROOT)}")
     return 0
 
@@ -167,42 +137,6 @@ def reports(args):
         print("fix the validate errors first")
         return 1
     print("wrote results/coverage.json, coverage.csv, benchmark_card.json and validation_report.json")
-    return 0
-
-
-def review(args):
-    import json
-
-    from pydantic import ValidationError
-
-    from .corpus import CORPUS
-    from .models import Entry
-
-    path = CORPUS / "entries" / f"{args.pattern}.json"
-    if not path.exists():
-        print(f"no entry {args.pattern}")
-        return 1
-    raw = json.loads(path.read_text())
-    reviewers = sorted(set(raw.get("review", {}).get("reviewers", [])) | {b.strip() for b in args.by if b.strip()})
-    if args.status in ("reviewed", "frozen") and len(reviewers) < 2:
-        print(f"{args.status} needs two reviewers (--by A --by B); has {len(reviewers)}")
-        return 1
-    v = raw["evidence"].get("verification")
-    if args.status == "frozen" and v and len(v.get("raters", [])) < 2:
-        print("its review clips need labels from two raters first (python -m tactibench agreement)")
-        return 1
-    raw["review"] = {**raw.get("review", {}), "status": args.status, "reviewers": reviewers}
-    try:
-        Entry.model_validate(raw)
-    except ValidationError as e:
-        print(f"can't mark {args.pattern} {args.status}:")
-        for err in e.errors():
-            for problem in err["msg"].removeprefix("Value error, ").split("; "):
-                print("  ", problem)
-        return 1
-    path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n")
-    print(f"{args.pattern} is now {args.status} (reviewers: {', '.join(reviewers)})")
-    refresh_coverage()
     return 0
 
 
@@ -251,15 +185,8 @@ def main():
     p.add_argument("--final", action="store_true", help="the one held-out run; records the result in the entry")
     p.set_defaults(run=run)
 
-    p = commands.add_parser("sample", help="draw the Tier B verification sample from IDSSE tracking")
-    p.add_argument("--hits", type=int, default=5, help="hits per pattern")
-    p.add_argument("--near", type=int, default=2, help="near-misses per pattern")
-    p.add_argument("--again", action="store_true", help="redraw even though a sample exists")
-    p.add_argument("--refresh", action="store_true", help="re-embed current definitions without redrawing")
-    p.set_defaults(run=sample)
-
-    p = commands.add_parser("agreement", help="score the Tier B labels in results/tier_b/labels/")
-    p.set_defaults(run=agreement)
+    p = commands.add_parser("track", help="run the Tier B tracking rules over three IDSSE games and count their hits")
+    p.set_defaults(run=track)
 
     p = commands.add_parser("compare", help="run the rival Tier C definitions side by side")
     p.add_argument("--split", default="dev", choices=["dev"], help="dev only: this isn't scored, so nothing is held out for it")
@@ -275,12 +202,6 @@ def main():
     p = commands.add_parser("reports", help="rewrite the coverage matrix, benchmark card and validation report")
     p.set_defaults(run=reports)
 
-    p = commands.add_parser("review", help="set an entry's review status (in_review, reviewed, frozen)")
-    p.add_argument("pattern")
-    p.add_argument("status", choices=["draft", "in_review", "reviewed", "frozen"])
-    p.add_argument("--by", action="append", default=[], help="a reviewer's name; repeat for each")
-    p.set_defaults(run=review)
-
     p = commands.add_parser("release", help="bundle corpus, schema and results into release/ with a checksum manifest")
     p.add_argument("--version", required=True, help="e.g. 0.1.0")
     p.add_argument("--dirty", action="store_true", help="bundle even with uncommitted changes")
@@ -289,7 +210,7 @@ def main():
     p = commands.add_parser("card", help="write the benchmark card to results/benchmark_card.json")
     p.set_defaults(run=card)
 
-    p = commands.add_parser("serve", help="run the JSON API over entries, evidence and review records")
+    p = commands.add_parser("serve", help="run the JSON API over entries, evidence and results")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     p.set_defaults(run=serve)

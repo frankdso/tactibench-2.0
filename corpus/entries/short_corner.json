@@ -177,11 +177,6 @@
       "results_file": "results/events/dev.json"
     }
   },
-  "review": {
-    "status": "draft",
-    "reviewers": [],
-    "notes": null
-  },
   "conflicts_with": [],
   "related": [
     "phase_from_corner"

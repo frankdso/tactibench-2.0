@@ -23,9 +23,7 @@ RULES = [
     "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
     "A Tier A entry has to say which StatsBomb flag it's checked against, and its query can't peek at that flag. "
     "Tier B needs a dataset. Tier C has to name its rivals.",
-    "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. "
-    "Nothing gets frozen while its query syntax is still open.",
-    "The generated pages (coverage, card, this report and the clips) have to be up to date.",
+    "The generated pages (coverage, card and this report) have to be up to date.",
 ]
 
 UNIT_WORDS = {"seconds": "s", "metres": " m", "m_per_s": " m/s", "sb_units": " units", "degrees": "°",
@@ -88,25 +86,11 @@ def consistency(entry):
         "thresholds": len(thresholds),
         "thresholds_in_phrasings": len(said),
         "unstated": [number(t) for t in thresholds if t.name not in said],
-        "phrasings": len(entry.phrasings),
-        "audited": sum(p.audit is not None for p in entry.phrasings),
-        "same_meaning": sum(bool(p.audit and p.audit.same_meaning) for p in entry.phrasings),
     }
 
 
 def section(id, title, **parts):
     return {"id": id, "title": title, **parts}
-
-
-def review_state():
-    from . import verify
-
-    if not (verify.OUT / "sample.json").exists():
-        return None
-    try:
-        return verify.score(save=False)
-    except SystemExit as e:
-        return {"error": str(e)}
 
 
 def build(report=None):
@@ -115,7 +99,6 @@ def build(report=None):
         raise SystemExit("fix the validate errors first")
     entries = report.entries
     cov = build_coverage(report)
-    t = cov["totals"]
     rows = {pid: consistency(entries[pid]) for pid in sorted(entries)}
 
     roles_total = sum(r["roles"] for r in rows.values())
@@ -134,24 +117,13 @@ def build(report=None):
             gaps.append([entries[pid].title, "No phrasing writes " + " or ".join(r["unstated"])
                          + ". Probably said another way, but worth checking."])
 
-    review = review_state()
-    review_rows = []
-    if review and "patterns" in review:
-        for pattern, row in review["patterns"].items():
-            hit = row["hit"]
-            review_rows.append([entries[pattern].title if pattern in entries else pattern, hit["windows"],
-                                hit["confirmed"], hit["rejected"], hit["unclear"],
-                                "–" if row["precision"] is None else row["precision"],
-                                "–" if row["kappa"] is None else row["kappa"]])
-
     tier_a = [r for r in cov["rows"] if r["held_out"]]
     held = [s for r in tier_a for s in r["held_out"].values()]
     pairs = [p for g in json.loads((ROOT / "results" / "contested" / "dev.json").read_text())["groups"].values()
              for p in g["pairs"]]
     kappas = [p["kappa"] for p in pairs if p["kappa"] is not None]
     n = len(entries)
-    frozen = t["review_status"].get("frozen", 0)
-    labelled = review and review.get("raters")
+    tracked = [r for r in cov["rows"] if r["availability"] == "tracking" and r["hits"] is not None]
 
     def pct(x):
         return f"{x * 100:.0f}%"
@@ -161,15 +133,13 @@ def build(report=None):
             ["Checker", "Nothing wrong: no errors or warnings across all "
                         f"{n} entries and {len(report.sources)} sources." if not report.warnings and not report.errors
                         else f"{len(report.errors)} errors and {len(report.warnings)} warnings."],
-            ["Frozen", "None yet. Everything is still a draft." if not frozen else f"{frozen} of {n}."],
             ["Sketches", f"{full_sketch} of {n} show every role the definition talks about."],
-            ["Phrasings", f"{all_said} of {n} write out every number in the definition somewhere. "
-                          f"{t['phrasings_audited']} of {t['phrasings']} have been checked by one of us."],
+            ["Phrasings", f"{all_said} of {n} write out every number in the definition somewhere."],
             ["Tier A", f"{len(tier_a)} entries checked against StatsBomb on matches we never tuned on. Precision "
                        f"runs from {pct(min(s['precision'] for s in held))} to {pct(max(s['precision'] for s in held))}, "
                        f"recall from {pct(min(s['recall'] for s in held))} to {pct(max(s['recall'] for s in held))}."],
-            ["Tier B clips", "Nobody has labelled any yet." if not labelled else
-                             f"Labelled by {len(review['raters'])} of us, agreement (kappa) {review.get('kappa')}."],
+            ["Tier B", f"{len(tracked)} tracking rules run on three IDSSE games. We have counts for them, "
+                       "not precision, since nobody labels these."],
             ["Tier C", f"{len(pairs)} pairs of rival definitions compared. Agreement (kappa) runs from "
                        f"{min(kappas):.2f} to {max(kappas):.2f}."],
         ]),
@@ -181,20 +151,15 @@ def build(report=None):
                     "real role. This goes the other way: does the sketch show every role, and does at least one "
                     "phrasing write out each number?",
                     "The second one is just a text search, so it misses things like 'half a second'. Treat it as a "
-                    "pointer for the phrasing check, not a replacement for it.",
+                    "pointer, not proof.",
                 ],
-                table={"columns": ["Entry", "Roles drawn", "Numbers written out", "Phrasings checked"],
+                table={"columns": ["Entry", "Roles drawn", "Numbers written out"],
                        "rows": [[entries[pid].title, f"{r['roles_in_sketch']} of {r['roles']}",
-                                 f"{r['thresholds_in_phrasings']} of {r['thresholds']}" if r["thresholds"] else "–",
-                                 f"{r['audited']} of {r['phrasings']}"] for pid, r in rows.items()]}),
+                                 f"{r['thresholds_in_phrasings']} of {r['thresholds']}" if r["thresholds"] else "–"]
+                                for pid, r in rows.items()]}),
         section("gaps", "Worth a second look",
                 table={"columns": ["Entry", "What"], "rows": gaps} if gaps else None,
                 paragraphs=None if gaps else ["Nothing: every sketch shows every role and every number is written out."]),
-        section("tier_b_review", "Clip labels",
-                table={"columns": ["Entry", "Clips", "Yes", "No", "Not decided", "Precision", "Kappa"],
-                       "rows": review_rows} if review_rows else None,
-                paragraphs=["A clip only counts as yes or no once two of us have given the same answer. Anything "
-                            "else stays undecided. Precision is the share of decided clips that were a yes."]),
     ]
     for s in sections:
         for key in ("table", "paragraphs"):
