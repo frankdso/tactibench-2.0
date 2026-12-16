@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { post } from '../api'
 
 type Row = (number | null)[]
 
@@ -115,6 +116,18 @@ export default function Verify() {
     return () => window.removeEventListener('keydown', onKey)
   }, [answer, data])
 
+  const [sent, setSent] = useState('')
+
+  async function sendLabels() {
+    const reply = await post<{ labelled: number }>('/api/review/labels', {
+      sample,
+      rater: rater.trim(),
+      exported_at: new Date().toISOString(),
+      labels,
+    })
+    setSent(reply.ok ? `Sent ${reply.data.labelled} labels to results/tier_b/labels/.` : reply.message)
+  }
+
   function exportLabels() {
     const blob = new Blob(
       [JSON.stringify({ sample, rater: rater.trim(), exported_at: new Date().toISOString(), labels }, null, 2)],
@@ -154,9 +167,13 @@ export default function Verify() {
             </li>
           ))}
         </ol>
-        <button className="verify-export" onClick={exportLabels} disabled={!rater.trim() || done === 0}>
-          Export my labels
+        <button className="verify-export" onClick={sendLabels} disabled={!rater.trim() || done === 0}>
+          Send my labels
         </button>
+        <button className="verify-export verify-export-quiet" onClick={exportLabels} disabled={!rater.trim() || done === 0}>
+          Export as a file
+        </button>
+        {sent && <p className="verify-sent">{sent}</p>}
       </aside>
 
       <section className="verify-main">

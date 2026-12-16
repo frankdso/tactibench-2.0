@@ -31,3 +31,6 @@ __pycache__/
 
 # match data (StatsBomb terms: no redistribution)
 data/
+
+# release bundles (python -m tactibench release)
+release/

@@ -1036,6 +1036,184 @@
   }
 }
 
+/* -------------------------------------------------------------- hard set */
+
+.hard {
+  display: grid;
+  grid-column: 2 / 4;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hard-list {
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  padding: 1.5rem 0 2rem;
+}
+
+.hard-list .verify-rater,
+.hard-list .verify-progress,
+.hard-list .hard-save,
+.hard-status {
+  margin: 0 1.25rem;
+}
+
+.hard-list .verify-rater {
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--step--1);
+  gap: 0.3rem;
+}
+
+.hard-list input,
+.hard-answer textarea,
+.phrasing-check input,
+.audit-bar input {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  padding: 0.35rem 0.6rem;
+}
+
+.hard-list .verify-progress {
+  color: var(--faint);
+  font-size: var(--step--1);
+  margin-bottom: 0.5rem;
+}
+
+.hard-group {
+  padding-top: 0.6rem;
+}
+
+.hard-save {
+  margin-top: 1rem;
+}
+
+.hard-save:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.hard-status {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.hard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 1.75rem 2rem 3rem;
+}
+
+.hard-pitch {
+  max-width: 60rem;
+  min-height: 12rem;
+}
+
+.hard-hint {
+  position: static;
+}
+
+.hard-answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hard-answer textarea {
+  flex: 1 1 22rem;
+  resize: vertical;
+}
+
+.hard-answer textarea:disabled {
+  opacity: 0.5;
+}
+
+.hard-readings .family-name {
+  padding: 0;
+}
+
+.hard-readings ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hard-readings li {
+  color: var(--muted);
+  font-size: var(--step--1);
+  padding: 0.2rem 0;
+}
+
+/* ------------------------------------------------------- phrasing audits */
+
+.phrasing-audit {
+  color: var(--faint);
+  font-size: var(--step--1);
+  margin: 0.25rem 0 0;
+}
+
+.phrasing-check,
+.audit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.phrasing-check input {
+  flex: 1 1 10rem;
+}
+
+.phrasing-check button,
+.audit-bar button {
+  background: var(--panel-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: var(--step--1);
+  padding: 0.3rem 0.7rem;
+}
+
+.phrasing-check button:hover,
+.audit-bar button:hover {
+  color: var(--ink);
+}
+
+.audit-bar {
+  margin-top: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .hard {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .hard-list {
+    border-bottom: 1px solid var(--rule);
+    border-right: 0;
+    max-height: 40dvh;
+  }
+
+  .hard-main {
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
 /* Labels for the perspective view. Drawn as HTML over the canvas rather than
    as 3D text: text in a scene fights the camera, and this stays crisp. */
 .gl-labels {

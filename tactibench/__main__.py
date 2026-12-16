@@ -6,24 +6,19 @@ from .models import json_schema
 
 
 def refresh_coverage():
-    from .card import save as save_card
-    from .coverage import save
+    from .reports import refresh
 
-    save()
-    save_card()
-    print("coverage matrix and benchmark card updated")
+    if refresh():
+        print("coverage matrix, benchmark card and validation report updated")
 
 
 def validate(args):
-    from .coverage import stale
-
-    from .card import stale as card_stale
+    from .reports import stale
 
     report = check()
-    if not report.errors and stale(report):
-        report.error("results/coverage.json", "is out of date; run python -m tactibench coverage")
-    if not report.errors and card_stale(report):
-        report.error("results/benchmark_card.json", "is out of date; run python -m tactibench card")
+    if not report.errors:
+        for path in stale(report):
+            report.error(path, "is out of date; run python -m tactibench reports")
     for line in report.errors:
         print("error  ", line)
     for line in report.warnings:
@@ -165,6 +160,81 @@ def coverage(args):
     return 0
 
 
+def reports(args):
+    from .reports import refresh
+
+    if not refresh():
+        print("fix the validate errors first")
+        return 1
+    print("wrote results/coverage.json, coverage.csv, benchmark_card.json and validation_report.json")
+    return 0
+
+
+def hardset(args):
+    from .hardset import SET_FILE, draw
+
+    if SET_FILE.exists() and not args.again:
+        print("results/tier_c/hard_set.json already exists; it is drawn once. Use --again to redraw.")
+        return 1
+    payload = draw(per_group=args.per_group)
+    print(f"hard set {payload['set']}: {len(payload['cases'])} cases where rival readings disagree")
+    for group, n in payload["disagreements_found"].items():
+        print(f"  {group:18} {n:6} disagreements on dev")
+    refresh_coverage()
+    return 0
+
+
+def review(args):
+    import json
+
+    from pydantic import ValidationError
+
+    from .corpus import CORPUS
+    from .models import Entry
+
+    path = CORPUS / "entries" / f"{args.pattern}.json"
+    if not path.exists():
+        print(f"no entry {args.pattern}")
+        return 1
+    raw = json.loads(path.read_text())
+    reviewers = sorted(set(raw.get("review", {}).get("reviewers", [])) | {b.strip() for b in args.by if b.strip()})
+    if args.status in ("reviewed", "frozen") and len(reviewers) < 2:
+        print(f"{args.status} needs two reviewers (--by A --by B); has {len(reviewers)}")
+        return 1
+    v = raw["evidence"].get("verification")
+    if args.status == "frozen" and v and len(v.get("raters", [])) < 2:
+        print("its review clips need labels from two raters first (python -m tactibench agreement)")
+        return 1
+    raw["review"] = {**raw.get("review", {}), "status": args.status, "reviewers": reviewers}
+    try:
+        Entry.model_validate(raw)
+    except ValidationError as e:
+        print(f"can't mark {args.pattern} {args.status}:")
+        for err in e.errors():
+            for problem in err["msg"].removeprefix("Value error, ").split("; "):
+                print("  ", problem)
+        return 1
+    path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n")
+    print(f"{args.pattern} is now {args.status} (reviewers: {', '.join(reviewers)})")
+    refresh_coverage()
+    return 0
+
+
+def release(args):
+    from .release import ROOT, build, check
+
+    manifest, folder, zip_path = build(args.version, allow_dirty=args.dirty)
+    bad = check(folder)
+    if bad:
+        print("checksums don't match for:", ", ".join(bad))
+        return 1
+    c = manifest["counts"]
+    print(f"TactiBench {args.version} at {manifest['commit'][:7]}{' (with uncommitted changes)' if manifest['dirty'] else ''}")
+    print(f"  {len(manifest['files'])} files, {c['entries']} entries, {c['phrasings']} phrasings, {c['hard_set_cases']} hard set cases")
+    print(f"  {folder.relative_to(ROOT)}/ and {zip_path.relative_to(ROOT)} (checksums in manifest.json)")
+    return 0
+
+
 def card(args):
     from .card import OUT, save
 
@@ -215,6 +285,25 @@ def main():
 
     p = commands.add_parser("coverage", help="write the coverage matrix to results/coverage.json and .csv")
     p.set_defaults(run=coverage)
+
+    p = commands.add_parser("reports", help="rewrite the coverage matrix, benchmark card and validation report")
+    p.set_defaults(run=reports)
+
+    p = commands.add_parser("hardset", help="draw the Tier C hard set: cases where rival readings disagree")
+    p.add_argument("--per-group", type=int, default=6)
+    p.add_argument("--again", action="store_true", help="redraw even though a hard set exists")
+    p.set_defaults(run=hardset)
+
+    p = commands.add_parser("review", help="set an entry's review status (in_review, reviewed, frozen)")
+    p.add_argument("pattern")
+    p.add_argument("status", choices=["draft", "in_review", "reviewed", "frozen"])
+    p.add_argument("--by", action="append", default=[], help="a reviewer's name; repeat for each")
+    p.set_defaults(run=review)
+
+    p = commands.add_parser("release", help="bundle corpus, schema and results into release/ with a checksum manifest")
+    p.add_argument("--version", required=True, help="e.g. 0.1.0")
+    p.add_argument("--dirty", action="store_true", help="bundle even with uncommitted changes")
+    p.set_defaults(run=release)
 
     p = commands.add_parser("card", help="write the benchmark card to results/benchmark_card.json")
     p.set_defaults(run=card)

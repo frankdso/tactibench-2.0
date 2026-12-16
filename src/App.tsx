@@ -9,6 +9,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import Card from './Card'
+import HardSet from './HardSet'
+import Validation from './Validation'
 import Coverage from './Coverage'
 import ExportSvg from './ExportSvg'
 import Pitch from './Pitch'
@@ -17,6 +19,7 @@ import EditablePitch from './editor/EditablePitch'
 import SelectionInspector from './editor/SelectionInspector'
 import Toolbar from './editor/Toolbar'
 import { useEditor } from './editor/useEditor'
+import { post, savedName, saveName } from './api'
 import type { Tool } from './editor/tools'
 import type { Selection } from './editor/scene'
 import datasetRegistry from './data/datasets.json'
@@ -161,18 +164,40 @@ function Definition({
 function Phrasings({
   entry,
   sources,
+  onSaved,
 }: {
   entry: LoadedEntry
   sources: Record<string, Source>
+  onSaved: () => void
 }) {
   const registers = new Set(entry.phrasings.map((p) => p.source_register))
+  const audited = entry.phrasings.filter((p) => p.audit).length
+  const [auditing, setAuditing] = useState(false)
+  const [name, setName] = useState(savedName)
+  const [notes, setNotes] = useState<Record<number, string>>({})
+  const [status, setStatus] = useState('')
+
+  async function audit(index: number, same: boolean) {
+    if (!name.trim()) {
+      setStatus('Add your name first.')
+      return
+    }
+    saveName(name)
+    const reply = await post(`/api/entries/${entry.pattern_id}/audits`, {
+      checked_by: name,
+      audits: [{ index, text: entry.phrasings[index].text, same_meaning: same, notes: notes[index] ?? '' }],
+    })
+    setStatus(reply.ok ? `Saved: phrasing ${index + 1} ${same ? 'means the same' : 'means something different'}.` : reply.message)
+    if (reply.ok) onSaved()
+  }
+
   return (
     <Section
       title="Phrasings"
-      status={`${entry.phrasings.length} across ${registers.size} registers`}
+      status={`${entry.phrasings.length} across ${registers.size} registers · ${audited} audited`}
     >
       <div className="phrasings">
-        {entry.phrasings.map((phrasing) => (
+        {entry.phrasings.map((phrasing, i) => (
           <div className="phrasing" key={phrasing.text}>
             <span className="phrasing-register">
               {phrasing.source_register.replace(/_/g, ' ')}
@@ -181,9 +206,44 @@ function Phrasings({
               {phrasing.origin === 'written' && ' · written by us'}
             </span>
             <p className="phrasing-text">{phrasing.text}</p>
+            {phrasing.audit && (
+              <p className="phrasing-audit">
+                {phrasing.audit.same_meaning ? 'Same meaning' : 'Different meaning'}, checked by{' '}
+                {phrasing.audit.checked_by}
+                {phrasing.audit.notes ? `: ${phrasing.audit.notes}` : ''}
+              </p>
+            )}
+            {auditing && (
+              <div className="phrasing-check">
+                <input
+                  value={notes[i] ?? ''}
+                  onChange={(e) => setNotes({ ...notes, [i]: e.target.value })}
+                  placeholder="Note (optional)"
+                  aria-label={`Note on phrasing ${i + 1}`}
+                />
+                <button onClick={() => audit(i, true)}>Same meaning</button>
+                <button onClick={() => audit(i, false)}>Different</button>
+              </div>
+            )}
           </div>
         ))}
       </div>
+      <div className="audit-bar">
+        {auditing && (
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            aria-label="Your name"
+          />
+        )}
+        <button onClick={() => setAuditing(!auditing)}>{auditing ? 'Done auditing' : 'Audit phrasings'}</button>
+      </div>
+      {auditing && (
+        <p className="note">
+          Does each phrasing say exactly what the definition says: same roles, same thresholds, nothing added? {status}
+        </p>
+      )}
     </Section>
   )
 }
@@ -466,7 +526,7 @@ export default function App() {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null)
   const [editorDirty, setEditorDirty] = useState(false)
   const [view, setView] = useState<'perspective' | 'plan' | 'edit'>('perspective')
-  const [page, setPage] = useState<'catalogue' | 'coverage' | 'card'>('catalogue')
+  const [page, setPage] = useState<'catalogue' | 'coverage' | 'card' | 'validation' | 'hardset'>('catalogue')
 
   /**
    * Ask before throwing away unsaved work.
@@ -567,6 +627,8 @@ export default function App() {
             {(
               [
                 ['coverage', 'Coverage'],
+                ['validation', 'Validation'],
+                ['hardset', 'Hard set'],
                 ['card', 'Benchmark card'],
               ] as const
             ).map(([target, label]) => (
@@ -614,6 +676,10 @@ export default function App() {
 
       {page === 'card' ? (
         <Card />
+      ) : page === 'validation' ? (
+        <Validation />
+      ) : page === 'hardset' ? (
+        <HardSet />
       ) : page === 'coverage' ? (
         <Coverage
           onOpen={(id) => {
@@ -652,7 +718,7 @@ export default function App() {
 
       <aside className="inspector">
         <Definition entry={entry} onHoverRole={setHoveredRole} />
-        <Phrasings entry={entry} sources={sources} />
+        <Phrasings key={entry.pattern_id} entry={entry} sources={sources} onSaved={refresh} />
         <Query entry={entry} />
         <Evidence entry={entry} />
         <Links entry={entry} group={groupMembers} onSelect={setSelectedId} />

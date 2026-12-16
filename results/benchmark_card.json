@@ -634,7 +634,10 @@
             0.124
           ]
         ]
-      }
+      },
+      "paragraphs": [
+        "Hard set e3342f5cee6f: 48 moments where the readings disagree, 6 per idea, drawn once with seed 2026. A reviewer says whether each is an instance of the idea before seeing what each reading said; 'depends' marks a boundary case. None ruled on yet."
+      ]
     },
     {
       "id": "limits",
@@ -706,12 +709,20 @@
             "score the human review labels in results/tier_b/labels/"
           ],
           [
-            "python -m tactibench coverage",
-            "rewrite the coverage matrix"
+            "python -m tactibench hardset",
+            "draw the Tier C hard set once (seed 2026); reviewers rule on it in the app"
           ],
           [
-            "python -m tactibench card",
-            "rewrite this card"
+            "python -m tactibench review <id> reviewed --by A --by B",
+            "mark an entry reviewed or frozen once its checks pass"
+          ],
+          [
+            "python -m tactibench reports",
+            "rewrite the coverage matrix, this card and the validation report"
+          ],
+          [
+            "python -m tactibench release --version 0.1.0",
+            "bundle corpus, schema and results with a checksum manifest"
           ],
           [
             "python -m tactibench serve",

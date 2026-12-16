@@ -108,9 +108,26 @@ async function loadBundled(): Promise<Corpus> {
   }
 }
 
-/** Read the corpus. Saving is not wired up, so there are no shas to track. */
+/** The corpus as it is on disk now, when `python -m tactibench serve` is running. */
+async function loadLive(): Promise<Corpus | null> {
+  try {
+    const [e, s] = await Promise.all([fetch('/api/entries?full=1'), fetch('/api/sources')])
+    if (!e.ok || !s.ok) return null
+    const entries = ((await e.json()).entries as TactiBenchEntry[]).map(normalise)
+    const sources = (await s.json()).sources as Source[]
+    return {
+      entries: entries.sort(byFamilyThenId),
+      sources: Object.fromEntries(sources.map((src) => [src.source_id, src])),
+      sketchShas: {},
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Read the corpus: live from the API if it's running (so saved audits show at once), else the bundled copy. */
 export async function loadCorpus(): Promise<Corpus> {
-  return loadBundled()
+  return (await loadLive()) ?? loadBundled()
 }
 
 /**

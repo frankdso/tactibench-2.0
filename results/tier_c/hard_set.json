@@ -1,0 +1,660 @@
+{
+  "set": "e3342f5cee6f",
+  "split": "dev",
+  "seed": 2026,
+  "per_group": 6,
+  "cases": [
+    {
+      "case": "progressive_pass_1",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857263,
+      "event_id": "4dd9fc22-64de-4a68-9558-c5cdf6db33e8",
+      "period": 1,
+      "clock": "00:45:04",
+      "readings": {
+        "progressive_pass_opta": true,
+        "progressive_pass_wyscout": false
+      }
+    },
+    {
+      "case": "progressive_pass_2",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857264,
+      "event_id": "e9611ea1-a3da-4770-96bb-ebba56703658",
+      "period": 2,
+      "clock": "00:00:52",
+      "readings": {
+        "progressive_pass_opta": true,
+        "progressive_pass_wyscout": false
+      }
+    },
+    {
+      "case": "progressive_pass_3",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857268,
+      "event_id": "853dcd73-da35-44c9-a179-0a0597edcd9b",
+      "period": 1,
+      "clock": "00:23:32",
+      "readings": {
+        "progressive_pass_opta": false,
+        "progressive_pass_wyscout": true
+      }
+    },
+    {
+      "case": "progressive_pass_4",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857275,
+      "event_id": "1f978554-6194-4067-b11b-e58dcf6dbfb1",
+      "period": 1,
+      "clock": "00:10:33",
+      "readings": {
+        "progressive_pass_opta": false,
+        "progressive_pass_wyscout": true
+      }
+    },
+    {
+      "case": "progressive_pass_5",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857288,
+      "event_id": "735773fd-b920-4a5f-9595-547888f9289f",
+      "period": 1,
+      "clock": "00:34:25",
+      "readings": {
+        "progressive_pass_opta": false,
+        "progressive_pass_wyscout": true
+      }
+    },
+    {
+      "case": "progressive_pass_6",
+      "group": "progressive_pass",
+      "question": "Is this a progressive pass?",
+      "match_id": 3857299,
+      "event_id": "e4030cd7-5aa5-416b-bcff-9e7cabde5cad",
+      "period": 1,
+      "clock": "00:49:28",
+      "readings": {
+        "progressive_pass_opta": true,
+        "progressive_pass_wyscout": false
+      }
+    },
+    {
+      "case": "cross_1",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857271,
+      "event_id": "5a13358b-0f01-4210-9a39-f55cfad76bc6",
+      "period": 2,
+      "clock": "00:54:00",
+      "readings": {
+        "cross_sb": true,
+        "cross_wyscout": false,
+        "cross_event_based": false
+      }
+    },
+    {
+      "case": "cross_2",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857283,
+      "event_id": "ce1776b1-3a11-4fd6-b080-2b1c07f99f6d",
+      "period": 1,
+      "clock": "00:15:49",
+      "readings": {
+        "cross_sb": true,
+        "cross_wyscout": false,
+        "cross_event_based": false
+      }
+    },
+    {
+      "case": "cross_3",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857291,
+      "event_id": "b8fcb61b-f4e4-4c8b-badc-b42e94b0b394",
+      "period": 2,
+      "clock": "00:20:14",
+      "readings": {
+        "cross_sb": false,
+        "cross_wyscout": true,
+        "cross_event_based": true
+      }
+    },
+    {
+      "case": "cross_4",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857297,
+      "event_id": "41dd0828-94e7-416b-bf82-68cdb14a4404",
+      "period": 1,
+      "clock": "00:38:52",
+      "readings": {
+        "cross_sb": false,
+        "cross_wyscout": true,
+        "cross_event_based": false
+      }
+    },
+    {
+      "case": "cross_5",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857299,
+      "event_id": "7a018d1f-2a79-4e25-9b17-625817cb8cad",
+      "period": 2,
+      "clock": "00:04:00",
+      "readings": {
+        "cross_sb": false,
+        "cross_wyscout": true,
+        "cross_event_based": true
+      }
+    },
+    {
+      "case": "cross_6",
+      "group": "cross",
+      "question": "Is this a cross?",
+      "match_id": 3857300,
+      "event_id": "68354e03-9445-448f-b374-fd2f05a625fd",
+      "period": 1,
+      "clock": "00:46:00",
+      "readings": {
+        "cross_sb": true,
+        "cross_wyscout": true,
+        "cross_event_based": false
+      }
+    },
+    {
+      "case": "cutback_1",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857254,
+      "event_id": "a429104b-fcb1-4011-a3a8-2a1b45360af5",
+      "period": 1,
+      "clock": "00:14:52",
+      "readings": {
+        "cutback_sb": false,
+        "cutback_opta": true
+      }
+    },
+    {
+      "case": "cutback_2",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857257,
+      "event_id": "eae27fc2-bd04-4ef5-97b5-114491a06d2e",
+      "period": 2,
+      "clock": "00:01:07",
+      "readings": {
+        "cutback_sb": false,
+        "cutback_opta": true
+      }
+    },
+    {
+      "case": "cutback_3",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857260,
+      "event_id": "c0fef48e-9fc4-4572-9f6e-160f1b7f9a21",
+      "period": 2,
+      "clock": "00:48:04",
+      "readings": {
+        "cutback_sb": true,
+        "cutback_opta": false
+      }
+    },
+    {
+      "case": "cutback_4",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857263,
+      "event_id": "71f3c83b-1c9b-4295-8875-1a9c38339b7f",
+      "period": 1,
+      "clock": "00:45:06",
+      "readings": {
+        "cutback_sb": true,
+        "cutback_opta": false
+      }
+    },
+    {
+      "case": "cutback_5",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857269,
+      "event_id": "55d4ae76-8519-49b7-9cd3-49fe2ddb397a",
+      "period": 1,
+      "clock": "00:25:04",
+      "readings": {
+        "cutback_sb": false,
+        "cutback_opta": true
+      }
+    },
+    {
+      "case": "cutback_6",
+      "group": "cutback",
+      "question": "Is this a cutback?",
+      "match_id": 3857299,
+      "event_id": "eec1abfb-c72a-4b77-b640-85ab8ebaaf14",
+      "period": 1,
+      "clock": "00:03:48",
+      "readings": {
+        "cutback_sb": true,
+        "cutback_opta": false
+      }
+    },
+    {
+      "case": "through_ball_1",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857258,
+      "event_id": "71c08ca5-6410-469d-be1a-70962cedb2b6",
+      "period": 1,
+      "clock": "00:09:07",
+      "readings": {
+        "through_ball": true,
+        "through_ball_opta": true,
+        "through_pass_wyscout": false
+      }
+    },
+    {
+      "case": "through_ball_2",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857269,
+      "event_id": "ac8d54d0-40b0-42c1-ade8-b43111a00cf2",
+      "period": 2,
+      "clock": "00:08:28",
+      "readings": {
+        "through_ball": false,
+        "through_ball_opta": true,
+        "through_pass_wyscout": true
+      }
+    },
+    {
+      "case": "through_ball_3",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857271,
+      "event_id": "bc0b48d1-55bc-4d2c-9c75-54de6aa3cbb6",
+      "period": 2,
+      "clock": "00:02:13",
+      "readings": {
+        "through_ball": false,
+        "through_ball_opta": false,
+        "through_pass_wyscout": true
+      }
+    },
+    {
+      "case": "through_ball_4",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857286,
+      "event_id": "4bbb2c65-22f5-4f53-80c1-3ae7dd481a5c",
+      "period": 1,
+      "clock": "00:30:36",
+      "readings": {
+        "through_ball": true,
+        "through_ball_opta": false,
+        "through_pass_wyscout": false
+      }
+    },
+    {
+      "case": "through_ball_5",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857293,
+      "event_id": "b35f4f73-14b9-4b80-be64-7817444e87c6",
+      "period": 2,
+      "clock": "00:38:58",
+      "readings": {
+        "through_ball": false,
+        "through_ball_opta": true,
+        "through_pass_wyscout": false
+      }
+    },
+    {
+      "case": "through_ball_6",
+      "group": "through_ball",
+      "question": "Is this a through ball?",
+      "match_id": 3857297,
+      "event_id": "1c451129-032e-4c29-83cb-e9805d383837",
+      "period": 2,
+      "clock": "00:47:19",
+      "readings": {
+        "through_ball": true,
+        "through_ball_opta": false,
+        "through_pass_wyscout": true
+      }
+    },
+    {
+      "case": "high_regain_1",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857268,
+      "event_id": "8a2b511e-568a-4438-b365-6b7fcd7725eb",
+      "period": 1,
+      "clock": "00:12:38",
+      "readings": {
+        "high_turnover_opta": true,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "high_regain_2",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857280,
+      "event_id": "b8f2aa5d-0379-4bac-9533-84fae261e5d8",
+      "period": 2,
+      "clock": "00:03:52",
+      "readings": {
+        "high_turnover_opta": false,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "high_regain_3",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857283,
+      "event_id": "7a90f308-2f9f-481d-be6f-263f99e072bb",
+      "period": 1,
+      "clock": "00:39:22",
+      "readings": {
+        "high_turnover_opta": false,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "high_regain_4",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857284,
+      "event_id": "9787c160-92e2-40c2-a134-5c1afa4d5ce4",
+      "period": 2,
+      "clock": "00:19:09",
+      "readings": {
+        "high_turnover_opta": false,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "high_regain_5",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857288,
+      "event_id": "30f20606-e378-4aa6-9a1c-a7d3ed149688",
+      "period": 1,
+      "clock": "00:13:44",
+      "readings": {
+        "high_turnover_opta": true,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "high_regain_6",
+      "group": "high_regain",
+      "question": "Is this a high regain (ball won high up the pitch)?",
+      "match_id": 3857297,
+      "event_id": "39dcb584-bd1b-4b00-9ad9-0237b7887eeb",
+      "period": 2,
+      "clock": "00:33:26",
+      "readings": {
+        "high_turnover_opta": false,
+        "high_turnover_opta (goal-line reading)": true,
+        "high_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "recovery_1",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857257,
+      "event_id": "1de1210b-483b-4c4f-818e-36b090d1a617",
+      "period": 1,
+      "clock": "00:41:25",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "recovery_2",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857258,
+      "event_id": "f935e79f-b733-41ad-ae7b-a4b5c045c4e5",
+      "period": 1,
+      "clock": "00:19:50",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "recovery_3",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857273,
+      "event_id": "894ca2b2-3d9b-4476-a970-5fd511acaccf",
+      "period": 2,
+      "clock": "00:21:14",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "recovery_4",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857286,
+      "event_id": "5f3319a3-ede6-41fe-9f99-921b1878b3c2",
+      "period": 2,
+      "clock": "00:45:42",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "recovery_5",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857290,
+      "event_id": "61e7edb6-0802-45f4-b074-965c16d28cf7",
+      "period": 1,
+      "clock": "00:44:09",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "recovery_6",
+      "group": "recovery",
+      "question": "Is this a ball recovery?",
+      "match_id": 3857295,
+      "event_id": "26109bd6-33ca-4260-ab81-eba8ba9b15a5",
+      "period": 2,
+      "clock": "00:37:57",
+      "readings": {
+        "ball_recovery_opta": false,
+        "ball_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "counterattack_1",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857260,
+      "event_id": "c8a1afdb-a467-4fd5-a646-5b6b9655803b",
+      "period": 2,
+      "clock": "00:15:41",
+      "readings": {
+        "counterattack_sb": false,
+        "counterattack_fifa": true
+      }
+    },
+    {
+      "case": "counterattack_2",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857268,
+      "event_id": "01953481-b0c3-48e6-928a-103ea4bce89e",
+      "period": 1,
+      "clock": "00:48:02",
+      "readings": {
+        "counterattack_sb": false,
+        "counterattack_fifa": true
+      }
+    },
+    {
+      "case": "counterattack_3",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857280,
+      "event_id": "dc73a0f3-5005-4f4e-88e5-23ab4b544a80",
+      "period": 2,
+      "clock": "00:20:18",
+      "readings": {
+        "counterattack_sb": true,
+        "counterattack_fifa": false
+      }
+    },
+    {
+      "case": "counterattack_4",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857281,
+      "event_id": "1d77652e-7ce8-4c75-b57f-993212ecc07d",
+      "period": 1,
+      "clock": "00:46:18",
+      "readings": {
+        "counterattack_sb": false,
+        "counterattack_fifa": true
+      }
+    },
+    {
+      "case": "counterattack_5",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857281,
+      "event_id": "bff29031-422e-4994-8970-56cde91bd9fc",
+      "period": 2,
+      "clock": "00:15:55",
+      "readings": {
+        "counterattack_sb": true,
+        "counterattack_fifa": false
+      }
+    },
+    {
+      "case": "counterattack_6",
+      "group": "counterattack",
+      "question": "Is this possession a counter-attack?",
+      "match_id": 3857293,
+      "event_id": "cce2c8f7-eb46-48d8-9a69-daf1f11bd683",
+      "period": 2,
+      "clock": "00:50:46",
+      "readings": {
+        "counterattack_sb": true,
+        "counterattack_fifa": false
+      }
+    },
+    {
+      "case": "counterpress_1",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857255,
+      "event_id": "ad650a23-1613-45af-ba01-7c3f152159e9",
+      "period": 2,
+      "clock": "00:18:03",
+      "readings": {
+        "counterpress": true,
+        "counterpress_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "counterpress_2",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857259,
+      "event_id": "f6cda340-157d-4a2b-9341-a38c59b1495e",
+      "period": 1,
+      "clock": "00:06:16",
+      "readings": {
+        "counterpress": false,
+        "counterpress_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "counterpress_3",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857276,
+      "event_id": "2489e632-b85c-445f-a651-a41726b5da89",
+      "period": 2,
+      "clock": "00:34:36",
+      "readings": {
+        "counterpress": true,
+        "counterpress_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "counterpress_4",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857277,
+      "event_id": "947118bc-1a58-4b5a-b5cf-c4c8ae5fdace",
+      "period": 2,
+      "clock": "00:49:21",
+      "readings": {
+        "counterpress": false,
+        "counterpress_recovery_wyscout": true
+      }
+    },
+    {
+      "case": "counterpress_5",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857279,
+      "event_id": "d4e66c04-8f0c-4469-9a15-4b5f3374b3cb",
+      "period": 2,
+      "clock": "00:14:02",
+      "readings": {
+        "counterpress": true,
+        "counterpress_recovery_wyscout": false
+      }
+    },
+    {
+      "case": "counterpress_6",
+      "group": "counterpress",
+      "question": "Did the team that lost the ball counterpress?",
+      "match_id": 3857284,
+      "event_id": "89dd675b-6498-4095-80c8-bae1c544bc9b",
+      "period": 2,
+      "clock": "00:50:27",
+      "readings": {
+        "counterpress": false,
+        "counterpress_recovery_wyscout": true
+      }
+    }
+  ],
+  "disagreements_found": {
+    "progressive_pass": 6355,
+    "cross": 1414,
+    "cutback": 141,
+    "through_ball": 4800,
+    "high_regain": 135,
+    "recovery": 1720,
+    "counterattack": 554,
+    "counterpress": 2019
+  }
+}

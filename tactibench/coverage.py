@@ -200,8 +200,8 @@ def render(matrix):
     return json.dumps(matrix, indent=2, ensure_ascii=False) + "\n", to_csv(matrix)
 
 
-def save():
-    as_json, as_csv = render(build())
+def save(report=None):
+    as_json, as_csv = render(build(report))
     JSON_FILE.write_text(as_json)
     CSV_FILE.write_text(as_csv)
     return json.loads(as_json)

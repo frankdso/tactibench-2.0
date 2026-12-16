@@ -86,7 +86,7 @@ def test_needs_two_registers():
 
 def test_reviewed_entry_needs_audited_phrasings():
     data = entry(review__status="reviewed", review__reviewers=["francis"])
-    fails(data, "not audited")
+    fails(data, "isn't audited")
 
     for p in data["phrasings"]:
         if p.get("origin") != "cited":

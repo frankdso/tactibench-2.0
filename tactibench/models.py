@@ -343,9 +343,10 @@ class Entry(Strict):
         if self.review.status in ("reviewed", "frozen"):
             if not self.review.reviewers:
                 problems.append(f"{self.review.status} needs reviewers")
-            for p in self.phrasings:
+            for i, p in enumerate(self.phrasings, 1):
                 if p.origin != "cited" and not (p.audit and p.audit.same_meaning):
-                    problems.append(f"phrasing not audited against the definition: {p.text!r}")
+                    problems.append(f"phrasing {i} ({p.source_register}) isn't audited as meaning the same as "
+                                    f"the definition")
         if self.review.status == "frozen" and self.query.status == "unresolved_syntax":
             problems.append("can't freeze an entry with unresolved query syntax")
 

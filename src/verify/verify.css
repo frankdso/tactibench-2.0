@@ -220,3 +220,14 @@
     padding: 1rem;
   }
 }
+
+.verify-export-quiet {
+  background: none;
+  color: var(--muted);
+}
+
+.verify-sent {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin: 0;
+}

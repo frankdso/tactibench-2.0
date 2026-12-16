@@ -100,8 +100,10 @@ REPRODUCE = [
     ["python -m tactibench count", "Tier B event rule counts on dev"],
     ["python -m tactibench compare", "Tier C rival readings side by side on dev"],
     ["python -m tactibench agreement", "score the human review labels in results/tier_b/labels/"],
-    ["python -m tactibench coverage", "rewrite the coverage matrix"],
-    ["python -m tactibench card", "rewrite this card"],
+    ["python -m tactibench hardset", "draw the Tier C hard set once (seed 2026); reviewers rule on it in the app"],
+    ["python -m tactibench review <id> reviewed --by A --by B", "mark an entry reviewed or frozen once its checks pass"],
+    ["python -m tactibench reports", "rewrite the coverage matrix, this card and the validation report"],
+    ["python -m tactibench release --version 0.1.0", "bundle corpus, schema and results with a checksum manifest"],
     ["python -m tactibench serve", "JSON API over entries, evidence, coverage, review records and this card"],
     ["pnpm install && pnpm dev", "the catalogue, sketch editor, coverage page and this card in a browser"],
 ]
@@ -148,6 +150,18 @@ def tier_b_tracking(entries):
             for p, c in sorted(sample["counts"].items())]
     return sample, {"columns": ["Entry", "Hits found", "Near-misses found", "Hits sampled", "Near-misses sampled"],
                     "rows": rows}
+
+
+def hard_set_note():
+    from .hardset import RULINGS, SET_FILE, score
+
+    if not SET_FILE.exists():
+        return None
+    h = score(RULINGS)
+    return [f"Hard set {h['set']}: {h['cases']} moments where the readings disagree, {h['cases'] // len(h['groups'])} "
+            f"per idea, drawn once with seed {h['seed']}. A reviewer says whether each is an instance of the idea "
+            "before seeing what each reading said; 'depends' marks a boundary case. "
+            + (f"Ruled on so far: {h['ruled']} of {h['cases']}." if h["ruled"] else "None ruled on yet.")]
 
 
 def tier_c_table():
@@ -267,7 +281,7 @@ def build(report=None):
                 f"Sample {sample['sample']}. Labelled so far: 0 of {t['review_clips']} clips."
                 if not any(r["raters"] for r in rows) else
                 f"Sample {sample['sample']}. See results/tier_b/report.json for the scored labels."]),
-            section("tier_c", "Tier C overlaps (dev)", table=tier_c_table()),
+            section("tier_c", "Tier C overlaps (dev)", table=tier_c_table(), paragraphs=hard_set_note()),
             section("limits", "What it can't tell you", lists=[{"title": None, "items": [
                 line.format(**numbers) for line in LIMITATIONS]}]),
             section("ethics", "Licences and people in the data", lists=[{"title": None, "items": ETHICS}]),
