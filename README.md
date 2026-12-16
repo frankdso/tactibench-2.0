@@ -6,6 +6,8 @@ The idea is pretty simple. Football people use the same words for different thin
 
 Then, wherever the data let us, we ran the queries on real matches to see what they actually find.
 
+You can try it without installing anything at https://tactibench-20.vercel.app.
+
 ## How we checked them
 
 Not every tactic can be checked the same way, so each entry sits in one of three tiers.
@@ -64,6 +66,12 @@ python -m tactibench reports
 `run` scores the Tier A rules on the group stage and downloads StatsBomb's data the first time. The held-out games are protected: `run` won't touch the knockouts or Euro 2020 unless you pass `--final`, and even then it only runs each rule on them once. `count` counts the Tier B event rules, and `track` does the same for the tracking ones. `compare` runs the Tier C rivals side by side. Finally, `reports` rewrites the coverage table, the card and the validation report from whatever is in the corpus now.
 
 When you want to bundle a release, `python -m tactibench release --version 0.2.0` does it, with a checksum for every file. The tests run with `pytest` for the Python side and `pnpm test` for the app.
+
+## The API
+
+If you'd rather get at the data than click around, there's a small read-only API. It's live at https://tactibench-20.vercel.app/api, and you can run your own copy with `python -m tactibench serve` (that one is on http://localhost:8000/api).
+
+Going to `/api` lists everything it can do. The useful bits are `/api/entries` for the whole catalogue (you can filter it, like `/api/entries?tier=A` or `?q=press`), `/api/entries/{id}` for one entry, and `/api/entries/{id}/evidence` for an entry's evidence along with the results files behind it. There's also `/api/sources`, `/api/coverage`, `/api/card`, and `/api/results/...` for any file in `results/`. It only reads. Nothing can be changed through it.
 
 ## About the data
 
