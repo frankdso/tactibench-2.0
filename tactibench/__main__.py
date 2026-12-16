@@ -5,8 +5,19 @@ from .corpus import ROOT, check, summary
 from .models import json_schema
 
 
+def refresh_coverage():
+    from .coverage import save
+
+    save()
+    print("coverage matrix updated")
+
+
 def validate(args):
+    from .coverage import stale
+
     report = check()
+    if not report.errors and stale(report):
+        report.error("results/coverage.json", "is out of date; run python -m tactibench coverage")
     for line in report.errors:
         print("error  ", line)
     for line in report.warnings:
@@ -51,6 +62,8 @@ def run(args):
         save(r)
         if args.final:
             record(r)
+    if args.final:
+        refresh_coverage()
     return 0
 
 
@@ -61,6 +74,7 @@ def sample(args):
     if args.refresh:
         from .verify import refresh
         print("definitions re-embedded; sample is now", refresh())
+        refresh_coverage()
         return 0
     if (OUT / "sample.json").exists() and not args.again:
         print("results/tier_b/sample.json already exists; the sample is drawn once. Use --again to redraw.")
@@ -71,6 +85,7 @@ def sample(args):
         print(f"{pattern:20} {c['hits']:6} {c['near_misses']:6}")
     record_sample(counts, chosen)
     print(f"{len(chosen)} clips written to public/verify/clips.json; label them at /verify.html")
+    refresh_coverage()
     return 0
 
 
@@ -92,6 +107,7 @@ def agreement(args):
               f"{row['kappa'] if row['kappa'] is not None else '-':>6}")
     print("overall kappa:", report.get("kappa"))
     record_agreement(report)
+    refresh_coverage()
     return 0
 
 
@@ -109,6 +125,7 @@ def compare(args):
                   f"jaccard {pair['jaccard']}, kappa {pair['kappa']}")
     record(report, path)
     print(f"\nwrote {path.relative_to(ROOT)} and the overlaps into the entries")
+    refresh_coverage()
     return 0
 
 
@@ -122,6 +139,23 @@ def count(args):
         print(f"{pattern:22} {row['hits']:6} {row['per_match']:10}  ({row['unit']})")
     record(report, path)
     print(f"\nwrote {path.relative_to(ROOT)} and the counts into the entries")
+    refresh_coverage()
+    return 0
+
+
+def coverage(args):
+    from .coverage import CSV_FILE, JSON_FILE, save
+
+    matrix = save()
+    t = matrix["totals"]
+    print(f"{'tier':5} " + " ".join(f"{a:>16}" for a in ("provider_labels", "events", "tracking", "none")))
+    for tier, row in t["tier_by_availability"].items():
+        print(f"{tier:5} " + " ".join(f"{row.get(a, 0):16}" for a in ("provider_labels", "events", "tracking", "none")))
+    print()
+    print("query status:", ", ".join(f"{k} {v}" for k, v in t["query_status"].items()))
+    print("evidence:", ", ".join(f"{k} {v}" for k, v in t["evidence"].items()))
+    print(f"phrasings: {t['phrasings']} ({t['phrasings_cited']} cited, {t['phrasings_audited']} audited)")
+    print(f"\nwrote {JSON_FILE.relative_to(ROOT)} and {CSV_FILE.relative_to(ROOT)}")
     return 0
 
 
@@ -163,6 +197,9 @@ def main():
     p = commands.add_parser("count", help="run the Tier B event rules and count their hits")
     p.add_argument("--split", default="dev", choices=["dev"])
     p.set_defaults(run=count)
+
+    p = commands.add_parser("coverage", help="write the coverage matrix to results/coverage.json and .csv")
+    p.set_defaults(run=coverage)
 
     p = commands.add_parser("serve", help="run the JSON API over entries, evidence and review records")
     p.add_argument("--host", default="127.0.0.1")

@@ -109,6 +109,19 @@ def source(sid):
     return read(CORPUS / "sources" / f"{sid}.json")
 
 
+def coverage(query):
+    from .coverage import JSON_FILE
+
+    matrix = read(JSON_FILE)
+    rows = matrix["rows"]
+    for key in ("tier", "family", "availability", "query_status", "evaluator", "conflict_group"):
+        if key in query:
+            rows = [r for r in rows if str(r[key]) == query[key]]
+    if "evidence" in query:
+        rows = [r for r in rows if query["evidence"] in r["evidence"]]
+    return {**matrix, "count": len(rows), "rows": rows}
+
+
 def scores(labels):
     try:
         return verify.score(labels=labels, save=False)
@@ -208,6 +221,7 @@ ROUTES = [
     ("GET", r"/api/sources", lambda q: sources()),
     ("GET", r"/api/sources/([^/]+)", lambda q, sid: source(sid)),
     ("GET", r"/api/results/(.+)", lambda q, rel: result_file(f"results/{rel}")),
+    ("GET", r"/api/coverage", coverage),
     ("GET", r"/api/review", lambda q: review()),
     ("GET", r"/api/review/clips", clips),
     ("GET", r"/api/review/clips/([^/]+)", lambda q, cid: clip(cid)),
@@ -225,6 +239,7 @@ INDEX = {
         "GET /api/sources": "every source",
         "GET /api/sources/{id}": "one source",
         "GET /api/results/{path}": "any file under results/, e.g. through_ball.dev.json",
+        "GET /api/coverage": "the coverage matrix; filter rows with ?tier= &family= &availability= &query_status= &evaluator= &evidence=",
         "GET /api/review": "the Tier B review sample, who has labelled it and the current scores",
         "GET /api/review/clips": "the sampled clips without positions; filter with ?pattern= &kind= &match=",
         "GET /api/review/clips/{clip}": "one clip with positions and the definition raters see",

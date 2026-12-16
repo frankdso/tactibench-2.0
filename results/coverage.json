@@ -1,0 +1,2831 @@
+{
+  "splits": {
+    "dev": "WC 2022 group stage",
+    "test": "WC 2022 knockouts",
+    "euro2020": "Euro 2020"
+  },
+  "columns": {
+    "pattern_id": "entry id",
+    "title": "title",
+    "family": "pattern family",
+    "conflict_group": "entries that read the same idea differently share a group (smallest id in it)",
+    "tier": "A provider flag to score against, B our rule with counts or review clips, C competing readings compared",
+    "availability": "what the entry says can represent it: provider_labels, events, tracking or none",
+    "source_kinds": "kinds of source the definition cites",
+    "sources": "sources the definition cites",
+    "provider_definition": "the definition cites a provider's own spec",
+    "own_thresholds": "uses thresholds we chose (tactibench_operational)",
+    "primitives": "raw data the query reads: event, tracking",
+    "needs_360": "needs StatsBomb 360 freeze frames",
+    "datasets": "datasets named in the evidence",
+    "provider_flag": "the provider flag a Tier A rule is scored against",
+    "query_status": "executed, specification_reviewed or unresolved_syntax",
+    "evaluator": "which handwritten evaluator runs it, if any",
+    "evaluated_on": "splits or matches it has been run on",
+    "evidence": "what that run produced",
+    "held_out": "Tier A precision / recall on held-out splits",
+    "hits": "Tier B event hits on dev",
+    "review_clips": "Tier B tracking clips sampled for human review (hits + near-misses)",
+    "raters": "people who have labelled its clips",
+    "overlaps_with": "rival readings it is compared with (Tier C)",
+    "phrasings": "phrasings",
+    "phrasings_cited": "phrasings quoted from a source",
+    "phrasings_audited": "phrasings checked for same meaning",
+    "review_status": "draft, in_review, reviewed or frozen",
+    "gap": "what stops it being run, for entries that haven't been"
+  },
+  "totals": {
+    "entries": 60,
+    "tier_by_availability": {
+      "A": {
+        "provider_labels": 8
+      },
+      "B": {
+        "events": 14,
+        "tracking": 14
+      },
+      "C": {
+        "events": 17,
+        "none": 1,
+        "provider_labels": 1,
+        "tracking": 5
+      }
+    },
+    "family_by_tier": {
+      "other": {
+        "A": 1,
+        "B": 6,
+        "C": 4
+      },
+      "passing_combination": {
+        "A": 5,
+        "B": 6,
+        "C": 11
+      },
+      "pressing": {
+        "A": 1,
+        "B": 5,
+        "C": 3
+      },
+      "spatial_run": {
+        "B": 7,
+        "C": 2
+      },
+      "transition": {
+        "A": 1,
+        "B": 4,
+        "C": 4
+      }
+    },
+    "query_status": {
+      "executed": 49,
+      "unresolved_syntax": 11
+    },
+    "evaluator": {
+      "contested": 13,
+      "detectors": 8,
+      "event_rules": 14,
+      "none": 11,
+      "tracking_detectors": 14
+    },
+    "primitives": {
+      "event": 42,
+      "tracking": 17
+    },
+    "needs_360": {
+      "false": 57,
+      "true": 3
+    },
+    "source_kinds": {
+      "academic": 20,
+      "coaching": 1,
+      "internal": 36,
+      "provider_spec": 35
+    },
+    "provider_definition": {
+      "false": 25,
+      "true": 35
+    },
+    "own_thresholds": {
+      "false": 24,
+      "true": 36
+    },
+    "evidence": {
+      "held-out scores": 8,
+      "hit counts": 14,
+      "none": 11,
+      "overlap with rivals": 18,
+      "review clips, unlabelled": 14
+    },
+    "conflict_groups": 12,
+    "in_a_conflict_group": 32,
+    "review_status": {
+      "draft": 60
+    },
+    "phrasings": 190,
+    "phrasings_cited": 6,
+    "phrasings_audited": 0,
+    "review_clips": 98
+  },
+  "rows": [
+    {
+      "pattern_id": "ball_recovery_opta",
+      "title": "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
+      "family": "other",
+      "conflict_group": "ball_recovery_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "ball_recovery_wyscout"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "ball_recovery_wyscout",
+      "title": "Recovery (Wyscout)",
+      "family": "other",
+      "conflict_group": "ball_recovery_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "ball_recovery_opta"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "big_chance_opta",
+      "title": "Big chance (Opta)",
+      "family": "other",
+      "conflict_group": "big_chance_opta",
+      "tier": "C",
+      "availability": "none",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [],
+      "needs_360": false,
+      "datasets": [],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "When there is no shot, which moment is the chance attached to (e.g. the last touch before a missed tap-in)?"
+    },
+    {
+      "pattern_id": "big_chance_xg",
+      "title": "Big chance by xG threshold",
+      "family": "other",
+      "conflict_group": "big_chance_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "Is 0.3 the right cut-off, and should it be calibrated against Opta big-chance counts where both exist?"
+    },
+    {
+      "pattern_id": "check_to_ball",
+      "title": "Front-three player comes short",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "counterattack_fifa",
+      "title": "Counter-attack (FIFA description, 10 s / four-pass reading)",
+      "family": "transition",
+      "conflict_group": "counterattack_fifa",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "coaching",
+        "internal"
+      ],
+      "sources": [
+        "fifa_counter_attack",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "counterattack_sb"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "counterattack_sb",
+      "title": "Counterattack (StatsBomb)",
+      "family": "transition",
+      "conflict_group": "counterattack_fifa",
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "From Counter",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "dev (48 matches)",
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores",
+        "overlap with rivals"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.295,
+          "recall": 0.878
+        },
+        "euro2020": {
+          "precision": 0.348,
+          "recall": 0.817
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "counterattack_fifa"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "counterattack_wyscout",
+      "title": "Counterattack (Wyscout)",
+      "family": "transition",
+      "conflict_group": "counterattack_fifa",
+      "tier": "C",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [],
+      "needs_360": false,
+      "datasets": [
+        "wyscout"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "Wyscout's public events and StatsBomb's open data share few matches; is there a tournament in both (e.g. WC 2018) to compare labels on?"
+    },
+    {
+      "pattern_id": "counterpress",
+      "title": "Counterpress",
+      "family": "pressing",
+      "conflict_group": "counterpress",
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "counterpress",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "dev (48 matches)",
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores",
+        "overlap with rivals"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.744,
+          "recall": 0.757
+        },
+        "euro2020": {
+          "precision": 0.749,
+          "recall": 0.751
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "counterpress_recovery_wyscout"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "counterpress_recovery_wyscout",
+      "title": "Counterpressing recovery (Wyscout)",
+      "family": "pressing",
+      "conflict_group": "counterpress",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "counterpress"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "counterpress_swarm",
+      "title": "Three players around the ball after losing it (counterpress proxy)",
+      "family": "pressing",
+      "conflict_group": "counterpress",
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "cross_event_based",
+      "title": "Cross (TactiBench end-point reading)",
+      "family": "passing_combination",
+      "conflict_group": "cross_event_based",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "academic",
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "bischofberger_2024",
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "cross_sb",
+        "cross_wyscout"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "cross_opta",
+      "title": "Cross (Opta)",
+      "family": "passing_combination",
+      "conflict_group": "cross_event_based",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "What are 'a wide position' and 'a central area in close proximity to the goal' in coordinates? Opta's public definition gives neither."
+    },
+    {
+      "pattern_id": "cross_sb",
+      "title": "Cross (StatsBomb)",
+      "family": "passing_combination",
+      "conflict_group": "cross_event_based",
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "pass.cross",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "dev (48 matches)",
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores",
+        "overlap with rivals"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.93,
+          "recall": 0.992
+        },
+        "euro2020": {
+          "precision": 0.926,
+          "recall": 0.991
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "cross_event_based",
+        "cross_wyscout"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "cross_tracking_based",
+      "title": "Cross (TactiBench tracking-geometry reading)",
+      "family": "passing_combination",
+      "conflict_group": "cross_event_based",
+      "tier": "C",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "bischofberger_2024",
+        "idsse_2025",
+        "tactibench_operational",
+        "vidal_codina_2022"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 4,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "The 15 m lateral-displacement threshold is provisional and ours, not taken from the cited source. It must be either sourced or recorded as an authored operational choice before this entry leaves draft."
+    },
+    {
+      "pattern_id": "cross_wyscout",
+      "title": "Cross (Wyscout)",
+      "family": "passing_combination",
+      "conflict_group": "cross_event_based",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "cross_event_based",
+        "cross_sb"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "cutback_opta",
+      "title": "Pull-back (Opta)",
+      "family": "passing_combination",
+      "conflict_group": "cutback_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "cutback_sb"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "cutback_sb",
+      "title": "Cutback (StatsBomb)",
+      "family": "passing_combination",
+      "conflict_group": "cutback_opta",
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "pass.cut_back",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "dev (48 matches)",
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores",
+        "overlap with rivals"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.935,
+          "recall": 1.0
+        },
+        "euro2020": {
+          "precision": 0.939,
+          "recall": 1.0
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "cutback_opta"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "diagonal_run",
+      "title": "Diagonal run from wide towards the middle",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "false_nine_drop",
+      "title": "Most advanced player drops deep (false-nine style)",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "fast_break_opta",
+      "title": "Fast break (Opta)",
+      "family": "transition",
+      "conflict_group": "counterattack_fifa",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "What makes the switch 'quick'? Opta gives no time or pass limit, so quick(r, s) is undefined until we choose one."
+    },
+    {
+      "pattern_id": "final_third_entry",
+      "title": "Entry into the final third",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 4296,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "high_line",
+      "title": "High defensive line",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "high_press",
+      "title": "High press on the opponent's build-up",
+      "family": "pressing",
+      "conflict_group": "high_press",
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "high_recovery_wyscout",
+      "title": "High recovery (Wyscout)",
+      "family": "pressing",
+      "conflict_group": "high_recovery_wyscout",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "high_turnover_opta",
+        "high_turnover_opta (goal-line reading)"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "high_turnover_opta",
+      "title": "High turnover (Opta)",
+      "family": "transition",
+      "conflict_group": "high_recovery_wyscout",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "high_recovery_wyscout",
+        "high_turnover_opta (goal-line reading)"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "left_press_trap",
+      "title": "High regain after the opponent's build-up on our left",
+      "family": "pressing",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "carleton_program_2026",
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "line_break_defenders_passed",
+      "title": "Line break by opponents passed",
+      "family": "passing_combination",
+      "conflict_group": "line_break_defenders_passed",
+      "tier": "C",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event",
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "Use the positions at reception, or where the opponents are once they have reacted (e.g. 1 s later)?"
+    },
+    {
+      "pattern_id": "line_break_fifa",
+      "title": "Line break (FIFA)",
+      "family": "passing_combination",
+      "conflict_group": "line_break_defenders_passed",
+      "tier": "C",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "provider_spec"
+      ],
+      "sources": [
+        "fifa_efi_line_breaks",
+        "idsse_2025"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event",
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "How are players assigned to units? FIFA's algorithm isn't public; k-means on x positions is one option."
+    },
+    {
+      "pattern_id": "long_ball_direct",
+      "title": "Direct long ball from the back",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 451,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "long_throw_into_box",
+      "title": "Long throw into the box",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 80,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "low_block",
+      "title": "Low defensive block",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "offside_trap",
+      "title": "Back line steps up past an opponent (offside-trap shape)",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "overlapping_run",
+      "title": "Overlapping run past the ball on the outside",
+      "family": "spatial_run",
+      "conflict_group": "overlapping_run",
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "pass_shot_assist",
+      "title": "Shot assist (StatsBomb)",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "shot_assist",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.992,
+          "recall": 1.0
+        },
+        "euro2020": {
+          "precision": 0.994,
+          "recall": 0.999
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "phase_from_corner",
+      "title": "Possession from a corner (StatsBomb)",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "From Corner",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "euro2020": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "press_backpass",
+      "title": "Press triggered by a back pass",
+      "family": "pressing",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 418,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "press_goalkeeper",
+      "title": "Pressing the goalkeeper",
+      "family": "pressing",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 158,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "press_high_zone_events",
+      "title": "High press from pressure events",
+      "family": "pressing",
+      "conflict_group": "high_press",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "Do pressures on the goalkeeper count? StatsBomb records them, and keeper presses inflate the count."
+    },
+    {
+      "pattern_id": "progressive_carry",
+      "title": "Progressive carry",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 2308,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "progressive_pass_opta",
+      "title": "Progressive pass (Opta)",
+      "family": "passing_combination",
+      "conflict_group": "progressive_pass_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "progressive_pass_wyscout"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "progressive_pass_wyscout",
+      "title": "Progressive pass (Wyscout)",
+      "family": "passing_combination",
+      "conflict_group": "progressive_pass_opta",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "progressive_pass_opta"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "regain_box_entry",
+      "title": "Into the box within 10 seconds of a regain",
+      "family": "transition",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 151,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "regain_shot",
+      "title": "Shot within 10 seconds of a regain",
+      "family": "transition",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 83,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "rest_defence",
+      "title": "Spare outfielder in our half while we attack (rest-defence headcount)",
+      "family": "transition",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "run_in_behind",
+      "title": "Run in behind the defensive line",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "run_overlap_advance_ball",
+      "title": "Overlap: ball played to the overlapper",
+      "family": "spatial_run",
+      "conflict_group": "overlapping_run",
+      "tier": "C",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "Should a decoy overlap that pulls a defender wide count as successful even without the pass?"
+    },
+    {
+      "pattern_id": "run_overlap_outside",
+      "title": "Overlap: running round the outside",
+      "family": "spatial_run",
+      "conflict_group": "overlapping_run",
+      "tier": "C",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "unresolved_syntax",
+      "evaluator": null,
+      "evaluated_on": [],
+      "evidence": [
+        "none"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": "The rule doesn't require the carrier to be in a wide area; should a central overlap count?"
+    },
+    {
+      "pattern_id": "short_corner",
+      "title": "Short corner",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 54,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "short_goal_kick",
+      "title": "Short goal kick",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 391,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "switch_sb",
+      "title": "Switch of play (StatsBomb)",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "pass.switch",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "euro2020": {
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 4,
+      "phrasings_cited": 1,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "tactical_foul",
+      "title": "Foul soon after losing the ball",
+      "family": "transition",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 273,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "take_on_final_third",
+      "title": "Successful take-on in the final third",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 315,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "third_man",
+      "title": "Quick lay-off to a third player (third-man style)",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 409,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "through_ball",
+      "title": "Through ball (StatsBomb)",
+      "family": "passing_combination",
+      "conflict_group": "through_ball",
+      "tier": "A",
+      "availability": "provider_labels",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": true,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": "Through Ball",
+      "query_status": "executed",
+      "evaluator": "detectors",
+      "evaluated_on": [
+        "dev (48 matches)",
+        "euro2020 (51 matches)",
+        "test (16 matches)"
+      ],
+      "evidence": [
+        "held-out scores",
+        "overlap with rivals"
+      ],
+      "held_out": {
+        "test": {
+          "precision": 0.035,
+          "recall": 0.803
+        },
+        "euro2020": {
+          "precision": 0.052,
+          "recall": 0.664
+        }
+      },
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "through_ball_opta",
+        "through_pass_wyscout"
+      ],
+      "phrasings": 4,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "through_ball_opta",
+      "title": "Through ball (Opta)",
+      "family": "passing_combination",
+      "conflict_group": "through_ball",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "opta_analyst"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": true,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "through_ball",
+        "through_pass_wyscout"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "through_pass_wyscout",
+      "title": "Through pass (Wyscout)",
+      "family": "passing_combination",
+      "conflict_group": "through_ball",
+      "tier": "C",
+      "availability": "events",
+      "source_kinds": [
+        "provider_spec"
+      ],
+      "sources": [
+        "wyscout_glossary"
+      ],
+      "provider_definition": true,
+      "own_thresholds": false,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": true,
+      "datasets": [
+        "wyscout",
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "contested",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "overlap with rivals"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [
+        "through_ball",
+        "through_ball_opta"
+      ],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "underlap",
+      "title": "Underlapping run past the ball on the inside",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "wall_pass",
+      "title": "One-two (wall pass)",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal"
+      ],
+      "sources": [
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 364,
+      "review_clips": null,
+      "raters": null,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    },
+    {
+      "pattern_id": "wide_overload",
+      "title": "Wide overload in the attacking half",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "tracking",
+      "source_kinds": [
+        "academic",
+        "internal"
+      ],
+      "sources": [
+        "idsse_2025",
+        "tactibench_operational"
+      ],
+      "provider_definition": false,
+      "own_thresholds": true,
+      "primitives": [
+        "tracking"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "idsse"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "tracking_detectors",
+      "evaluated_on": [
+        "idsse review matches (3)"
+      ],
+      "evidence": [
+        "review clips, unlabelled"
+      ],
+      "held_out": null,
+      "hits": null,
+      "review_clips": 7,
+      "raters": 0,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "phrasings_audited": 0,
+      "review_status": "draft",
+      "gap": null
+    }
+  ]
+}
