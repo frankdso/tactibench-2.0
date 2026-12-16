@@ -16,13 +16,6 @@ import {
   type Filters,
 } from './coverageData'
 
-const EVALUATOR: Record<string, string> = {
-  detectors: 'Flag rule',
-  event_rules: 'Event rule',
-  tracking_detectors: 'Tracking rule',
-  contested: 'Rival reading',
-}
-
 const FAMILY_NAMES: Record<string, string> = {
   pressing: 'Pressing',
   transition: 'Transitions',
@@ -50,9 +43,19 @@ function Cell({ state, children, title }: { state?: 'done' | 'waiting'; children
   )
 }
 
+function found(row: CoverageRow) {
+  const scores = scored(row)
+  if (scores.length) return scores
+  if (row.hits != null) return [`${row.hits.toLocaleString()} found`]
+  if (row.overlaps_with.length) {
+    return [row.overlaps_with.length === 1 ? 'Compared with 1 rival' : `Compared with ${row.overlaps_with.length} rivals`]
+  }
+  return []
+}
+
 function Row({ row, onOpen }: { row: CoverageRow; onOpen: (id: string) => void }) {
   const runs = row.query_status === 'executed'
-  const scores = scored(row)
+  const result = found(row)
   const audited = row.phrasings_audited
   return (
     <tr>
@@ -60,23 +63,18 @@ function Row({ row, onOpen }: { row: CoverageRow; onOpen: (id: string) => void }
         <button className="cov-entry" onClick={() => onOpen(row.pattern_id)}>
           {row.title}
         </button>
-        <span className="cov-id">{row.pattern_id}</span>
         {row.gap && <span className="cov-gap">{row.gap}</span>}
       </th>
       <td className="cov-tier">{row.tier}</td>
       <td>{origin(row)}</td>
       <td>{data(row)}</td>
-      <Cell state={runs ? 'done' : 'waiting'}>{runs ? EVALUATOR[row.evaluator ?? ''] ?? 'Yes' : 'Spec only'}</Cell>
-      <Cell state={scores.length ? 'done' : undefined} title={row.provider_flag ? `against ${row.provider_flag}` : undefined}>
-        {scores.map((s) => (
-          <span key={s} className="cov-line">
-            {s}
+      <Cell state={runs ? 'done' : 'waiting'}>{runs ? 'Yes' : 'Not yet'}</Cell>
+      <Cell state={result.length ? 'done' : undefined}>
+        {result.map((line) => (
+          <span key={line} className="cov-line">
+            {line}
           </span>
         ))}
-      </Cell>
-      <Cell state={row.hits != null ? 'done' : undefined}>{row.hits?.toLocaleString()} hits</Cell>
-      <Cell state={row.overlaps_with.length ? 'done' : undefined} title={row.overlaps_with.join(', ')}>
-        {row.overlaps_with.length === 1 ? '1 rival' : `${row.overlaps_with.length} rivals`}
       </Cell>
       <Cell state={row.review_clips == null ? undefined : row.raters ? 'done' : 'waiting'}>{review(row)}</Cell>
       <Cell state={audited === row.phrasings ? 'done' : 'waiting'}>
@@ -118,9 +116,9 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
   if (!matrix) {
     return (
       <main className="coverage">
-        <h1 className="entry-title display">No coverage matrix yet</h1>
+        <h1 className="entry-title display">No coverage table yet</h1>
         <p className="note">
-          Run <code>python -m tactibench coverage</code>, then reload.
+          Run <code>python -m tactibench reports</code>, then reload.
         </p>
       </main>
     )
@@ -132,8 +130,9 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
         <div>
           <h1 className="entry-title display">Coverage</h1>
           <p className="cov-intro">
-            How far each entry gets, from where its definition comes from to human review. {all.tactics} tactics are
-            written as {all.entries} entries, and only {all.scored} of them can be scored against a provider's own labels.
+            How far each entry has got, left to right: where the definition comes from, whether we can run it, what
+            it found, and whether we’ve checked it ourselves. {all.tactics} tactics, {all.entries} entries, and only{' '}
+            {all.scored} can be scored against a provider’s own labels.
           </p>
         </div>
         <button className="cov-download" onClick={download}>
@@ -152,9 +151,9 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
         <div className="view-toggle" role="group" aria-label="Runs">
           {(
             [
-              ['all', 'Run or not'],
+              ['all', 'Any'],
               ['yes', 'Runs'],
-              ['no', 'Spec only'],
+              ['no', 'Doesn’t run yet'],
             ] as const
           ).map(([value, label]) => (
             <button key={value} aria-pressed={filters.runs === value} onClick={() => set({ runs: value })}>
@@ -187,16 +186,14 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
               <th scope="col" className="cov-tier">
                 <span className="cov-label">Tier</span>
               </th>
-              <Head value={f.provider} of={f.entries} label="Definition cites a provider" />
+              <Head value={f.provider} of={f.entries} label="From a provider" />
               <th scope="col">
-                <span className="cov-label">Reads</span>
+                <span className="cov-label">Data</span>
               </th>
               <Head value={f.runs} of={f.entries} label="Runs" />
-              <Head value={f.scored} label="Scored against a provider flag" />
-              <Head value={f.counted} label="Hits counted" />
-              <Head value={f.compared} label="Compared with rival readings" />
-              <Head value={f.clipsLabelled} of={f.clips} label="Review clips labelled" />
-              <Head value={f.audited} of={f.phrasings} label="Phrasings audited" />
+              <Head value={f.scored + f.counted + f.compared} of={f.entries} label="What it found" />
+              <Head value={f.clipsLabelled} of={f.clips} label="Clips labelled" />
+              <Head value={f.audited} of={f.phrasings} label="Phrasings checked" />
             </tr>
           </thead>
           <tbody>
@@ -217,9 +214,9 @@ export default function Coverage({ onOpen }: { onOpen: (id: string) => void }) {
           <Mark state="done" /> done
         </span>
         <span className="cov-cell">
-          <Mark state="waiting" /> started, waiting on people or a decision
+          <Mark state="waiting" /> waiting on us
         </span>
-        <span>– doesn't apply to this entry</span>
+        <span>– doesn’t apply</span>
       </p>
     </main>
   )

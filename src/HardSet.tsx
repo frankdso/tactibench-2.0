@@ -43,6 +43,8 @@ const ANSWERS: { value: Answer; label: string; key: string }[] = [
   { value: 'depends', label: 'Depends on the definition', key: 'd' },
 ]
 
+const sentence = (text: string) => text.charAt(0) + text.slice(1).toLowerCase()
+
 const storeKey = (set: string, name: string) => `tactibench.rulings.${set}.${name.trim().toLowerCase()}`
 
 function load(set: string, name: string): Record<string, Ruling> {
@@ -54,7 +56,7 @@ function load(set: string, name: string): Record<string, Ruling> {
   }
 }
 
-export default function HardSet() {
+export default function HardSet({ titles }: { titles: Record<string, string> }) {
   const [name, setName] = useState(savedName)
   const [index, setIndex] = useState(0)
   const [rulings, setRulings] = useState<Record<string, Ruling>>(() => (hard ? load(hard.set, savedName()) : {}))
@@ -106,7 +108,7 @@ export default function HardSet() {
 
   function rule(change: Partial<Ruling>) {
     if (!name.trim()) {
-      setStatus('Add your name first, so your rulings are kept apart from anyone else’s.')
+      setStatus('Put your name in first, so your answers stay separate from Khush’s.')
       return
     }
     const next = { ...rulings, [current.case]: { answer: ruling?.answer ?? 'yes', note: ruling?.note ?? '', ...change } }
@@ -117,7 +119,7 @@ export default function HardSet() {
 
   async function send() {
     const reply = await post<{ ruled: number }>('/api/hardset/rulings', { set: hard!.set, reviewer: name, rulings })
-    setStatus(reply.ok ? `Saved ${reply.data.ruled} rulings to results/tier_c/rulings/.` : reply.message)
+    setStatus(reply.ok ? `Saved ${reply.data.ruled} answers.` : reply.message)
   }
 
   const done = cases.filter((c) => rulings[c.case]).length
@@ -130,11 +132,11 @@ export default function HardSet() {
           <input value={name} onChange={(e) => rename(e.target.value)} placeholder="e.g. Khush" />
         </label>
         <p className="verify-progress">
-          {done} of {cases.length} ruled on
+          {done} of {cases.length} answered
         </p>
         {Object.entries(byGroup).map(([group, ids]) => (
           <div key={group} className="hard-group">
-            <h2 className="family-name">{group.replace(/_/g, ' ')}</h2>
+            <h2 className="family-name">{group.charAt(0).toUpperCase() + group.slice(1).replace(/_/g, ' ')}</h2>
             {ids.map((i) => (
               <button
                 key={cases[i].case}
@@ -142,14 +144,14 @@ export default function HardSet() {
                 aria-current={i === index}
                 onClick={() => setIndex(i)}
               >
-                <span>{cases[i].case.replace(/_/g, ' ')}</span>
-                <span className="entry-tier">{rulings[cases[i].case]?.answer ?? '·'}</span>
+                Moment {i - ids[0] + 1}
+                {rulings[cases[i].case] && <span className="hard-answer-mark">{rulings[cases[i].case].answer}</span>}
               </button>
             ))}
           </div>
         ))}
         <button className="cov-download hard-save" onClick={send} disabled={!name.trim() || done === 0}>
-          Save my rulings
+          Save my answers
         </button>
         {status && <p className="hard-status">{status}</p>}
       </aside>
@@ -158,8 +160,8 @@ export default function HardSet() {
         <header>
           <h1 className="entry-title display">{current.question}</h1>
           <p className="cov-intro">
-            {scene ? `${scene.match}. ${scene.what}.` : `Match ${current.match_id}, period ${current.period} at ${current.clock}.`}
-            {scene?.detail && ` ${scene.detail}.`}
+            {scene ? `${scene.match}. ${scene.what.replace(', minute', ' at')}.` : ' '}
+            {scene?.detail && ` ${sentence(scene.detail)}.`}
           </p>
         </header>
 
@@ -170,13 +172,12 @@ export default function HardSet() {
             <p className="note">{sceneError || 'Loading the moment…'}</p>
           )}
         </div>
-        <p className="viewport-hint hard-hint">
-          {scene
-            ? `Blue is the team on the ball, attacking left to right. ${
-                scene.players_shown ? `${scene.players_shown} players visible in StatsBomb's 360 frame.` : 'No 360 frame for this moment.'
-              } StatsBomb event ${current.event_id}.`
-            : `StatsBomb event ${current.event_id}.`}
-        </p>
+        {scene && (
+          <p className="viewport-hint hard-hint">
+            Blue has the ball and is attacking left to right.
+            {scene.players_shown ? '' : ' StatsBomb didn’t record where the other players were for this one.'}
+          </p>
+        )}
 
         <div className="hard-answer">
           <div className="view-toggle" role="group" aria-label="Your answer">
@@ -189,7 +190,7 @@ export default function HardSet() {
           <textarea
             value={ruling?.note ?? ''}
             onChange={(e) => rule({ note: e.target.value })}
-            placeholder={ruling ? 'Why? Especially for ‘depends’: which definition, which threshold.' : 'Answer first, then add a note.'}
+            placeholder={ruling ? 'Why? Especially if it depends: on what?' : 'Answer first, then add a note'}
             aria-label="Note"
             disabled={!ruling}
             rows={2}
@@ -198,18 +199,18 @@ export default function HardSet() {
 
         {ruling ? (
           <div className="hard-readings">
-            <h2 className="family-name">What each reading says</h2>
+            <h2 className="family-name">What each definition says</h2>
             <ul>
               {Object.entries(current.readings).map(([reading, says]) => (
                 <li key={reading}>
-                  <span className={`mark mark-${says ? 'done' : 'waiting'}`} aria-hidden="true" /> {reading}:{' '}
-                  {says ? 'yes' : 'no'}
+                  <span className={`mark mark-${says ? 'done' : 'waiting'}`} aria-hidden="true" />{' '}
+                  {titles[reading] ?? reading.replace(/_/g, ' ')}: {says ? 'yes' : 'no'}
                 </li>
               ))}
             </ul>
           </div>
         ) : (
-          <p className="note">Answer first; then you’ll see what each reading says.</p>
+          <p className="note">Answer first, then you’ll see what each definition said.</p>
         )}
       </section>
     </main>

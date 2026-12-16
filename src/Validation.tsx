@@ -15,7 +15,7 @@ export default function Validation() {
   return (
     <Doc
       title="Validation report"
-      intro="What the validator enforces and found, how well each entry's text, sketch and query line up, and where each kind of review stands."
+      intro="What the checker catches, whether each entry’s text and sketch line up, and how far along our reviews are."
       sections={report.sections}
     />
   )

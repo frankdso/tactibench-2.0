@@ -56,7 +56,7 @@ export default function SelectionInspector({
     if (!marker) return null
     return (
       <div className="selection">
-        <p className="selection-id">{marker.marker_id}</p>
+        <p className="selection-id">{marker.team === 'ball' ? 'Ball' : 'Player'}</p>
         <Field label="Side">
           <select
             value={marker.team}
@@ -72,9 +72,9 @@ export default function SelectionInspector({
               )
             }
           >
-            <option value="us">us</option>
-            <option value="opponent">opponent</option>
-            <option value="ball">ball</option>
+            <option value="us">Our team</option>
+            <option value="opponent">Opponent</option>
+            <option value="ball">Ball</option>
           </select>
         </Field>
         {marker.team !== 'ball' && (
@@ -103,7 +103,7 @@ export default function SelectionInspector({
               >
                 {participantOptions(entry).map((name) => (
                   <option key={name || 'none'} value={name}>
-                    {name || 'none'}
+                    {name ? name.replace(/_/g, ' ') : 'No role'}
                   </option>
                 ))}
               </select>
@@ -113,7 +113,7 @@ export default function SelectionInspector({
         <Field label="Label">
           <input
             value={marker.label ?? ''}
-            placeholder="only if it earns its place"
+            placeholder="Optional"
             onChange={(e) =>
               onChange(selection, { label: e.target.value || null })
             }
@@ -129,14 +129,14 @@ export default function SelectionInspector({
     if (!arrow) return null
     return (
       <div className="selection">
-        <p className="selection-id">{arrow.arrow_id}</p>
+        <p className="selection-id">{arrow.kind === 'pass' ? 'Pass' : 'Run'}</p>
         <Field label="Kind">
           <select
             value={arrow.kind}
             onChange={(e) => onChange(selection, { kind: e.target.value })}
           >
-            <option value="movement">movement (a run)</option>
-            <option value="pass">pass (the ball)</option>
+            <option value="movement">Run</option>
+            <option value="pass">Pass</option>
           </select>
         </Field>
         <Field label="Order">
@@ -153,11 +153,11 @@ export default function SelectionInspector({
         </Field>
         <p className="note">
           {arrow.marker_id
-            ? `Starts at ${arrow.marker_id} and moves with it.`
+            ? 'Starts at a player and moves with them.'
             : 'Not attached to a player.'}
         </p>
         <p className="note">
-          Arrows happening at the same moment share an order.
+          Arrows that happen at the same time get the same number.
         </p>
         {caption}
       </div>
@@ -168,7 +168,7 @@ export default function SelectionInspector({
   if (!zone) return null
   return (
     <div className="selection">
-      <p className="selection-id">{zone.zone_id}</p>
+      <p className="selection-id">Area</p>
       <Field label="Label">
         <input
           value={zone.label}

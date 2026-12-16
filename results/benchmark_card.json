@@ -1,6 +1,6 @@
 {
   "name": "TactiBench",
-  "summary": "60 entries covering 40 football tactical patterns, each with a sourced definition, phrasings, a pitch sketch and a reference query, checked against match data where data allows.",
+  "summary": "60 entries covering 40 football tactics. Each one has a definition with its source, a few ways of saying it, a sketch and a query, and we've checked them against real matches wherever the data lets us.",
   "authors": [
     "Khush Golani",
     "Francis D Souza"
@@ -15,39 +15,39 @@
       "facts": [
         [
           "Entries",
-          "60 (40 distinct tactics; 32 entries sit in 12 groups of rival definitions)"
+          "60 (40 distinct tactics; 32 of the entries are rival definitions of 12 ideas)"
         ],
         [
           "Families",
           "other 11, passing combinations 22, pressing 9, spatial runs 9, transitions 9"
         ],
         [
-          "Evidence tiers",
+          "Tiers",
           "A 8, B 28, C 24"
         ],
         [
           "Queries",
-          "49 run through a handwritten evaluator, 11 specification only"
+          "49 run on our own code, 11 still have open syntax questions"
         ],
         [
           "Phrasings",
-          "190, 6 quoted from a source, 0 audited"
+          "190, of which 6 are quoted from a source; 0 audited so far"
         ],
         [
           "Sources",
-          "10 (academic 3, coaching 1, internal 2, provider spec 4)"
+          "10 (academic 3, coaching 1, ours 2, provider 4)"
         ],
         [
           "Versions",
-          "entry schema 2.0; PitchQL 0.1.0; StatsBomb open data 1.1.0"
+          "entry format 2.0, PitchQL 0.1.0, StatsBomb open data 1.1.0"
         ],
         [
           "Status",
-          "every entry is a draft; nothing is frozen yet"
+          "everything is still a draft"
         ],
         [
           "Licence",
-          "code MIT (LICENSE); corpus and results CC BY 4.0 (corpus/LICENSE); data keeps its own licences (below)"
+          "code is MIT; entries and results are CC BY 4.0; the data keeps its own licences (see below)"
         ]
       ]
     },
@@ -55,56 +55,56 @@
       "id": "purpose",
       "title": "What it's for",
       "paragraphs": [
-        "TactiBench is a corpus of football tactical patterns. Each pattern is written four ways: as a precise definition tied to its source, as several plain-language phrasings, as a sketch on a pitch and as a reference query. The question it is built to help answer is whether a tactical request keeps the same meaning across those four forms, and how far each one can be checked against real match data.",
-        "Where two sources use the same word for different things (Opta's cross and Wyscout's cross, say), both are kept as separate entries and linked, rather than merged into one answer."
+        "TactiBench is a set of football tactics, each written down four ways: a precise definition with its source, a few plain-English phrasings, a sketch on a pitch, and a query. The point is to see whether a tactic still means the same thing in all four, and how much of it we can actually check against real matches.",
+        "When two sources use the same word for different things (Opta's cross and Wyscout's cross, say), we keep both as separate entries and link them instead of picking a winner."
       ],
       "lists": [
         {
-          "title": "Meant for",
+          "title": "Useful for",
           "items": [
-            "People building a tactical query language or a text-to-query assistant, who need requests with a known meaning and a reference answer to test against.",
-            "People comparing provider definitions, who want the differences written down with thresholds and counted on the same matches."
+            "Anyone building a tactics query language, or a tool that turns a sentence into a query, who needs requests with a known meaning and an answer to test against.",
+            "Anyone comparing how data providers define things, who wants the differences written down with numbers and counted on the same matches."
           ]
         },
         {
-          "title": "Not meant for",
+          "title": "Not for",
           "items": [
-            "Judging players, teams or coaches. The rules find patterns; they say nothing about whether a pattern was a good idea.",
-            "Ranking data providers. Tier A checks our rules against StatsBomb's own flags, so it measures how well we follow StatsBomb's specification, not how accurate StatsBomb is.",
-            "Estimating how often a pattern happens in football. Counts come from 48 group-stage World Cup matches and 7 German matches, and reviewed samples don't estimate recall.",
-            "Real-time use. Nothing here has been timed or built for live data."
+            "Judging players, teams or coaches. The rules find patterns; they don't say whether it was a good idea.",
+            "Ranking data providers. Tier A checks our rules against StatsBomb's own labels, so it shows how closely we follow StatsBomb, not how accurate StatsBomb is.",
+            "Saying how often something happens in football. The counts come from 48 World Cup group games and 7 German games, and the review samples can't tell you what the rules miss.",
+            "Live use. None of it has been timed or built for live data."
           ]
         }
       ]
     },
     {
       "id": "entry",
-      "title": "What an entry holds",
+      "title": "What's in an entry",
       "table": {
         "columns": [
           "Part",
-          "What it holds"
+          "What's in it"
         ],
         "rows": [
           [
             "Definition",
-            "the operational definition, its citations, participant roles, thresholds with units, time window and coordinate convention"
+            "what counts, who's involved, the numbers (with units) and the time window, plus where it comes from"
           ],
           [
             "Phrasings",
-            "at least three plain-language versions in at least two registers (coaching, broadcast, analyst, provider spec, academic); cited ones carry the source"
+            "at least three ways of saying it, in at least two styles (coach, commentator, analyst, the source's own words). Quoted ones say who said them"
           ],
           [
             "Sketch",
-            "players, ball, runs, passes and zones on a normalised pitch, exportable as SVG"
+            "players, ball, runs, passes and zones on a pitch, which you can download as a picture"
           ],
           [
             "Query",
-            "reference PitchQL plus the same logic as structured steps and conditions, with its status and, if it runs, which evaluator runs it"
+            "the PitchQL query plus the same logic step by step, and whether we can run it yet"
           ],
           [
             "Evidence",
-            "the tier, the data it can run on and every result recorded against it"
+            "which tier it's in, what data it runs on, and every result we've got for it"
           ],
           [
             "Review",
@@ -112,12 +112,12 @@
           ],
           [
             "Links",
-            "entries that conflict with it or are related; linked entries stay on one side of any split"
+            "rival definitions and related entries"
           ]
         ]
       },
       "paragraphs": [
-        "Phrasings by register: academic 2, analyst 59, broadcast 60, coaching 60, provider spec 9."
+        "Phrasings by style: academic 2, analyst 59, commentator 60, coach 60, the source's own words 9."
       ]
     },
     {
@@ -126,31 +126,31 @@
       "table": {
         "columns": [
           "Dataset",
-          "Used for",
-          "Matches",
+          "What we use it for",
+          "Games",
           "Licence",
-          "In this repository"
+          "In the repo?"
         ],
         "rows": [
           [
-            "StatsBomb open data, FIFA World Cup 2022",
+            "StatsBomb open data, World Cup 2022",
             "Tier A, Tier B event rules, Tier C",
             64,
-            "attribution, non-commercial",
-            "no; downloaded on first run"
+            "credit, non-commercial",
+            "no, downloaded on first run"
           ],
           [
-            "StatsBomb open data, UEFA Euro 2020",
-            "Tier A second held-out set",
+            "StatsBomb open data, Euro 2020",
+            "a second Tier A test",
             51,
-            "attribution, non-commercial",
-            "no; downloaded on first run"
+            "credit, non-commercial",
+            "no, downloaded on first run"
           ],
           [
-            "StatsBomb 360 frames (same competitions)",
-            "through-ball readings",
+            "StatsBomb 360 frames (same games)",
+            "the through-ball rules",
             "as above",
-            "attribution, non-commercial",
+            "credit, non-commercial",
             "no"
           ],
           [
@@ -158,13 +158,13 @@
             "Tier B tracking rules and review clips",
             7,
             "CC BY 4.0",
-            "raw files no; short changed clips yes, with attribution"
+            "only the short clips, with credit"
           ],
           [
-            "Opta, Wyscout, FIFA definitions",
-            "wording of Tier C entries",
+            "Opta, Wyscout and FIFA definitions",
+            "the wording of Tier C entries",
             "–",
-            "cited and quoted briefly",
+            "quoted briefly",
             "links only"
           ]
         ]
@@ -172,38 +172,38 @@
     },
     {
       "id": "splits",
-      "title": "Splits",
+      "title": "Which games are used for what",
       "table": {
         "columns": [
-          "Split",
-          "Matches",
-          "Used for"
+          "Games",
+          "How many",
+          "What for"
         ],
         "rows": [
           [
-            "dev: World Cup 2022 group stage",
+            "World Cup 2022 group stage",
             48,
-            "writing and tuning every rule; all Tier B and C counts"
+            "writing and tuning every rule, and all the Tier B and C counts"
           ],
           [
-            "test: World Cup 2022 knockouts",
+            "World Cup 2022 knockouts",
             16,
-            "Tier A, run once per rule after it was frozen"
+            "Tier A, run once per rule after we stopped changing it"
           ],
           [
-            "euro2020: Euro 2020",
+            "Euro 2020",
             51,
-            "Tier A, run once, a different tournament"
+            "Tier A again, run once, on a different tournament"
           ],
           [
-            "IDSSE review subset",
+            "Three IDSSE games",
             3,
-            "Tier B review clips (J03WMX, J03WN1, J03WR9); a chosen subset, not held out"
+            "the Tier B review clips (picked by us, not held out)"
           ]
         ]
       },
       "paragraphs": [
-        "Splits above are by match. Anyone splitting the entries themselves (to train and test a text-to-query system, say) should keep linked entries together, so a system isn't tested on the twin of a reading it trained on; the catalogue shows each group."
+        "If you split the entries themselves (to train and test a text-to-query model, say), keep rival definitions of the same idea on the same side, or the model gets tested on the twin of something it trained on."
       ]
     },
     {
@@ -213,9 +213,9 @@
         {
           "title": null,
           "items": [
-            "Tier A (8 entries): our rule rebuilds a StatsBomb flag from raw events without reading the flag, and is scored with precision and recall against it. Held-out splits were run once.",
-            "Tier B (28 entries): no provider labels the pattern. Event rules are counted on dev (14 rules, 48 matches). Tracking rules are sampled into 98 review clips (seed 2026: up to 5 hits and 2 near-misses per rule) for two raters to label yes, no or unsure with the definition shown and the rule's decision hidden. Precision counts a clip only once two raters have decided it; agreement is Cohen's kappa.",
-            "Tier C (24 entries): rival readings of one idea run on the same 48 matches and are compared by overlap (Jaccard) and agreement (kappa) on a shared pool. Nothing is scored as right or wrong."
+            "Tier A (8 entries): our rule rebuilds one of StatsBomb's labels from the raw events, without looking at the label, and we score it with precision and recall. The held-out games were only run once.",
+            "Tier B (28 entries): no provider labels these. We count the event rules on the group stage (14 rules, 48 games). For the tracking rules we cut 98 short clips (up to 5 hits and 2 near misses each) for two of us to label yes, no or unsure, with the definition on screen and the rule's answer hidden.",
+            "Tier C (24 entries): rival definitions of the same idea run on the same 48 games, and we compare how much they overlap (Jaccard) and agree (kappa). Neither side is scored as right."
           ]
         }
       ]
@@ -226,64 +226,55 @@
       "table": {
         "columns": [
           "Entry",
-          "StatsBomb flag",
-          "Dev P / R %",
-          "Test P / R %",
+          "Group stage P / R %",
+          "Knockouts P / R %",
           "Euro 2020 P / R %"
         ],
         "rows": [
           [
             "Counterattack (StatsBomb)",
-            "From Counter",
             "28.2 / 74.5",
             "29.5 / 87.8",
             "34.8 / 81.7"
           ],
           [
             "Counterpress",
-            "counterpress",
             "73.2 / 76.7",
             "74.4 / 75.7",
             "74.9 / 75.1"
           ],
           [
             "Cross (StatsBomb)",
-            "pass.cross",
             "94.4 / 99.3",
             "93.0 / 99.2",
             "92.6 / 99.1"
           ],
           [
             "Cutback (StatsBomb)",
-            "pass.cut_back",
             "91.4 / 100.0",
             "93.5 / 100.0",
             "93.9 / 100.0"
           ],
           [
             "Shot assist (StatsBomb)",
-            "shot_assist",
             "99.9 / 100.0",
             "99.2 / 100.0",
             "99.4 / 99.9"
           ],
           [
             "Possession from a corner (StatsBomb)",
-            "From Corner",
             "100.0 / 100.0",
             "100.0 / 100.0",
             "100.0 / 100.0"
           ],
           [
             "Switch of play (StatsBomb)",
-            "pass.switch",
             "100.0 / 100.0",
             "100.0 / 100.0",
             "100.0 / 100.0"
           ],
           [
             "Through ball (StatsBomb)",
-            "Through Ball",
             "3.1 / 68.9",
             "3.5 / 80.3",
             "5.2 / 66.4"
@@ -291,17 +282,17 @@
         ]
       },
       "paragraphs": [
-        "P is precision, R is recall, both against StatsBomb's own flag. Through-ball precision is low because the rule finds far more passes than StatsBomb flags; that entry's notes give the numbers."
+        "P is precision and R is recall, both against StatsBomb's own label. Through balls score low on precision because our rule finds far more of them than StatsBomb marks; that entry's notes have the numbers."
       ]
     },
     {
       "id": "tier_b_events",
-      "title": "Tier B event rule counts (dev)",
+      "title": "Tier B event counts (group stage)",
       "table": {
         "columns": [
           "Entry",
-          "Hits on dev",
-          "Per match",
+          "Found",
+          "Per game",
           "Counted per"
         ],
         "rows": [
@@ -394,14 +385,14 @@
     },
     {
       "id": "tier_b_tracking",
-      "title": "Tier B review sample",
+      "title": "Tier B review clips",
       "table": {
         "columns": [
           "Entry",
-          "Hits found",
-          "Near-misses found",
-          "Hits sampled",
-          "Near-misses sampled"
+          "Found",
+          "Near misses",
+          "Clips of hits",
+          "Clips of near misses"
         ],
         "rows": [
           [
@@ -505,129 +496,129 @@
         ]
       },
       "paragraphs": [
-        "Sample 183f310090df. Labelled so far: 0 of 98 clips."
+        "Labelled so far: none of the 98 clips."
       ]
     },
     {
       "id": "tier_c",
-      "title": "Tier C overlaps (dev)",
+      "title": "Tier C overlaps (group stage)",
       "table": {
         "columns": [
-          "Idea",
-          "Readings",
+          "One definition",
+          "The other",
           "Each finds",
-          "Both",
+          "Both find",
           "Jaccard",
           "Kappa"
         ],
         "rows": [
           [
-            "progressive pass",
-            "progressive_pass_opta / progressive_pass_wyscout",
+            "Progressive pass (Opta)",
+            "Progressive pass (Wyscout)",
             "2,783 / 8,060",
             "2,244",
             0.261,
             0.361
           ],
           [
-            "cross",
-            "cross_sb / cross_wyscout",
+            "Cross (StatsBomb)",
+            "Cross (Wyscout)",
             "1,109 / 1,911",
             "932",
             0.446,
             0.606
           ],
           [
-            "cross",
-            "cross_sb / cross_event_based",
+            "Cross (StatsBomb)",
+            "Cross (TactiBench end-point reading)",
             "1,109 / 975",
             "674",
             0.478,
             0.639
           ],
           [
-            "cross",
-            "cross_wyscout / cross_event_based",
+            "Cross (Wyscout)",
+            "Cross (TactiBench end-point reading)",
             "1,911 / 975",
             "975",
             0.51,
             0.667
           ],
           [
-            "cutback",
-            "cutback_sb / cutback_opta",
+            "Cutback (StatsBomb)",
+            "Pull-back (Opta)",
             "96 / 73",
             "14",
             0.09,
             0.164
           ],
           [
-            "through ball",
-            "through_ball / through_ball_opta",
+            "Through ball (StatsBomb)",
+            "Through ball (Opta)",
             "123 / 3,709",
             "99",
             0.027,
             0.042
           ],
           [
-            "through ball",
-            "through_ball / through_pass_wyscout",
+            "Through ball (StatsBomb)",
+            "Through pass (Wyscout)",
             "123 / 3,185",
             "114",
             0.036,
             0.059
           ],
           [
-            "through ball",
-            "through_ball_opta / through_pass_wyscout",
+            "Through ball (Opta)",
+            "Through pass (Wyscout)",
             "3,709 / 3,185",
             "2,004",
             0.41,
             0.507
           ],
           [
-            "high regain",
-            "high_turnover_opta / high_turnover_opta (goal-line reading)",
+            "High turnover (Opta)",
+            "High turnover (Opta), goal-line reading",
             "124 / 235",
             "124",
             0.528,
             0.673
           ],
           [
-            "high regain",
-            "high_turnover_opta / high_recovery_wyscout",
+            "High turnover (Opta)",
+            "High recovery (Wyscout)",
             "124 / 138",
             "100",
             0.617,
             0.753
           ],
           [
-            "high regain",
-            "high_turnover_opta (goal-line reading) / high_recovery_wyscout",
+            "High turnover (Opta), goal-line reading",
+            "High recovery (Wyscout)",
             "235 / 138",
             "138",
             0.587,
             0.724
           ],
           [
-            "recovery",
-            "ball_recovery_opta / ball_recovery_wyscout",
+            "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
+            "Recovery (Wyscout)",
             "1,309 / 3,029",
             "1,309",
             0.432,
             0.0
           ],
           [
-            "counterattack",
-            "counterattack_sb / counterattack_fifa",
+            "Counterattack (StatsBomb)",
+            "Counter-attack (FIFA description, 10 s / four-pass reading)",
             "141 / 545",
             "66",
             0.106,
             0.169
           ],
           [
-            "counterpress",
-            "counterpress / counterpress_recovery_wyscout",
+            "Counterpress",
+            "Counterpressing recovery (Wyscout)",
             "2,137 / 828",
             "473",
             0.19,
@@ -636,7 +627,7 @@
         ]
       },
       "paragraphs": [
-        "Hard set 56bbc9db9ba5: 24 moments where the readings disagree, 3 per idea, drawn once with seed 2026. A reviewer says whether each is an instance of the idea before seeing what each reading said; 'depends' marks a boundary case. None ruled on yet."
+        "We also picked 24 moments where two definitions disagree (3 for each idea) for the hard set. Each of us says whether it's the real thing before seeing which definition said what, and 'depends' marks a genuine borderline case. None ruled on yet."
       ]
     },
     {
@@ -646,38 +637,38 @@
         {
           "title": null,
           "items": [
-            "No entry is frozen. All 60 are drafts, so the definitions and reference answers can still change.",
-            "There is no PitchQL compiler. The reference queries are text plus structured logic; the 49 that run do so through handwritten Python evaluators, which are supporting tools, not a compiler.",
-            "Tier A shares a provider with its labels: rules read StatsBomb events and are scored against StatsBomb flags. That measures conformance to StatsBomb's specification, not independent recognition of what happened.",
-            "No human has labelled a review clip yet (98 are waiting), so Tier B tracking rules have counts but no measured precision. A clip only counts once two raters have answered yes or no.",
-            "No phrasing has been audited for same meaning (190 phrasings, 6 quoted from a source).",
-            "36 entries use thresholds we chose ourselves (tactibench_operational). They are written down, not validated.",
-            "The three IDSSE review matches are a chosen subset, not a held-out split: no tuning log was kept and five of the seven IDSSE matches involve Fortuna Düsseldorf.",
-            "StatsBomb 360 frames only show players in the broadcast picture, which caps what the through-ball readings can see.",
-            "Tier C readings of Opta and Wyscout definitions run on StatsBomb events, so they are our approximations of those definitions, not those providers' own labels.",
-            "Several rules carry smaller known gaps (for example overlaps follow the ball rather than a named carrier, and the tactical-foul rule doesn't check for stoppages). Each is written in that entry's notes."
+            "Nothing is frozen yet. All 60 entries are drafts, so definitions and answers can still change.",
+            "There's no PitchQL compiler. The 49 queries that run go through Python we wrote by hand to follow each definition. That's a stand-in, not a compiler.",
+            "Tier A reads StatsBomb's events and is scored against StatsBomb's labels, so it measures how closely we follow StatsBomb, not whether either of us is right about what happened.",
+            "No human has labelled a review clip yet (98 are waiting), so the tracking rules have counts but no precision. A clip only counts once two of us agree on it.",
+            "None of the 190 phrasings has been checked for meaning the same as its definition yet (6 are quoted straight from a source).",
+            "36 entries use numbers we picked ourselves. They're written down, but nobody has tested whether they're the right numbers.",
+            "The three IDSSE review games were picked by us, not held out. We didn't keep a log of tuning, and five of the seven IDSSE games involve Fortuna Düsseldorf.",
+            "StatsBomb's 360 frames only show players who are on the TV picture, so the through-ball rules can't see anyone off screen.",
+            "Our Opta and Wyscout versions run on StatsBomb events, so they're our reading of those definitions, not Opta's or Wyscout's own labels.",
+            "Some rules have smaller known gaps (overlaps follow the ball rather than a named player, and the tactical-foul rule doesn't check for stoppages). Each one is written up in that entry's notes."
           ]
         }
       ]
     },
     {
       "id": "ethics",
-      "title": "Licences and people in the data",
+      "title": "Licences and the people in the data",
       "lists": [
         {
           "title": null,
           "items": [
-            "Our code is MIT licensed. Our entries, sources and results are CC BY 4.0: use and adapt them for anything, with credit. That covers only what we wrote and computed; quotes stay with their owners, and results computed from StatsBomb data are still bound by StatsBomb's non-commercial terms.",
-            "Match data covers professional matches that were broadcast publicly. StatsBomb events name players; they are not redistributed here and are downloaded by each user under StatsBomb's terms.",
-            "The review clips redistribute IDSSE positions only, with no player names or shirt numbers, and carry the dataset's CC BY 4.0 attribution and a statement of what we changed.",
-            "Provider definitions are cited with short quotes and links; their full documents are not copied."
+            "Our code is MIT. Our entries, sources and results are CC BY 4.0, so anyone can use them for anything as long as they credit us. That only covers what we wrote and worked out: quotes still belong to whoever said them, and anything worked out from StatsBomb data still falls under StatsBomb's non-commercial terms.",
+            "All the matches are professional games that were on TV. StatsBomb's data names players, so we don't include it; everyone downloads it themselves under StatsBomb's terms.",
+            "The review clips only carry IDSSE player positions: no names, no shirt numbers. They credit the dataset (CC BY 4.0) and say what we changed.",
+            "Provider definitions are quoted briefly with a link. We don't copy their documents."
           ]
         }
       ]
     },
     {
       "id": "reproduce",
-      "title": "Reproduce it",
+      "title": "Running it yourself",
       "table": {
         "columns": [
           "Command",
@@ -686,7 +677,7 @@
         "rows": [
           [
             "pip install -r requirements.txt",
-            "Python dependencies"
+            "install the Python side"
           ],
           [
             "python -m tactibench validate",
@@ -694,53 +685,53 @@
           ],
           [
             "python -m tactibench run all --split dev",
-            "score the Tier A rules on dev (downloads StatsBomb open data)"
+            "score the Tier A rules (downloads StatsBomb's data the first time)"
           ],
           [
             "python -m tactibench count",
-            "Tier B event rule counts on dev"
+            "count the Tier B event rules"
           ],
           [
             "python -m tactibench compare",
-            "Tier C rival readings side by side on dev"
+            "run the Tier C rival definitions side by side"
           ],
           [
             "python -m tactibench agreement",
-            "score the human review labels in results/tier_b/labels/"
+            "score the clip labels"
           ],
           [
             "python -m tactibench hardset",
-            "draw the Tier C hard set once (seed 2026); reviewers rule on it in the app"
+            "draw the hard set (only once)"
           ],
           [
-            "python -m tactibench review <id> reviewed --by A --by B",
-            "mark an entry reviewed or frozen once its checks pass"
+            "python -m tactibench review <entry> reviewed --by A --by B",
+            "mark an entry reviewed or frozen"
           ],
           [
             "python -m tactibench reports",
-            "rewrite the coverage matrix, this card and the validation report"
+            "rewrite the coverage table, this card and the validation report"
           ],
           [
             "python -m tactibench release --version 0.1.0",
-            "bundle corpus, schema and results with a checksum manifest"
+            "bundle a release with checksums"
           ],
           [
             "python -m tactibench serve",
-            "JSON API over entries, evidence, coverage, review records and this card"
+            "start the API, which the app needs for saving"
           ],
           [
             "pnpm install && pnpm dev",
-            "the catalogue, sketch editor, coverage page and this card in a browser"
+            "open the app in a browser"
           ]
         ]
       }
     },
     {
       "id": "cite",
-      "title": "Cite",
+      "title": "Citing it",
       "paragraphs": [
         "Khush Golani and Francis D Souza. TactiBench: a visual and reproducible benchmark of soccer tactical queries. COMP 4900 project, Carleton University, 2026. https://github.com/frankdso/tactibench-2.0",
-        "If you use the review clips, also cite Bassek, Rein, Weber and Memmert (2025), An integrated dataset of spatiotemporal and event data in elite soccer, Scientific Data 12:195, https://doi.org/10.1038/s41597-025-04505-y."
+        "If you use the review clips, please also cite Bassek, Rein, Weber and Memmert (2025), An integrated dataset of spatiotemporal and event data in elite soccer, Scientific Data 12:195, https://doi.org/10.1038/s41597-025-04505-y."
       ]
     }
   ]

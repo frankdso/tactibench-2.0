@@ -25,7 +25,6 @@ import type { Selection } from './editor/scene'
 import datasetRegistry from './data/datasets.json'
 import {
   EMPTY_CORPUS,
-  leakageGroups,
   loadCorpus,
   type Corpus,
   type LoadedEntry,
@@ -45,42 +44,59 @@ interface DatasetInfo {
 
 const DATASETS = datasetRegistry as Record<string, DatasetInfo>
 
-const FAMILY_NAMES: Record<string, string> = {
+export const FAMILY_NAMES: Record<string, string> = {
   pressing: 'Pressing',
   transition: 'Transitions',
   passing_combination: 'Passing combinations',
   spatial_run: 'Spatial runs',
+  other: 'Other',
 }
 
-const COMPARATORS: Record<string, string> = {
-  lt: '<',
-  lte: '≤',
-  gt: '>',
-  gte: '≥',
-  eq: '=',
+const STATUS_NAMES: Record<string, string> = {
+  draft: 'Draft',
+  in_review: 'In review',
+  reviewed: 'Reviewed',
+  frozen: 'Frozen',
 }
 
-const UNITS: Record<string, string> = {
-  seconds: 's',
-  metres: 'm',
-  m_per_s: 'm/s',
-  sb_units: ' SB units',
-  count: '',
-  degrees: '°',
-  fraction: '',
+const REGISTERS: Record<string, string> = {
+  coaching: 'Coach',
+  broadcast: 'Commentator',
+  analyst: 'Analyst',
+  provider_spec: 'In the source’s words',
+  academic: 'Academic',
 }
 
 const QUERY_STATUS: Record<string, string> = {
-  executed: 'Executed',
-  specification_reviewed: 'Reviewed against the definition, never run',
+  executed: 'Runs',
+  specification_reviewed: 'Written, not run yet',
   unresolved_syntax: 'Syntax still open',
 }
 
-/** What each tier's evidence cannot support. Stated wherever a tier is shown. */
-const TIER_LIMITS: Record<string, string> = {
-  A: 'Flags and primitives come from one provider, so agreement measures conformance to their spec, not independent recognition of the event.',
-  B: 'Reviewers judge a sample of retrieved cases and near-misses. That supports agreement figures, not a recall estimate for the whole corpus.',
-  C: 'Contested definitions. Competing interpretations are preserved rather than resolved, so there is no single correct answer to score against.',
+const SPLITS: Record<string, string> = {
+  dev: 'group stage',
+  test: 'knockouts',
+  euro2020: 'Euro 2020',
+}
+
+const TIERS: Record<string, string> = {
+  A: 'Tier A · checked against StatsBomb',
+  B: 'Tier B · no provider labels',
+  C: 'Tier C · rival definitions',
+}
+
+// What each tier can and can't tell you, said plainly.
+const TIER_NOTES: Record<string, string> = {
+  A: 'Our rule rebuilds one of StatsBomb’s own labels and gets scored against it. That shows how closely we follow StatsBomb, not who’s right.',
+  B: 'Nobody labels this one for us, so we count it and check a sample of clips by eye. That gives agreement, not how much the rule misses.',
+  C: 'Other sources define the same idea differently. We keep each version and compare them; none of them is the right answer.',
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`
+
+// Notes and open questions mention other entries by id; show their titles instead.
+function readable(text: string, titles: Record<string, string>) {
+  return text.replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (id) => titles[id] ?? id)
 }
 
 function Section({
@@ -111,39 +127,10 @@ function Definition({
   onHoverRole: (role: string | null) => void
 }) {
   const { definition } = entry
-  const window = definition.time_window
   return (
-    <Section title="Definition" status={definition.coordinate_convention}>
+    <Section title="Definition">
       <p className="prose">{definition.text}</p>
-
-      <ul className="facts">
-        {window && (
-          <>
-            <li className="fact">
-              <span className="fact-label">Window</span>
-              <span className="fact-value">
-                {window.duration}
-                s · {window.clock.replace('_', ' ')}
-              </span>
-            </li>
-          </>
-        )}
-        {definition.thresholds.map((threshold) => (
-          <li className="fact" key={threshold.name}>
-            <span className="fact-label">{threshold.name.replace(/_/g, ' ')}</span>
-            <span className="fact-value">
-              {COMPARATORS[threshold.comparator]} {threshold.value}
-              {UNITS[threshold.unit]}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {window && (
-        <p className="note">Measured from {window.anchor}.</p>
-      )}
-
-      <ul className="roles" onMouseLeave={() => onHoverRole(null)}>
+      <ul className="roles" onMouseLeave={() => onHoverRole(null)} aria-label="Roles; hover to find them on the pitch">
         {definition.participants.map((participant) => (
           <li
             key={participant.name}
@@ -151,12 +138,10 @@ function Definition({
             onMouseEnter={() => onHoverRole(participant.name)}
             title={participant.description}
           >
-            {participant.name.replace(/_/g, ' ')}{' '}
-            <span className="role-count">{participant.cardinality}</span>
+            {participant.name.replace(/_/g, ' ')}
           </li>
         ))}
       </ul>
-      <p className="note">Hover a role to find it on the pitch.</p>
     </Section>
   )
 }
@@ -170,7 +155,6 @@ function Phrasings({
   sources: Record<string, Source>
   onSaved: () => void
 }) {
-  const registers = new Set(entry.phrasings.map((p) => p.source_register))
   const audited = entry.phrasings.filter((p) => p.audit).length
   const [auditing, setAuditing] = useState(false)
   const [name, setName] = useState(savedName)
@@ -194,21 +178,20 @@ function Phrasings({
   return (
     <Section
       title="Phrasings"
-      status={`${entry.phrasings.length} across ${registers.size} registers · ${audited} audited`}
+      status={audited ? `${audited} of ${entry.phrasings.length} checked` : 'Not checked yet'}
     >
       <div className="phrasings">
         {entry.phrasings.map((phrasing, i) => (
           <div className="phrasing" key={phrasing.text}>
             <span className="phrasing-register">
-              {phrasing.source_register.replace(/_/g, ' ')}
+              {REGISTERS[phrasing.source_register] ?? phrasing.source_register}
               {phrasing.origin === 'cited' &&
-                ` · ${sources[phrasing.citation!.source_id]?.title ?? phrasing.citation!.source_id}`}
-              {phrasing.origin === 'written' && ' · written by us'}
+                `, quoted from ${sources[phrasing.citation!.source_id]?.title ?? 'the source'}`}
             </span>
             <p className="phrasing-text">{phrasing.text}</p>
             {phrasing.audit && (
               <p className="phrasing-audit">
-                {phrasing.audit.same_meaning ? 'Same meaning' : 'Different meaning'}, checked by{' '}
+                {phrasing.audit.same_meaning ? 'Means the same' : 'Means something different'}, says{' '}
                 {phrasing.audit.checked_by}
                 {phrasing.audit.notes ? `: ${phrasing.audit.notes}` : ''}
               </p>
@@ -237,154 +220,127 @@ function Phrasings({
             aria-label="Your name"
           />
         )}
-        <button onClick={() => setAuditing(!auditing)}>{auditing ? 'Done auditing' : 'Audit phrasings'}</button>
+        <button onClick={() => setAuditing(!auditing)}>{auditing ? 'Done' : 'Check these'}</button>
       </div>
       {auditing && (
         <p className="note">
-          Does each phrasing say exactly what the definition says: same roles, same thresholds, nothing added? {status}
+          Does each one say exactly what the definition says, with nothing added or left out? {status}
         </p>
       )}
     </Section>
   )
 }
 
-function Query({ entry }: { entry: LoadedEntry }) {
+function Query({ entry, titles }: { entry: LoadedEntry; titles: Record<string, string> }) {
   const { query } = entry
   return (
-    <Section
-      title="Gold query"
-      status={`${QUERY_STATUS[query.status]} · PitchQL ${query.pitchql_version}`}
-    >
+    <Section title="Query" status={QUERY_STATUS[query.status]}>
       <pre className="query">{query.pitchql}</pre>
-      {query.evaluator && (
-        <p className="note">Run by {query.evaluator}, which is a reference evaluator, not a PitchQL compiler.</p>
-      )}
       {query.open_questions.length > 0 && (
-        <ul className="open-questions">
-          {query.open_questions.map((question) => (
-            <li key={question}>{question}</li>
-          ))}
-        </ul>
+        <>
+          <h3 className="subhead">Still to decide</h3>
+          <ul className="open-questions">
+            {query.open_questions.map((question) => (
+              <li key={question}>{readable(question, titles)}</li>
+            ))}
+          </ul>
+        </>
       )}
     </Section>
   )
 }
 
-function Evidence({ entry }: { entry: LoadedEntry }) {
+function Evidence({ entry, titles }: { entry: LoadedEntry; titles: Record<string, string> }) {
   const { evidence } = entry
   const named = evidence.datasets.filter((d) => d in DATASETS)
-  const mode = named.some((d) => DATASETS[d].ships_video) ? 'video' : '2-D animation'
+  const v = evidence.verification
+  const raters = v?.raters ?? []
+  const name = (id: string) => {
+    const [base, ...rest] = id.split(' (')
+    return (titles[base] ?? base.replace(/_/g, ' ')) + (rest.length ? ` (${rest.join(' (')}` : '')
+  }
   return (
-    <Section
-      title="Evidence"
-      status={`Tier ${evidence.tier} · ${evidence.availability.replace(/_/g, ' ')}`}
-    >
-      <p className="prose">{TIER_LIMITS[evidence.tier]}</p>
+    <Section title="Evidence" status={TIERS[evidence.tier]}>
+      <p className="prose">{TIER_NOTES[evidence.tier]}</p>
       <ul className="facts">
-        {evidence.verification && (
-          <li className="fact">
-            <span className="fact-label">Review clips </span>
-            <span className="fact-value">{mode} on /verify.html</span>
-          </li>
-        )}
-        {evidence.verification && (
-          <li className="fact">
-            <span className="fact-label">Human review </span>
+        {(evidence.results ?? []).map((r) => (
+          <li className="fact" key={r.split}>
+            <span className="fact-label">On the {SPLITS[r.split] ?? r.split}</span>
             <span className="fact-value">
-              {(evidence.verification.raters ?? []).length === 0
-                ? `not done yet · ${evidence.verification.hits_sampled} hits and ${evidence.verification.near_misses_sampled} near-misses waiting (of ${evidence.verification.hits_found} found)`
-                : `${(evidence.verification.raters ?? []).length} raters · precision ${evidence.verification.precision ?? '–'} · kappa ${evidence.verification.kappa ?? '–'}`}
+              {pct(r.precision)} precision, {pct(r.recall)} recall
+            </span>
+          </li>
+        ))}
+        {evidence.hits && (
+          <li className="fact">
+            <span className="fact-label">Found in the {SPLITS[evidence.hits.split] ?? evidence.hits.split}</span>
+            <span className="fact-value">
+              {evidence.hits.count.toLocaleString()} in {evidence.hits.matches} games
             </span>
           </li>
         )}
-        {evidence.provider_flag && (
+        {v && (
           <li className="fact">
-            <span className="fact-label">Reproduces flag </span>
-            <span className="fact-value">{evidence.provider_flag}</span>
+            <span className="fact-label">Clips to check</span>
+            <span className="fact-value">
+              {raters.length === 0
+                ? `${v.hits_sampled + v.near_misses_sampled}, none labelled yet`
+                : `labelled by ${raters.length}, precision ${v.precision ?? '–'}`}
+            </span>
           </li>
         )}
+        {(evidence.overlaps ?? []).map((o) => (
+          <li className="fact" key={o.other + o.split}>
+            <span className="fact-label">Both find, with {name(o.other)}</span>
+            <span className="fact-value">
+              {o.both.toLocaleString()} of these {o.count.toLocaleString()}
+            </span>
+          </li>
+        ))}
+        {named.map((dataset) => (
+          <li className="fact" key={dataset}>
+            <span className="fact-label">Data</span>
+            <span className="fact-value">{DATASETS[dataset].title}</span>
+          </li>
+        ))}
       </ul>
-      {named.length > 0 && (
-        <ul className="facts">
-          {named.map((dataset) => (
-            <li className="fact" key={dataset}>
-              <span className="fact-label">{DATASETS[dataset].title}</span>
-              <span className="fact-value">{DATASETS[dataset].coverage}</span>
-            </li>
-          ))}
-        </ul>
+      {evidence.notes && (
+        <details className="more">
+          <summary>Notes</summary>
+          <p className="note">{readable(evidence.notes, titles)}</p>
+        </details>
       )}
-      {((evidence.results ?? []).length > 0 || (evidence.overlaps ?? []).length > 0 || evidence.hits) && (
-        <ul className="facts">
-          {evidence.hits && (
-            <li className="fact">
-              <span className="fact-label">Hits on {evidence.hits.split}</span>
-              <span className="fact-value">
-                {evidence.hits.count} in {evidence.hits.matches} matches ({evidence.hits.unit})
-              </span>
-            </li>
-          )}
-          {(evidence.results ?? []).map((r) => (
-            <li className="fact" key={r.split}>
-              <span className="fact-label">F1 on {r.split}</span>
-              <span className="fact-value">
-                {r.f1} (P {r.precision}, R {r.recall})
-              </span>
-            </li>
-          ))}
-          {(evidence.overlaps ?? []).map((o) => (
-            <li className="fact" key={o.other + o.split}>
-              <span className="fact-label">Agrees with {o.other}</span>
-              <span className="fact-value">
-                {o.both} of {o.count} · Jaccard {o.jaccard ?? '–'}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {evidence.notes && <p className="note">{evidence.notes}</p>}
     </Section>
   )
 }
 
 function Links({
   entry,
-  group,
+  titles,
   onSelect,
 }: {
   entry: LoadedEntry
-  group: string[]
+  titles: Record<string, string>
   onSelect: (id: string) => void
 }) {
   const rows: [string, string[]][] = [
-    ['Conflicts with', entry.conflicts_with],
+    ['Rival definitions', entry.conflicts_with],
     ['Related', entry.related],
   ]
-  if (group.length < 2 && rows.every(([, ids]) => ids.length === 0)) return null
+  if (rows.every(([, ids]) => ids.length === 0)) return null
 
   return (
-    <Section
-      title="Links"
-      status={
-        group.length > 1
-          ? `${group.length} entries must stay on the same side of any split`
-          : undefined
-      }
-    >
+    <Section title="See also">
       <div className="links">
         {rows
           .filter(([, ids]) => ids.length > 0)
           .map(([label, ids]) => (
             <div className="link-row" key={label}>
               <span className="link-label">{label}</span>
-              <span>
+              <span className="link-list">
                 {ids.map((id) => (
-                  <button
-                    className="link-button"
-                    key={id}
-                    onClick={() => onSelect(id)}
-                  >
-                    {id}
+                  <button className="link-button" key={id} onClick={() => onSelect(id)}>
+                    {titles[id] ?? id}
                   </button>
                 ))}
               </span>
@@ -433,7 +389,7 @@ function Editor({
     if (
       reviewed &&
       !window.confirm(
-        `${entry.pattern_id} has been ${entry.review.status}. Saving a new sketch ` +
+        `${entry.title} has been ${entry.review.status}. Saving a new sketch ` +
           `sends it back to draft so it is reviewed again. Continue?`,
       )
     ) {
@@ -557,7 +513,7 @@ export default function App() {
   }, [])
 
   const { entries, sources } = corpus
-  const groups = useMemo(() => leakageGroups(entries), [entries])
+  const titles = useMemo(() => Object.fromEntries(entries.map((e) => [e.pattern_id, e.title])), [entries])
   const entry = entries.find((e) => e.pattern_id === selectedId)
 
   const byFamily = useMemo(() => {
@@ -570,42 +526,26 @@ export default function App() {
     return (
       <main className="inspector">
         <h1 className="entry-title display">No entries yet</h1>
-        <p className="note">
-          Create one with <code>tactibench new my_pattern</code>, then reload.
-        </p>
+        <p className="note">Loading…</p>
       </main>
     )
   }
-
-  const groupMembers = Object.entries(groups)
-    .filter(([, g]) => g === groups[entry.pattern_id])
-    .map(([id]) => id)
 
   const header = (
     <header className="stage-head">
       <div>
         <h1 className="entry-title display">{entry.title}</h1>
         <p className="entry-meta">
-          <span>{entry.pattern_id}</span>
-          <span>{FAMILY_NAMES[entry.family] ?? entry.family}</span>
-          <span>{entry.review.status.replace(/_/g, ' ')}</span>
+          {FAMILY_NAMES[entry.family] ?? entry.family} · {STATUS_NAMES[entry.review.status]}
         </p>
       </div>
 
-      {/* Plan is the authoritative view: it is the geometry the release
-          ships. Perspective is for reading a sketch quickly. */}
       <div className="view-toggle">
-        <button
-          aria-pressed={view === 'perspective'}
-          onClick={() => setView('perspective')}
-        >
-          Perspective
+        <button aria-pressed={view === 'perspective'} onClick={() => setView('perspective')}>
+          3D
         </button>
-        <button
-          aria-pressed={view === 'plan'}
-          onClick={() => setView('plan')}
-        >
-          Plan
+        <button aria-pressed={view === 'plan'} onClick={() => setView('plan')}>
+          Flat
         </button>
         <button aria-pressed={view === 'edit'} onClick={() => setView('edit')}>
           Edit
@@ -619,13 +559,10 @@ export default function App() {
       <nav className="rail">
         <div className="rail-head">
           <h1 className="wordmark display">TactiBench</h1>
-          <p className="rail-count">
-            {entries.length} {entries.length === 1 ? 'entry' : 'entries'} ·{' '}
-            {Object.keys(sources).length} sources
-          </p>
           <div className="rail-pages">
             {(
               [
+                ['catalogue', 'Tactics'],
                 ['coverage', 'Coverage'],
                 ['validation', 'Validation'],
                 ['hardset', 'Hard set'],
@@ -638,6 +575,7 @@ export default function App() {
                 aria-current={page === target}
                 onClick={() => {
                   if (page === target || (page === 'catalogue' && !mayDiscard())) return
+                  if (target === 'catalogue') setView('perspective')
                   setEditorDirty(false)
                   setPage(target)
                 }}
@@ -666,8 +604,7 @@ export default function App() {
                   setSelectedId(e.pattern_id)
                 }}
               >
-                <span>{e.title}</span>
-                <span className="entry-tier">{e.evidence.tier}</span>
+                {e.title}
               </button>
             ))}
           </div>
@@ -679,7 +616,7 @@ export default function App() {
       ) : page === 'validation' ? (
         <Validation />
       ) : page === 'hardset' ? (
-        <HardSet />
+        <HardSet titles={titles} />
       ) : page === 'coverage' ? (
         <Coverage
           onOpen={(id) => {
@@ -707,11 +644,7 @@ export default function App() {
           ) : (
             <Pitch scene={entry.sketch} highlightParticipant={hoveredRole} />
           )}
-          <p className="viewport-hint">
-            {view === 'perspective'
-              ? 'Drag to look around, scroll to zoom. Passes arc through the air; runs stay on the turf.'
-              : 'Plan view — the geometry published with the release.'}
-          </p>
+          {view === 'perspective' && <p className="viewport-hint">Drag to turn, scroll to zoom</p>}
           <ExportSvg scene={entry.sketch} id={entry.pattern_id} title={entry.title} />
         </div>
       </section>
@@ -719,9 +652,9 @@ export default function App() {
       <aside className="inspector">
         <Definition entry={entry} onHoverRole={setHoveredRole} />
         <Phrasings key={entry.pattern_id} entry={entry} sources={sources} onSaved={refresh} />
-        <Query entry={entry} />
-        <Evidence entry={entry} />
-        <Links entry={entry} group={groupMembers} onSelect={setSelectedId} />
+        <Query entry={entry} titles={titles} />
+        <Evidence entry={entry} titles={titles} />
+        <Links entry={entry} titles={titles} onSelect={setSelectedId} />
       </aside>
         </>
       )}

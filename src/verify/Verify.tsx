@@ -60,7 +60,7 @@ export default function Verify() {
     fetch('/verify/clips.json')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
       .then(setData)
-      .catch(() => setError('No clips yet. Run: python -m tactibench sample'))
+      .catch(() => setError('No clips yet. Run python -m tactibench sample first.'))
   }, [])
 
   const sample = data?.sample ?? ''
@@ -125,7 +125,7 @@ export default function Verify() {
       exported_at: new Date().toISOString(),
       labels,
     })
-    setSent(reply.ok ? `Sent ${reply.data.labelled} labels to results/tier_b/labels/.` : reply.message)
+    setSent(reply.ok ? `Sent ${reply.data.labelled} labels.` : reply.message)
   }
 
   function exportLabels() {
@@ -160,7 +160,7 @@ export default function Verify() {
           {data.clips.map((c, i) => (
             <li key={c.clip}>
               <button className={i === index ? 'active' : ''} onClick={() => setIndex(i)}>
-                <span>{c.clip}</span>
+                <span>{i + 1}</span>
                 <span className="verify-title">{data.definitions[c.pattern].title}</span>
                 <span className={`verify-mark ${labels[c.clip] ?? ''}`}>{labels[c.clip] ?? '·'}</span>
               </button>
@@ -171,7 +171,7 @@ export default function Verify() {
           Send my labels
         </button>
         <button className="verify-export verify-export-quiet" onClick={exportLabels} disabled={!rater.trim() || done === 0}>
-          Export as a file
+          Download as a file
         </button>
         {sent && <p className="verify-sent">{sent}</p>}
       </aside>
@@ -179,7 +179,7 @@ export default function Verify() {
       <section className="verify-main">
         <header>
           <p className="verify-eyebrow">
-            Clip {clip.clip} · blue attacks left to right
+            Clip {index + 1} of {data.clips.length}. Blue attacks left to right.
           </p>
           <h1>Is this {definition.title.toLowerCase()}?</h1>
           <p className="verify-definition">{definition.text}</p>
@@ -223,10 +223,10 @@ export default function Verify() {
             </button>
           ))}
         </div>
-        {!rater.trim() && <p className="verify-hint">Type your name on the left before labelling.</p>}
+        {!rater.trim() && <p className="verify-hint">Put your name in on the left first.</p>}
         <p className="verify-hint">
-          Space plays or pauses, R restarts, arrows move between clips. The shaded part of the timeline is the
-          window the rule picked; judge whether the pattern happens there.
+          The shaded bit of the timeline is where the rule thinks it happens. Does it? Space plays and pauses, R
+          restarts, and the arrow keys move between clips.
         </p>
         <p className="verify-attribution">{data.attribution}</p>
       </section>

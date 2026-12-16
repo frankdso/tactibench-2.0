@@ -22,5 +22,7 @@ describe('api client', () => {
     expect(await post('/api/x', {})).toEqual({ ok: false, message: API_HINT })
     vi.stubGlobal('fetch', reply(500, 'proxy error'))
     expect(await post('/api/x', {})).toEqual({ ok: false, message: API_HINT })
+    vi.stubGlobal('fetch', reply(200, '{"offline": true}'))
+    expect(await post('/api/x', {})).toEqual({ ok: false, message: API_HINT })
   })
 })

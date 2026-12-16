@@ -113,8 +113,10 @@ async function loadLive(): Promise<Corpus | null> {
   try {
     const [e, s] = await Promise.all([fetch('/api/entries?full=1'), fetch('/api/sources')])
     if (!e.ok || !s.ok) return null
-    const entries = ((await e.json()).entries as TactiBenchEntry[]).map(normalise)
-    const sources = (await s.json()).sources as Source[]
+    const [entryData, sourceData] = [await e.json(), await s.json()]
+    if (!Array.isArray(entryData.entries) || !Array.isArray(sourceData.sources)) return null
+    const entries = (entryData.entries as TactiBenchEntry[]).map(normalise)
+    const sources = sourceData.sources as Source[]
     return {
       entries: entries.sort(byFamilyThenId),
       sources: Object.fromEntries(sources.map((src) => [src.source_id, src])),

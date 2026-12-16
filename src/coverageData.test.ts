@@ -27,13 +27,13 @@ describe('coverage page data', () => {
     expect(origin(row('cross_event_based'))).toBe('Academic, Provider + ours')
     expect(data(row('through_ball'))).toBe('Events + 360 frames, StatsBomb')
     expect(data(row('high_press'))).toBe('Tracking, IDSSE')
-    expect(data(row('big_chance_opta'))).toBe('Nothing usable')
+    expect(data(row('big_chance_opta'))).toBe('No usable data')
   })
 
   it('shows held-out scores only for tier A', () => {
     expect(scored(row('through_ball'))).toHaveLength(2)
     expect(scored(row('wall_pass'))).toEqual([])
-    expect(review(row('high_press'))).toMatch(/clips, unlabelled$/)
+    expect(review(row('high_press'))).toMatch(/not labelled$/)
     expect(review(row('wall_pass'))).toBeNull()
   })
 

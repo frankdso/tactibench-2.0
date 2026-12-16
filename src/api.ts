@@ -18,6 +18,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<Reply<T>> {
   } catch {
     return { ok: false, message: API_HINT }
   }
+  if ((data as { offline?: boolean })?.offline) return { ok: false, message: API_HINT }
   if (!response.ok) {
     const error = (data as { error?: string })?.error
     return { ok: false, message: error ?? `${response.status} from the API` }

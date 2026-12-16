@@ -11,23 +11,30 @@ from .coverage import build as build_coverage
 OUT = ROOT / "results" / "validation_report.json"
 
 RULES = [
-    "Every entry and source parses and matches the schema (schema/entry.schema.json).",
-    "File names match ids; every citation names a known source; every link names a known entry; conflicts are "
-    "listed on both sides; datasets are known.",
-    "Thresholds carry a unit that fits the coordinate system and a value in range; every threshold is used in a "
-    "query condition.",
-    "At least three phrasings in at least two registers, none repeated; cited phrasings carry their citation and "
-    "only those do.",
-    "Sketch ids are unique, there is at most one ball, arrows start at the marker they belong to, and markers link "
-    "only to roles the definition names.",
-    "An executed query names its evaluator; an unresolved one lists its open questions.",
-    "Tier A names the provider flag and its competitions, and its query never reads that flag. Tier B names a "
-    "dataset. Tier C lists the entries it conflicts with.",
-    "Reviewed or frozen entries need reviewers and every written phrasing audited as same meaning; frozen entries "
-    "can't have unresolved query syntax.",
-    "The labelling page shows the current definitions; the coverage matrix, benchmark card, this report and the "
-    "hard set are current.",
+    "Every entry and source has to match the schema, or it doesn't load at all.",
+    "Links have to point somewhere real: citations to a source we have, links to an entry we have, and a rivalry "
+    "listed on both entries.",
+    "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and has to "
+    "actually be used by the query.",
+    "Each entry needs at least three phrasings, in at least two styles, with no repeats. Quoted ones have to say "
+    "where they're from.",
+    "The sketch can only have one ball, arrows have to start at their player, and every player marked as a role has "
+    "to be a role the definition names.",
+    "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
+    "A Tier A entry has to say which StatsBomb flag it's checked against, and its query can't peek at that flag. "
+    "Tier B needs a dataset. Tier C has to name its rivals.",
+    "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. "
+    "Nothing gets frozen while its query syntax is still open.",
+    "The generated pages (coverage, card, this report, the clips and the hard set) have to be up to date.",
 ]
+
+UNIT_WORDS = {"seconds": "s", "metres": " m", "m_per_s": " m/s", "sb_units": " units", "degrees": "°",
+              "count": "", "fraction": ""}
+
+
+def number(t):
+    return f"{t.value:g}{UNIT_WORDS.get(t.unit, '')}"
+
 
 NUMBER_WORDS = {
     1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
@@ -57,6 +64,8 @@ def spellings(value, unit):
         for v in (value, 1 - value):
             out |= {f"{v * 100:g}%", f"{v * 100:g} per cent"}
             out |= {w for f, words in FRACTION_WORDS.items() if abs(f - v) < 1e-6 for w in words}
+    if unit == "count" and value == 0:
+        out |= {"no", "none", "nobody", "without", "anyone else", "before any"}
     if unit == "sb_units" and value in PITCH_WORDS:
         out |= set(PITCH_WORDS[value])
     return out
@@ -78,7 +87,7 @@ def consistency(entry):
         "missing_roles": [r for r in roles if r not in in_sketch],
         "thresholds": len(thresholds),
         "thresholds_in_phrasings": len(said),
-        "unstated": [t.name for t in thresholds if t.name not in said],
+        "unstated": [number(t) for t in thresholds if t.name not in said],
         "phrasings": len(entry.phrasings),
         "audited": sum(p.audit is not None for p in entry.phrasings),
         "same_meaning": sum(bool(p.audit and p.audit.same_meaning) for p in entry.phrasings),
@@ -127,10 +136,14 @@ def build(report=None):
     gaps = []
     for pid, r in rows.items():
         if r["missing_roles"]:
-            gaps.append([entries[pid].title, "sketch", "no marker for " + ", ".join(r["missing_roles"])])
+            gaps.append([entries[pid].title, "The sketch doesn't show the "
+                         + " or ".join(x.replace("_", " ") for x in r["missing_roles"]) + "."])
         if r["unstated"]:
-            gaps.append([entries[pid].title, "phrasings", "no phrasing writes the value of " + ", ".join(r["unstated"])
-                         + "; check it is said another way"])
+            gaps.append([entries[pid].title, "No phrasing writes " + " or ".join(r["unstated"])
+                         + ". Probably said another way, but worth checking."])
+
+    def titled(ids):
+        return " and ".join(entries[i].title if i in entries else i for i in ids.split(", ")) if ids else "–"
 
     review = review_state()
     review_rows = []
@@ -148,61 +161,63 @@ def build(report=None):
     pairs = [p for g in json.loads((ROOT / "results" / "contested" / "dev.json").read_text())["groups"].values()
              for p in g["pairs"]]
     kappas = [p["kappa"] for p in pairs if p["kappa"] is not None]
+    n = len(entries)
+    frozen = t["review_status"].get("frozen", 0)
+    labelled = review and review.get("raters")
+
+    def pct(x):
+        return f"{x * 100:.0f}%"
 
     sections = [
-        section("summary", "Summary", facts=[
-            ["Validator", f"{len(report.errors)} errors, {len(report.warnings)} warnings over {len(entries)} entries "
-                          f"and {len(report.sources)} sources"],
-            ["Complete entries", f"{len(entries)} of {len(entries)} have every required part (the schema refuses "
-                                 f"anything less)"],
-            ["Frozen", f"{t['review_status'].get('frozen', 0)} of {len(entries)}"],
-            ["Sketch shows every role", f"{full_sketch} of {len(entries)} entries ({roles_drawn} of {roles_total} roles)"],
-            ["Phrasings state every threshold", f"{all_said} of {len(entries)} entries ({thr_said} of {thr_total} "
-                                                f"thresholds stated in at least one phrasing)"],
-            ["Phrasings audited", f"{t['phrasings_audited']} of {t['phrasings']}"],
-            ["Tier A", f"{len(tier_a)} entries scored on held-out splits; precision "
-                       f"{min(s['precision'] for s in held):.3f}–{max(s['precision'] for s in held):.3f}, recall "
-                       f"{min(s['recall'] for s in held):.3f}–{max(s['recall'] for s in held):.3f}"],
-            ["Tier B review", "no labels yet" if not review or not review.get("raters") else
-                              f"{len(review['raters'])} raters; overall kappa {review.get('kappa')}"],
-            ["Tier C", f"{len(pairs)} pairs of rival readings; kappa {min(kappas):.3f}–{max(kappas):.3f}"],
-            ["Hard set", "not drawn yet" if not hard else
-                         f"{hard['cases']} cases, {hard['ruled']} ruled on by {len(hard['reviewers'])} "
-                         + ("reviewer" if len(hard['reviewers']) == 1 else "reviewers")],
+        section("summary", "Where things stand", facts=[
+            ["Checker", "Nothing wrong: no errors or warnings across all "
+                        f"{n} entries and {len(report.sources)} sources." if not report.warnings and not report.errors
+                        else f"{len(report.errors)} errors and {len(report.warnings)} warnings."],
+            ["Frozen", "None yet. Everything is still a draft." if not frozen else f"{frozen} of {n}."],
+            ["Sketches", f"{full_sketch} of {n} show every role the definition talks about."],
+            ["Phrasings", f"{all_said} of {n} write out every number in the definition somewhere. "
+                          f"{t['phrasings_audited']} of {t['phrasings']} have been checked by one of us."],
+            ["Tier A", f"{len(tier_a)} entries checked against StatsBomb on matches we never tuned on. Precision "
+                       f"runs from {pct(min(s['precision'] for s in held))} to {pct(max(s['precision'] for s in held))}, "
+                       f"recall from {pct(min(s['recall'] for s in held))} to {pct(max(s['recall'] for s in held))}."],
+            ["Tier B clips", "Nobody has labelled any yet." if not labelled else
+                             f"Labelled by {len(review['raters'])} of us, agreement (kappa) {review.get('kappa')}."],
+            ["Tier C", f"{len(pairs)} pairs of rival definitions compared. Agreement (kappa) runs from "
+                       f"{min(kappas):.2f} to {max(kappas):.2f}."],
+            ["Hard set", "Not drawn yet." if not hard else
+                         f"{hard['ruled']} of {hard['cases']} moments ruled on so far."],
         ]),
-        section("rules", "What the validator enforces", lists=[{"title": None, "items": RULES}],
-                paragraphs=[f"Warnings now: {len(report.warnings)}." if not report.warnings else
-                            "Warnings now: " + "; ".join(report.warnings)]),
-        section("consistency", "Text, sketch and query",
+        section("rules", "What the checker won't let through", lists=[{"title": None, "items": RULES}],
+                paragraphs=None if not report.warnings else ["Current warnings: " + "; ".join(report.warnings)]),
+        section("consistency", "Do the text and the sketch agree?",
                 paragraphs=[
-                    "The validator already guarantees that every threshold is used by the query and that sketch "
-                    "markers only name real roles. These two checks go the other way and are reported, not enforced:",
-                    "Roles in sketch: does every participant the definition names have a marker on the pitch? "
-                    "Thresholds in phrasings: is each threshold's number written in at least one phrasing (as digits "
-                    "or a word, or a percentage for fractions)? That second check is a text match, so it can miss a "
-                    "rewording like 'half a second'; it points the phrasing audit at likely drift, it doesn't replace it.",
+                    "The checker already makes sure every number is used by the query and every marked player is a "
+                    "real role. This goes the other way: does the sketch show every role, and does at least one "
+                    "phrasing write out each number?",
+                    "The second one is just a text search, so it misses things like 'half a second'. Treat it as a "
+                    "pointer for the phrasing check, not a replacement for it.",
                 ],
-                table={"columns": ["Entry", "Roles in sketch", "Thresholds in phrasings", "Phrasings audited"],
-                       "rows": [[entries[pid].title, f"{r['roles_in_sketch']} / {r['roles']}",
-                                 f"{r['thresholds_in_phrasings']} / {r['thresholds']}",
-                                 f"{r['audited']} / {r['phrasings']}"] for pid, r in rows.items()]}),
-        section("gaps", "Worth a look in the audit",
-                table={"columns": ["Entry", "Where", "What"], "rows": gaps} if gaps else None,
-                paragraphs=None if gaps else ["None: every sketch shows every role and every threshold is stated."]),
-        section("tier_b_review", "Tier B review labels",
-                table={"columns": ["Entry", "Hits sampled", "Confirmed", "Rejected", "Unclear", "Precision", "Kappa"],
+                table={"columns": ["Entry", "Roles drawn", "Numbers written out", "Phrasings checked"],
+                       "rows": [[entries[pid].title, f"{r['roles_in_sketch']} of {r['roles']}",
+                                 f"{r['thresholds_in_phrasings']} of {r['thresholds']}" if r["thresholds"] else "–",
+                                 f"{r['audited']} of {r['phrasings']}"] for pid, r in rows.items()]}),
+        section("gaps", "Worth a second look",
+                table={"columns": ["Entry", "What"], "rows": gaps} if gaps else None,
+                paragraphs=None if gaps else ["Nothing: every sketch shows every role and every number is written out."]),
+        section("tier_b_review", "Clip labels",
+                table={"columns": ["Entry", "Clips", "Yes", "No", "Not decided", "Precision", "Kappa"],
                        "rows": review_rows} if review_rows else None,
-                paragraphs=["A hit is confirmed or rejected only once two raters have answered yes or no; anything "
-                            "else is unclear. Precision is confirmed over decided hits; kappa is the mean over pairs "
-                            "of raters on clips both decided."]),
+                paragraphs=["A clip only counts as yes or no once two of us have given the same answer. Anything "
+                            "else stays undecided. Precision is the share of decided clips that were a yes."]),
     ]
     if hard:
-        sections.append(section("hard_set", "Tier C hard set", paragraphs=[
-            f"{hard['cases']} cases where rival readings disagree, drawn with seed {hard['seed']}. "
-            f"{hard['ruled']} have at least one ruling."],
-            table={"columns": ["Idea", "Cases", "Ruled on", "Boundary cases", "Readings judged right most often"],
-                   "rows": [[g.replace("_", " "), r["cases"], r["ruled"], r["boundary"], r["favoured"] or "–"]
-                            for g, r in hard["groups"].items()]}))
+        sections.append(section("hard_set", "Hard set", paragraphs=[
+            f"{hard['cases']} moments where two definitions of the same thing disagree, "
+            f"{hard['cases'] // max(len(hard['groups']), 1)} for each idea. We each say whether it's the real thing "
+            "before seeing which definition said what."],
+            table={"columns": ["Idea", "Moments", "Ruled on", "Said 'depends'", "Closest to what we said"],
+                   "rows": [[g.replace("_", " ").capitalize(), r["cases"], r["ruled"], r["boundary"],
+                             titled(r["favoured"])] for g, r in hard["groups"].items()]}))
     for s in sections:
         for key in ("table", "paragraphs"):
             if s.get(key) is None:

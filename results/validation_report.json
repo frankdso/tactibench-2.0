@@ -3,484 +3,466 @@
   "sections": [
     {
       "id": "summary",
-      "title": "Summary",
+      "title": "Where things stand",
       "facts": [
         [
-          "Validator",
-          "0 errors, 0 warnings over 60 entries and 10 sources"
-        ],
-        [
-          "Complete entries",
-          "60 of 60 have every required part (the schema refuses anything less)"
+          "Checker",
+          "Nothing wrong: no errors or warnings across all 60 entries and 10 sources."
         ],
         [
           "Frozen",
-          "0 of 60"
+          "None yet. Everything is still a draft."
         ],
         [
-          "Sketch shows every role",
-          "60 of 60 entries (117 of 117 roles)"
+          "Sketches",
+          "60 of 60 show every role the definition talks about."
         ],
         [
-          "Phrasings state every threshold",
-          "58 of 60 entries (128 of 130 thresholds stated in at least one phrasing)"
-        ],
-        [
-          "Phrasings audited",
-          "0 of 190"
+          "Phrasings",
+          "59 of 60 write out every number in the definition somewhere. 0 of 190 have been checked by one of us."
         ],
         [
           "Tier A",
-          "8 entries scored on held-out splits; precision 0.035–1.000, recall 0.664–1.000"
+          "8 entries checked against StatsBomb on matches we never tuned on. Precision runs from 4% to 100%, recall from 66% to 100%."
         ],
         [
-          "Tier B review",
-          "no labels yet"
+          "Tier B clips",
+          "Nobody has labelled any yet."
         ],
         [
           "Tier C",
-          "14 pairs of rival readings; kappa 0.000–0.753"
+          "14 pairs of rival definitions compared. Agreement (kappa) runs from 0.00 to 0.75."
         ],
         [
           "Hard set",
-          "24 cases, 0 ruled on by 0 reviewers"
+          "0 of 24 moments ruled on so far."
         ]
       ]
     },
     {
       "id": "rules",
-      "title": "What the validator enforces",
+      "title": "What the checker won't let through",
       "lists": [
         {
           "title": null,
           "items": [
-            "Every entry and source parses and matches the schema (schema/entry.schema.json).",
-            "File names match ids; every citation names a known source; every link names a known entry; conflicts are listed on both sides; datasets are known.",
-            "Thresholds carry a unit that fits the coordinate system and a value in range; every threshold is used in a query condition.",
-            "At least three phrasings in at least two registers, none repeated; cited phrasings carry their citation and only those do.",
-            "Sketch ids are unique, there is at most one ball, arrows start at the marker they belong to, and markers link only to roles the definition names.",
-            "An executed query names its evaluator; an unresolved one lists its open questions.",
-            "Tier A names the provider flag and its competitions, and its query never reads that flag. Tier B names a dataset. Tier C lists the entries it conflicts with.",
-            "Reviewed or frozen entries need reviewers and every written phrasing audited as same meaning; frozen entries can't have unresolved query syntax.",
-            "The labelling page shows the current definitions; the coverage matrix, benchmark card, this report and the hard set are current."
+            "Every entry and source has to match the schema, or it doesn't load at all.",
+            "Links have to point somewhere real: citations to a source we have, links to an entry we have, and a rivalry listed on both entries.",
+            "Every threshold needs a unit that makes sense for the pitch it's measured on, a sensible value, and has to actually be used by the query.",
+            "Each entry needs at least three phrasings, in at least two styles, with no repeats. Quoted ones have to say where they're from.",
+            "The sketch can only have one ball, arrows have to start at their player, and every player marked as a role has to be a role the definition names.",
+            "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
+            "A Tier A entry has to say which StatsBomb flag it's checked against, and its query can't peek at that flag. Tier B needs a dataset. Tier C has to name its rivals.",
+            "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. Nothing gets frozen while its query syntax is still open.",
+            "The generated pages (coverage, card, this report, the clips and the hard set) have to be up to date."
           ]
         }
-      ],
-      "paragraphs": [
-        "Warnings now: 0."
       ]
     },
     {
       "id": "consistency",
-      "title": "Text, sketch and query",
+      "title": "Do the text and the sketch agree?",
       "paragraphs": [
-        "The validator already guarantees that every threshold is used by the query and that sketch markers only name real roles. These two checks go the other way and are reported, not enforced:",
-        "Roles in sketch: does every participant the definition names have a marker on the pitch? Thresholds in phrasings: is each threshold's number written in at least one phrasing (as digits or a word, or a percentage for fractions)? That second check is a text match, so it can miss a rewording like 'half a second'; it points the phrasing audit at likely drift, it doesn't replace it."
+        "The checker already makes sure every number is used by the query and every marked player is a real role. This goes the other way: does the sketch show every role, and does at least one phrasing write out each number?",
+        "The second one is just a text search, so it misses things like 'half a second'. Treat it as a pointer for the phrasing check, not a replacement for it."
       ],
       "table": {
         "columns": [
           "Entry",
-          "Roles in sketch",
-          "Thresholds in phrasings",
-          "Phrasings audited"
+          "Roles drawn",
+          "Numbers written out",
+          "Phrasings checked"
         ],
         "rows": [
           [
             "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
-            "1 / 1",
-            "0 / 0",
-            "0 / 3"
+            "1 of 1",
+            "–",
+            "0 of 3"
           ],
           [
             "Recovery (Wyscout)",
-            "1 / 1",
-            "0 / 0",
-            "0 / 3"
+            "1 of 1",
+            "–",
+            "0 of 3"
           ],
           [
             "Big chance (Opta)",
-            "1 / 1",
-            "0 / 0",
-            "0 / 3"
+            "1 of 1",
+            "–",
+            "0 of 3"
           ],
           [
             "Big chance by xG threshold",
-            "1 / 1",
-            "1 / 1",
-            "0 / 3"
+            "1 of 1",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Front-three player comes short",
-            "2 / 2",
-            "5 / 5",
-            "0 / 3"
+            "2 of 2",
+            "5 of 5",
+            "0 of 3"
           ],
           [
             "Counter-attack (FIFA description, 10 s / four-pass reading)",
-            "2 / 2",
-            "3 / 3",
-            "0 / 3"
+            "2 of 2",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Counterattack (StatsBomb)",
-            "2 / 2",
-            "3 / 3",
-            "0 / 4"
+            "2 of 2",
+            "3 of 3",
+            "0 of 4"
           ],
           [
             "Counterattack (Wyscout)",
-            "2 / 2",
-            "0 / 0",
-            "0 / 3"
+            "2 of 2",
+            "–",
+            "0 of 3"
           ],
           [
             "Counterpress",
-            "2 / 2",
-            "1 / 1",
-            "0 / 4"
+            "2 of 2",
+            "1 of 1",
+            "0 of 4"
           ],
           [
             "Counterpressing recovery (Wyscout)",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Three players around the ball after losing it (counterpress proxy)",
-            "3 / 3",
-            "3 / 3",
-            "0 / 3"
+            "3 of 3",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Cross (TactiBench end-point reading)",
-            "2 / 2",
-            "3 / 4",
-            "0 / 4"
+            "2 of 2",
+            "3 of 4",
+            "0 of 4"
           ],
           [
             "Cross (Opta)",
-            "2 / 2",
-            "0 / 0",
-            "0 / 3"
+            "2 of 2",
+            "–",
+            "0 of 3"
           ],
           [
             "Cross (StatsBomb)",
-            "2 / 2",
-            "5 / 5",
-            "0 / 4"
+            "2 of 2",
+            "5 of 5",
+            "0 of 4"
           ],
           [
             "Cross (TactiBench tracking-geometry reading)",
-            "1 / 1",
-            "2 / 2",
-            "0 / 4"
+            "1 of 1",
+            "2 of 2",
+            "0 of 4"
           ],
           [
             "Cross (Wyscout)",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Pull-back (Opta)",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Cutback (StatsBomb)",
-            "2 / 2",
-            "6 / 6",
-            "0 / 4"
+            "2 of 2",
+            "6 of 6",
+            "0 of 4"
           ],
           [
             "Diagonal run from wide towards the middle",
-            "2 / 2",
-            "5 / 5",
-            "0 / 3"
+            "2 of 2",
+            "5 of 5",
+            "0 of 3"
           ],
           [
             "Most advanced player drops deep (false-nine style)",
-            "1 / 1",
-            "3 / 3",
-            "0 / 3"
+            "1 of 1",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Fast break (Opta)",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Entry into the final third",
-            "1 / 1",
-            "1 / 1",
-            "0 / 3"
+            "1 of 1",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "High defensive line",
-            "2 / 2",
-            "3 / 3",
-            "0 / 3"
+            "2 of 2",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "High press on the opponent's build-up",
-            "3 / 3",
-            "5 / 5",
-            "0 / 3"
+            "3 of 3",
+            "5 of 5",
+            "0 of 3"
           ],
           [
             "High recovery (Wyscout)",
-            "1 / 1",
-            "1 / 1",
-            "0 / 3"
+            "1 of 1",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "High turnover (Opta)",
-            "1 / 1",
-            "1 / 1",
-            "0 / 3"
+            "1 of 1",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "High regain after the opponent's build-up on our left",
-            "4 / 4",
-            "4 / 4",
-            "0 / 3"
+            "4 of 4",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "Line break by opponents passed",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Line break (FIFA)",
-            "2 / 2",
-            "0 / 0",
-            "0 / 3"
+            "2 of 2",
+            "–",
+            "0 of 3"
           ],
           [
             "Direct long ball from the back",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Long throw into the box",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Low defensive block",
-            "2 / 2",
-            "4 / 4",
-            "0 / 3"
+            "2 of 2",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "Back line steps up past an opponent (offside-trap shape)",
-            "2 / 2",
-            "3 / 3",
-            "0 / 3"
+            "2 of 2",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Overlapping run past the ball on the outside",
-            "2 / 2",
-            "4 / 4",
-            "0 / 3"
+            "2 of 2",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "Shot assist (StatsBomb)",
-            "2 / 2",
-            "0 / 1",
-            "0 / 4"
+            "2 of 2",
+            "1 of 1",
+            "0 of 4"
           ],
           [
             "Possession from a corner (StatsBomb)",
-            "2 / 2",
-            "0 / 0",
-            "0 / 4"
+            "2 of 2",
+            "–",
+            "0 of 4"
           ],
           [
             "Press triggered by a back pass",
-            "3 / 3",
-            "4 / 4",
-            "0 / 3"
+            "3 of 3",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "Pressing the goalkeeper",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "High press from pressure events",
-            "1 / 1",
-            "3 / 3",
-            "0 / 3"
+            "1 of 1",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Progressive carry",
-            "1 / 1",
-            "2 / 2",
-            "0 / 3"
+            "1 of 1",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Progressive pass (Opta)",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Progressive pass (Wyscout)",
-            "1 / 1",
-            "3 / 3",
-            "0 / 3"
+            "1 of 1",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Into the box within 10 seconds of a regain",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Shot within 10 seconds of a regain",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Spare outfielder in our half while we attack (rest-defence headcount)",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Run in behind the defensive line",
-            "2 / 2",
-            "3 / 3",
-            "0 / 3"
+            "2 of 2",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Overlap: ball played to the overlapper",
-            "2 / 2",
-            "3 / 3",
-            "0 / 3"
+            "2 of 2",
+            "3 of 3",
+            "0 of 3"
           ],
           [
             "Overlap: running round the outside",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Short corner",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Short goal kick",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Switch of play (StatsBomb)",
-            "2 / 2",
-            "1 / 1",
-            "0 / 4"
+            "2 of 2",
+            "1 of 1",
+            "0 of 4"
           ],
           [
             "Foul soon after losing the ball",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Successful take-on in the final third",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Quick lay-off to a third player (third-man style)",
-            "3 / 3",
-            "4 / 4",
-            "0 / 3"
+            "3 of 3",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "Through ball (StatsBomb)",
-            "3 / 3",
-            "2 / 2",
-            "0 / 4"
+            "3 of 3",
+            "2 of 2",
+            "0 of 4"
           ],
           [
             "Through ball (Opta)",
-            "3 / 3",
-            "2 / 2",
-            "0 / 3"
+            "3 of 3",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Through pass (Wyscout)",
-            "2 / 2",
-            "1 / 1",
-            "0 / 3"
+            "2 of 2",
+            "1 of 1",
+            "0 of 3"
           ],
           [
             "Underlapping run past the ball on the inside",
-            "2 / 2",
-            "4 / 4",
-            "0 / 3"
+            "2 of 2",
+            "4 of 4",
+            "0 of 3"
           ],
           [
             "One-two (wall pass)",
-            "2 / 2",
-            "2 / 2",
-            "0 / 3"
+            "2 of 2",
+            "2 of 2",
+            "0 of 3"
           ],
           [
             "Wide overload in the attacking half",
-            "3 / 3",
-            "4 / 4",
-            "0 / 3"
+            "3 of 3",
+            "4 of 4",
+            "0 of 3"
           ]
         ]
       }
     },
     {
       "id": "gaps",
-      "title": "Worth a look in the audit",
+      "title": "Worth a second look",
       "table": {
         "columns": [
           "Entry",
-          "Where",
           "What"
         ],
         "rows": [
           [
             "Cross (TactiBench end-point reading)",
-            "phrasings",
-            "no phrasing writes the value of box_half_width; check it is said another way"
-          ],
-          [
-            "Shot assist (StatsBomb)",
-            "phrasings",
-            "no phrasing writes the value of max_other_touches; check it is said another way"
+            "No phrasing writes 22 units. Probably said another way, but worth checking."
           ]
         ]
       }
     },
     {
       "id": "tier_b_review",
-      "title": "Tier B review labels",
+      "title": "Clip labels",
       "table": {
         "columns": [
           "Entry",
-          "Hits sampled",
-          "Confirmed",
-          "Rejected",
-          "Unclear",
+          "Clips",
+          "Yes",
+          "No",
+          "Not decided",
           "Precision",
           "Kappa"
         ],
@@ -614,75 +596,75 @@
         ]
       },
       "paragraphs": [
-        "A hit is confirmed or rejected only once two raters have answered yes or no; anything else is unclear. Precision is confirmed over decided hits; kappa is the mean over pairs of raters on clips both decided."
+        "A clip only counts as yes or no once two of us have given the same answer. Anything else stays undecided. Precision is the share of decided clips that were a yes."
       ]
     },
     {
       "id": "hard_set",
-      "title": "Tier C hard set",
+      "title": "Hard set",
       "paragraphs": [
-        "24 cases where rival readings disagree, drawn with seed 2026. 0 have at least one ruling."
+        "24 moments where two definitions of the same thing disagree, 3 for each idea. We each say whether it's the real thing before seeing which definition said what."
       ],
       "table": {
         "columns": [
           "Idea",
-          "Cases",
+          "Moments",
           "Ruled on",
-          "Boundary cases",
-          "Readings judged right most often"
+          "Said 'depends'",
+          "Closest to what we said"
         ],
         "rows": [
           [
-            "progressive pass",
+            "Progressive pass",
             3,
             0,
             0,
             "–"
           ],
           [
-            "cross",
+            "Cross",
             3,
             0,
             0,
             "–"
           ],
           [
-            "cutback",
+            "Cutback",
             3,
             0,
             0,
             "–"
           ],
           [
-            "through ball",
+            "Through ball",
             3,
             0,
             0,
             "–"
           ],
           [
-            "high regain",
+            "High regain",
             3,
             0,
             0,
             "–"
           ],
           [
-            "recovery",
+            "Recovery",
             3,
             0,
             0,
             "–"
           ],
           [
-            "counterattack",
+            "Counterattack",
             3,
             0,
             0,
             "–"
           ],
           [
-            "counterpress",
+            "Counterpress",
             3,
             0,
             0,
@@ -821,7 +803,7 @@
       "thresholds": 4,
       "thresholds_in_phrasings": 3,
       "unstated": [
-        "box_half_width"
+        "22 units"
       ],
       "phrasings": 4,
       "audited": 0,
@@ -1074,10 +1056,8 @@
       "roles_in_sketch": 2,
       "missing_roles": [],
       "thresholds": 1,
-      "thresholds_in_phrasings": 0,
-      "unstated": [
-        "max_other_touches"
-      ],
+      "thresholds_in_phrasings": 1,
+      "unstated": [],
       "phrasings": 4,
       "audited": 0,
       "same_meaning": 0

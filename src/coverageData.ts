@@ -1,4 +1,4 @@
-// The coverage matrix, as written by `python -m tactibench coverage` to results/coverage.json.
+// The coverage table, as written by `python -m tactibench reports` to results/coverage.json.
 
 import csvText from '../results/coverage.csv?raw'
 
@@ -65,7 +65,7 @@ export function origin(row: CoverageRow) {
 
 /** What the rule reads. */
 export function data(row: CoverageRow) {
-  if (row.availability === 'none' && !row.primitives.length) return 'Nothing usable'
+  if (row.availability === 'none' && !row.primitives.length) return 'No usable data'
   const parts: string[] = row.primitives.map((p) => (p === 'event' ? 'Events' : 'Tracking'))
   if (row.needs_360) parts.push('360 frames')
   const where = row.datasets.includes('idsse') ? 'IDSSE' : row.datasets.includes('statsbomb_open') ? 'StatsBomb' : ''
@@ -78,13 +78,13 @@ const pct = (x: number) => `${Math.round(x * 100)}%`
 export function scored(row: CoverageRow) {
   if (!row.held_out) return []
   return Object.entries(row.held_out).map(
-    ([split, s]) => `${split === 'euro2020' ? 'Euro' : 'Test'} P ${pct(s.precision)}, R ${pct(s.recall)}`,
+    ([split, s]) => `${split === 'euro2020' ? 'Euro 2020' : 'Knockouts'}: P ${pct(s.precision)}, R ${pct(s.recall)}`,
   )
 }
 
 export function review(row: CoverageRow) {
   if (row.review_clips == null) return null
-  return row.raters ? `${row.review_clips} clips, ${row.raters} raters` : `${row.review_clips} clips, unlabelled`
+  return row.raters ? `${row.review_clips}, labelled by ${row.raters}` : `${row.review_clips}, not labelled`
 }
 
 export interface Funnel {
@@ -132,7 +132,7 @@ export function filter(rows: CoverageRow[], f: Filters) {
       (f.tier === 'all' || r.tier === f.tier) &&
       (f.family === 'all' || r.family === f.family) &&
       (f.runs === 'all' || (r.query_status === 'executed') === (f.runs === 'yes')) &&
-      (!text || r.title.toLowerCase().includes(text) || r.pattern_id.includes(text)),
+      (!text || r.title.toLowerCase().includes(text)),
   )
 }
 
