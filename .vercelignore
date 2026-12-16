@@ -1,0 +1,7 @@
+# The site only needs the app and a standard-library API. The Python requirements are for running the
+# rules locally (numpy, kloppy...), and they make the Vercel function far too big.
+requirements.txt
+tests
+scripts
+release
+data
