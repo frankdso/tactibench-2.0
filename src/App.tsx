@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
+import Coverage from './Coverage'
 import ExportSvg from './ExportSvg'
 import Pitch from './Pitch'
 import PitchGL from './PitchGL'
@@ -464,6 +465,7 @@ export default function App() {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null)
   const [editorDirty, setEditorDirty] = useState(false)
   const [view, setView] = useState<'perspective' | 'plan' | 'edit'>('perspective')
+  const [page, setPage] = useState<'catalogue' | 'coverage'>('catalogue')
 
   /**
    * Ask before throwing away unsaved work.
@@ -560,6 +562,17 @@ export default function App() {
             {entries.length} {entries.length === 1 ? 'entry' : 'entries'} ·{' '}
             {Object.keys(sources).length} sources
           </p>
+          <button
+            className="rail-coverage"
+            aria-current={page === 'coverage'}
+            onClick={() => {
+              if (page === 'coverage' || !mayDiscard()) return
+              setEditorDirty(false)
+              setPage('coverage')
+            }}
+          >
+            Coverage
+          </button>
         </div>
         {Object.entries(byFamily).map(([family, familyEntries]) => (
           <div className="family" key={family}>
@@ -568,8 +581,13 @@ export default function App() {
               <button
                 className="entry-button"
                 key={e.pattern_id}
-                aria-current={e.pattern_id === selectedId}
+                aria-current={page === 'catalogue' && e.pattern_id === selectedId}
                 onClick={() => {
+                  if (page === 'coverage') {
+                    setPage('catalogue')
+                    setSelectedId(e.pattern_id)
+                    return
+                  }
                   if (e.pattern_id === selectedId || !mayDiscard()) return
                   setEditorDirty(false)
                   setSelectedId(e.pattern_id)
@@ -583,7 +601,14 @@ export default function App() {
         ))}
       </nav>
 
-      {view === 'edit' ? (
+      {page === 'coverage' ? (
+        <Coverage
+          onOpen={(id) => {
+            setSelectedId(id)
+            setPage('catalogue')
+          }}
+        />
+      ) : view === 'edit' ? (
         <Editor
           key={entry.pattern_id}
           entry={entry}

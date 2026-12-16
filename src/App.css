@@ -533,6 +533,280 @@
   }
 }
 
+/* --------------------------------------------------------------- coverage */
+
+/* One table, read left to right: the big numbers in the header drop as an
+   entry has to clear more to get there, which is the point of the page. */
+
+.rail-coverage {
+  background: var(--panel-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: var(--step--1);
+  margin-top: 0.85rem;
+  padding: 0.3rem 0.8rem;
+}
+
+.rail-coverage:hover,
+.rail-coverage[aria-current='true'] {
+  color: var(--ink);
+}
+
+.rail-coverage[aria-current='true'] {
+  border-color: var(--us);
+}
+
+.coverage {
+  display: grid;
+  grid-column: 2 / 4;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1.75rem 2rem 1rem;
+}
+
+.cov-head {
+  align-items: flex-end;
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+}
+
+.cov-intro {
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+  max-width: 68ch;
+}
+
+.cov-download {
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+  flex: none;
+  font-size: var(--step--1);
+  padding: 0.35rem 0.9rem;
+}
+
+.cov-download:hover {
+  background: var(--panel-raised);
+}
+
+.cov-filters {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1rem;
+}
+
+.cov-filters select,
+.cov-filters input {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  padding: 0.3rem 0.6rem;
+}
+
+.cov-filters input {
+  min-width: 12rem;
+}
+
+.cov-scroll {
+  border-top: 1px solid var(--rule-strong);
+  min-height: 0;
+  overflow: auto;
+}
+
+.cov-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  min-width: 70rem;
+  width: 100%;
+}
+
+.cov-table th,
+.cov-table td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cov-table thead th {
+  background: var(--void);
+  border-bottom-color: var(--rule-strong);
+  position: sticky;
+  top: 0;
+  vertical-align: bottom;
+  z-index: 2;
+}
+
+.cov-table tbody th {
+  background: var(--void);
+  font-weight: 400;
+  left: 0;
+  min-width: 17rem;
+  position: sticky;
+  z-index: 1;
+}
+
+.cov-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+
+.cov-table tbody tr:hover th,
+.cov-table tbody tr:hover td {
+  background: var(--panel);
+}
+
+.cov-count {
+  display: block;
+  font-size: var(--step-3);
+  white-space: nowrap;
+}
+
+.cov-of {
+  color: var(--faint);
+  font-size: var(--step-1);
+}
+
+.cov-label {
+  color: var(--muted);
+  display: block;
+  font-size: var(--step--2);
+  font-weight: 500;
+  line-height: 1.35;
+  margin-top: 0.2rem;
+  max-width: 9rem;
+}
+
+.cov-entry {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  display: block;
+  font-weight: 600;
+  padding: 0;
+  text-align: left;
+}
+
+.cov-entry:hover {
+  color: var(--us);
+}
+
+.cov-id {
+  color: var(--faint);
+  display: block;
+  font-size: var(--step--2);
+}
+
+.cov-gap {
+  color: var(--muted);
+  display: block;
+  font-size: var(--step--2);
+  margin-top: 0.3rem;
+  max-width: 34ch;
+}
+
+.cov-table td {
+  color: var(--muted);
+}
+
+.cov-table td:nth-child(4) {
+  min-width: 9rem;
+}
+
+.cov-tier {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  width: 3rem;
+}
+
+.cov-empty {
+  color: var(--faint);
+}
+
+.cov-cell {
+  align-items: baseline;
+  display: inline-flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.cov-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.mark {
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: 0.55rem;
+  transform: translateY(-0.05rem);
+  width: 0.55rem;
+}
+
+.mark-done {
+  background: var(--chalk);
+}
+
+.mark-waiting {
+  border: 1.5px solid var(--muted);
+}
+
+.cov-none {
+  color: var(--muted);
+  padding: 1rem 0;
+}
+
+.cov-none button {
+  background: none;
+  border: 0;
+  color: var(--us);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.cov-key {
+  color: var(--faint);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--step--2);
+  gap: 1.25rem;
+  margin: 0.75rem 0 0;
+}
+
+@media (max-width: 760px) {
+  .coverage {
+    grid-column: auto;
+    overflow: visible;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .cov-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cov-scroll {
+    max-height: 75dvh;
+  }
+}
+
 /* Labels for the perspective view. Drawn as HTML over the canvas rather than
    as 3D text: text in a scene fights the camera, and this stays crisp. */
 .gl-labels {
