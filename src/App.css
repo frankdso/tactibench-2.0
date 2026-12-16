@@ -182,6 +182,32 @@
   cursor: grabbing;
 }
 
+.export-svg {
+  align-items: center;
+  bottom: 0.1rem;
+  color: var(--faint);
+  display: flex;
+  font-size: var(--step--2);
+  gap: 0.4rem;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.export-svg button {
+  background: var(--panel-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.15rem 0.5rem;
+}
+
+.export-svg button:hover {
+  color: var(--ink);
+}
+
 .viewport-hint {
   bottom: 0.25rem;
   color: var(--faint);

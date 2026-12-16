@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
+import ExportSvg from './ExportSvg'
 import Pitch from './Pitch'
 import PitchGL from './PitchGL'
 import EditablePitch from './editor/EditablePitch'
@@ -405,6 +406,7 @@ function Editor({
             onSelect={setSelection}
             onSceneChange={editor.apply}
           />
+          <ExportSvg scene={editor.scene} id={entry.pattern_id} title={entry.title} />
         </div>
       </section>
 
@@ -606,6 +608,7 @@ export default function App() {
               ? 'Drag to look around, scroll to zoom. Passes arc through the air; runs stay on the turf.'
               : 'Plan view — the geometry published with the release.'}
           </p>
+          <ExportSvg scene={entry.sketch} id={entry.pattern_id} title={entry.title} />
         </div>
       </section>
 

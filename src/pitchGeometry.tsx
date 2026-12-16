@@ -27,20 +27,22 @@ export const px = (p: Point): [number, number] => [
   MARGIN + p.y * PITCH_H,
 ]
 
+// Penalty area 16.5 m x 40.3 m, goal area 5.5 m x 18.3 m, at 10 px/m.
+export const BOXES: [number, number][] = [
+  [165, 403],
+  [55, 183],
+]
+export const CENTRE_CIRCLE = 91.5
+
 export function PitchMarkings() {
   const midX = MARGIN + PITCH_W / 2
   const midY = MARGIN + PITCH_H / 2
-  // Penalty area 16.5 m x 40.3 m, goal area 5.5 m x 18.3 m, at 10 px/m.
-  const boxes: [number, number][] = [
-    [165, 403],
-    [55, 183],
-  ]
   return (
     <g className="markings">
       <rect x={MARGIN} y={MARGIN} width={PITCH_W} height={PITCH_H} />
       <line x1={midX} y1={MARGIN} x2={midX} y2={MARGIN + PITCH_H} />
-      <circle cx={midX} cy={midY} r={91.5} />
-      {boxes.map(([depth, width]) => (
+      <circle cx={midX} cy={midY} r={CENTRE_CIRCLE} />
+      {BOXES.map(([depth, width]) => (
         <g key={depth}>
           <rect x={MARGIN} y={midY - width / 2} width={depth} height={width} />
           <rect
@@ -68,9 +70,11 @@ export function zoneLabelPositions(
   return zones.map((zone) => {
     const cx = zone.polygon.reduce((s, p) => s + p.x, 0) / zone.polygon.length
     const top = Math.min(...zone.polygon.map((p) => p.y))
-    const [lx, ly0] = px({ x: cx, y: top })
+    const [x0, ly0] = px({ x: cx, y: top })
     let ly = ly0 + LABEL_LINE_HEIGHT
     const halfWidth = zone.label.length * 5.5
+    // keep long labels on the canvas instead of running off the side
+    const lx = Math.min(Math.max(x0, halfWidth + 4), PITCH_W + 2 * MARGIN - halfWidth - 4)
     while (
       placed.some(
         ([pxx, pyy, pw]) =>
