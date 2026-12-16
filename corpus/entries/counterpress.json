@@ -5,7 +5,7 @@
   "family": "pressing",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A pressing action (Pressure, Dribbled Past, 50/50, Duel, Block, Interception, or a Foul Committed that isn't an offensive foul) by the team that has just lost the ball, within 5 seconds on the game clock of an open-play turnover. The turnover is timed from the opponent gaining control (completed pass, carry, dribble, shot, successful ball receipt, ball recovery or won interception). Restarts are not turnovers.",
+    "text": "A pressing action by a team from 0 to 5 seconds on the game clock after that team lost the ball in open play, in the same period. Pressing actions are Pressure, Dribbled Past, 50/50, Duel, Block and Interception events (any outcome), passes of type Interception, and Foul Committed events that aren't offensive fouls. A loss is the moment the other team gains control: a control event (completed pass, carry, shot, completed dribble, successful ball receipt, successful ball recovery, or won interception) by the other team when the previous control event was ours, unless that event is a restart (a corner, free-kick, goal-kick, kick-off or throw-in pass, or a corner, free-kick, penalty or kick-off shot). An action with the same timestamp as the loss counts. Each pressing action is returned on its own.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -18,23 +18,23 @@
         "name": "presser",
         "team": "us",
         "cardinality": "1+",
-        "description": "Player from the team that just lost the ball."
+        "description": "Players of the team that just lost the ball; each of their pressing actions in the window is returned separately."
       },
       {
         "name": "carrier",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Opponent who has just gained control."
+        "description": "Opponent whose control event marks our loss of the ball; the pressing action doesn't have to be against this player."
       }
     ],
     "time_window": {
       "duration": 5,
       "clock": "game_clock",
-      "anchor": "the opponent gaining control in open play"
+      "anchor": "the opponent's open-play control event that ends our control"
     },
     "thresholds": [
       {
-        "name": "press_window",
+        "name": "window",
         "comparator": "lte",
         "value": 5,
         "unit": "seconds"
@@ -53,15 +53,15 @@
       }
     },
     {
-      "text": "The moment they win it, the nearest two go straight at the ball instead of dropping into shape.",
+      "text": "When we lose it in open play, every pressure, duel, 50/50, block, interception, non-attacking foul or time we get dribbled past, from the moment they take control until five seconds later in the same half, counts on its own.",
       "source_register": "coaching"
     },
     {
-      "text": "They give it away and they're right back on him, no time to settle.",
+      "text": "They've given it away in open play, and in the five seconds after the other side takes control they're straight into it: pressing, duels, 50/50s, blocks, interceptions, getting beaten on the dribble, or a foul that isn't an attacking one.",
       "source_register": "broadcast"
     },
     {
-      "text": "Defensive actions by the side that lost the ball in the first five seconds after the opponent gains control in open play.",
+      "text": "Pressure, Dribbled Past, 50/50, Duel, Block and Interception events, interception-type passes and non-offensive fouls by the team that lost the ball, 0-5 s after the opponent's open-play control event in the same period; each action counted separately.",
       "source_register": "analyst"
     }
   ],
@@ -146,7 +146,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterpress ON match M:\n  g : gain(team = OPP, phase = OpenPlay);\n  p : event(type IN [Pressure, DribbledPast, FiftyFifty, Duel, Block, Interception, FoulCommitted] OR pass_type = Interception, not offensive, team = US)\n      WHERE gameclock(p) - gameclock(g) <= 5s\nRETURN clip(g.t - 2s, p.t + 3s);",
+    "pitchql": "PATTERN counterpress ON match M:\n  g : gain(team = OPP, previous_control = US, NOT restart);\n  p : event(type IN [Pressure, DribbledPast, FiftyFifty, Duel, Block, Interception, FoulCommitted]\n            OR pass_type = Interception, team = US, NOT offensive_foul)\n      WHERE p.period = g.period\n      AND   0s <= gameclock(p) - gameclock(g) <= 5s\nRETURN event(p);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -156,15 +156,15 @@
           "match": {
             "kind": "gain",
             "team": "opponent",
-            "phase": "open_play",
+            "previous_control": "us",
             "gain_events": [
               "Pass complete",
               "Carry",
-              "Dribble complete",
               "Shot",
+              "Dribble complete",
               "Ball Receipt complete",
-              "Ball Recovery",
-              "Interception won"
+              "Ball Recovery not failed",
+              "Interception Won / Success In Play / Success To Team"
             ]
           }
         },
@@ -181,22 +181,24 @@
               "Interception",
               "Foul Committed"
             ],
+            "or_pass_type": "Interception",
             "team": "us",
-            "foul_offensive": false,
-            "or_pass_type": "Interception"
+            "foul_offensive": false
           }
         }
       ],
       "conditions": [
-        "gameclock(p) - gameclock(g) <= press_window",
-        "p after g"
+        "g's previous control event, in event order, is ours (control is tracked through the whole match, across periods)",
+        "g is not a restart: pass type Corner, Free Kick, Goal Kick, Kick Off, Throw-in or shot type Corner, Free Kick, Penalty, Kick Off",
+        "p.period == g.period",
+        "0 <= gameclock(p) - gameclock(g) <= window (the same timestamp counts)"
       ],
-      "returns": "clip(g - 2s, p + 3s)"
+      "returns": "event p (each pressing action)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "The spec says the window follows an open play turnover but not which moment of it. The earlier attempt found flags line up with the opponent gaining control, so the clock starts there."
+      "The spec says the window follows an open play turnover but not which moment of it. An earlier attempt reported that flags line up with the opponent gaining control, so the clock starts there."
     ]
   },
   "evidence": {
@@ -228,19 +230,19 @@
         "results_file": "results/counterpress.euro2020.json"
       }
     ],
-    "notes": "Rebuild the flag from gain events and the game clock without reading it. The earlier attempt found the window starts when the opponent gains control, not when we lose the ball, and agreement plateaued near F1 0.75: many flags look like annotator judgement the written rule can't express. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition. A one-touch interception is recorded as a Pass with type Interception; StatsBomb flags those too, so the rule counts them as interceptions.",
+    "notes": "Rebuild the flag from control events and the game clock without reading it. Flags and primitives share a provider, so agreement measures spec conformance, not independent recognition. A one-touch interception is recorded as a Pass with type Interception; StatsBomb flags those too (133 dev, 56 test, 240 Euro 2020), so the rule counts them. Interception events count whatever their outcome. The rule tracks which team last had control through the whole match, so the first loss after half-time is judged against the last control before it. The cited phrasing is StatsBomb's broader wording; the other phrasings carry the action types and timing. F1 is 0.749 on dev, 0.750 on test and 0.750 on Euro 2020; why it stops there (for example annotator judgement the written rule can't express) is not established.",
     "overlaps": [
       {
         "other": "counterpress_recovery_wyscout",
         "split": "dev",
         "matches": 48,
         "unit": "open-play turnovers",
-        "count": 2139,
+        "count": 2137,
         "other_count": 828,
         "pool": 5367,
-        "both": 476,
-        "jaccard": 0.191,
-        "kappa": 0.127,
+        "both": 473,
+        "jaccard": 0.19,
+        "kappa": 0.124,
         "results_file": "results/contested/dev.json"
       }
     ]
@@ -251,7 +253,8 @@
     "notes": null
   },
   "conflicts_with": [
-    "counterpress_recovery_wyscout"
+    "counterpress_recovery_wyscout",
+    "counterpress_swarm"
   ],
   "related": [
     "left_press_trap"

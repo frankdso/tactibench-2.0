@@ -91,6 +91,7 @@ export type Results = Result[];
 export type Dataset = string;
 export type Matches1 = number;
 export type HitsFound = number;
+export type ReviewMatches = string[];
 export type HitsSampled = number;
 export type NearMissesSampled = number;
 export type SampleFile = string;
@@ -257,6 +258,7 @@ export interface Verification {
   dataset: Dataset;
   matches: Matches1;
   hits_found: HitsFound;
+  review_matches?: ReviewMatches;
   hits_sampled: HitsSampled;
   near_misses_sampled: NearMissesSampled;
   sample_file: SampleFile;

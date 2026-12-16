@@ -4,7 +4,7 @@
   "title": "One-two (wall pass)",
   "family": "passing_combination",
   "definition": {
-    "text": "Player A passes to B and B passes straight back to A, both completed, within 3 seconds, with no other pass in between, and the return ends at least 5 units further forward than where A's pass started.",
+    "text": "A passes to B and the next pass in that possession is B's pass back to A. Both passes are completed and in the same period, and A's pass is not a set piece (corner, free kick, goal kick, kick-off or throw-in). B's return is played within 3 seconds of A's pass, goes forward (ends further up than it starts), and ends at least 5 units further up than where A passed from. Nothing checks that a defender is bypassed. One hit per A's pass.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "starter",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who plays and gets it back."
+        "description": "Player A: passes to B and gets it back."
       },
       {
         "name": "wall",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who returns it first time."
+        "description": "Player B: returns the ball forward to A within 3 seconds of A's pass."
       }
     ],
     "time_window": null,
@@ -45,20 +45,20 @@
   },
   "phrasings": [
     {
-      "text": "Give and go.",
+      "text": "Give and go from open play: you play it in, he gives it straight back to you, forwards and inside three seconds of your pass, and you take it at least five units further up than where you passed from.",
       "source_register": "coaching"
     },
     {
-      "text": "Lovely one-two and he's through.",
+      "text": "A one-two from open play: he finds a teammate, gets it straight back inside three seconds, and the return goes forward and reaches him at least five units further up the pitch than where he played it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Pass and immediate return between the same two players that gains ground.",
+      "text": "Completed open-play pass A to B whose next pass is B's completed forward return to A, within 3 s of A's pass, ending at least 5 units further upfield than A's pass started; one per first pass.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Give and go: A plays it into B, runs past, and gets it back further up. Frame: we attack left to right.",
+    "caption": "Give and go: A plays it into B, moves on, and B returns it forward to A further up. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "starter",
@@ -152,7 +152,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN wall_pass ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete);\n  b : next pass(team = US, outcome = complete) AFTER a\n      WHERE b.player = a.recipient AND b.recipient = a.player\n      AND b.t - a.t <= max_return_time AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s);",
+    "pitchql": "PATTERN wall_pass ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete, play = open_play);\n  b : next pass AFTER a WHERE same_possession(a, b) AND b.period = a.period\n      AND b.team = US AND b.outcome = complete\n      AND b.player = a.recipient AND b.recipient = a.player\n      AND b.t - a.t <= max_return_time AND b.to.x > b.from.x AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s) ONCE PER a;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -162,7 +162,14 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "complete"
+            "outcome": "complete",
+            "exclude_pass_type": [
+              "Corner",
+              "Free Kick",
+              "Goal Kick",
+              "Kick Off",
+              "Throw-in"
+            ]
           }
         },
         {
@@ -171,17 +178,20 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "complete"
+            "outcome": "complete",
+            "next_pass_after": "a"
           }
         }
       ],
       "conditions": [
+        "same_possession(a, b) and b.period == a.period",
         "b.player == a.recipient",
         "b.recipient == a.player",
         "b.t - a.t <= max_return_time",
+        "b.to.x > b.from.x",
         "b.to.x >= a.from.x + min_gain"
       ],
-      "returns": "clip(a - 2s, b + 3s)"
+      "returns": "one hit per first pass a; clip(a - 2s, b + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -196,11 +206,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. The return's end location stands in for where A collects it. Nothing checks that a defender is bypassed, and B may carry the ball before returning it, so some hits are ordinary recycling that happens to gain ground.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 682,
+      "count": 364,
       "unit": "pass",
       "results_file": "results/events/dev.json"
     }

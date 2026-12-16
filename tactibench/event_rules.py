@@ -39,16 +39,25 @@ def to_goal(x, y):
     return hypot(120 - x, 40 - y)
 
 
-def pressed_after(evs, i, max_delay, spot, radius):
-    """Did the other team press within radius of spot (given in the acting team's frame) within max_delay?"""
+def pressed_after(evs, i, max_delay, spot, radius, target, until=None):
+    """Did the other team press player `target` within radius of spot (acting team's frame), within max_delay?
+
+    StatsBomb links each Pressure to the events of the player being pressed, so the pressure must be on
+    that player, not just near the spot. `until` stops the search when the player has let the ball go.
+    """
     e = evs[i]
-    target = flip(spot)
+    spot = flip(spot)
+    by_id = {x["id"]: x for x in evs[i + 1:i + 60]}
     for later in evs[i + 1:]:
         if later["period"] != e["period"] or clock(later) - clock(e) > max_delay:
             return False
-        if later["type"]["name"] == "Pressure" and team(later) != team(e):
-            if hypot(later["location"][0] - target[0], later["location"][1] - target[1]) <= radius:
-                return True
+        if until and until(later):
+            return False
+        if later["type"]["name"] != "Pressure" or team(later) == team(e):
+            continue
+        on = {player(by_id[r]) for r in later.get("related_events", []) if r in by_id}
+        if target in on and hypot(later["location"][0] - spot[0], later["location"][1] - spot[1]) <= radius:
+            return True
     return False
 
 
@@ -60,7 +69,8 @@ def press_backpass(evs, min_backward=5, own_half_x=60, max_delay=3, pressure_rad
         if e["type"]["name"] != "Pass" or not completed(e) or name(e, "pass", "type") in SET_PIECES:
             continue
         (sx, _), end = e["location"], e["pass"]["end_location"]
-        if sx < own_half_x and end[0] <= sx - min_backward and pressed_after(evs, i, max_delay, end, pressure_radius):
+        if (sx < own_half_x and end[0] <= sx - min_backward
+                and pressed_after(evs, i, max_delay, end, pressure_radius, recipient(e))):
             found.add(e["id"])
     return found
 
@@ -68,9 +78,15 @@ def press_backpass(evs, min_backward=5, own_half_x=60, max_delay=3, pressure_rad
 def press_goalkeeper(evs, max_delay=2, pressure_radius=10):
     found = set()
     for i, e in enumerate(evs):
-        if name(e, "position") != "Goalkeeper" or e["type"]["name"] not in ("Ball Receipt*", "Carry"):
+        if name(e, "position") != "Goalkeeper" or e["type"]["name"] != "Ball Receipt*":
             continue
-        if pressed_after(evs, i, max_delay, e["location"], pressure_radius):
+        if name(e, "ball_receipt", "outcome") is not None or e["possession"] in found:
+            continue
+        keeper = player(e)
+
+        def released(later, keeper=keeper):
+            return player(later) == keeper and later["type"]["name"] in ("Pass", "Clearance", "Shot", "Dispossessed")
+        if pressed_after(evs, i, max_delay, e["location"], pressure_radius, keeper, until=released):
             found.add(e["possession"])
     return found
 
@@ -102,10 +118,14 @@ def regain_box_entry(evs, max_time=10):
 
 
 def tactical_foul(evs, max_delay=5, min_foul_x=40):
-    fouls = [(team(e), e["period"], clock(e), e["location"][0]) for e in evs if e["type"]["name"] == "Foul Committed"]
+    # fouls where the referee played advantage didn't stop anything, so they don't count
+    fouls = [(team(e), e["period"], clock(e), e["location"][0]) for e in evs
+             if e["type"]["name"] == "Foul Committed" and not e.get("foul_committed", {}).get("advantage")]
     found = set()
-    for loser, period, t, _ in turnovers(evs):
-        if any(who == loser and p == period and t < s <= t + max_delay and x >= min_foul_x for who, p, s, x in fouls):
+    for loser, period, t, back in turnovers(evs):
+        # the foul has to come while the other side still has the ball
+        last = t + max_delay if back is None else min(t + max_delay, t + back)
+        if any(who == loser and p == period and t < s <= last and x >= min_foul_x for who, p, s, x in fouls):
             found.add((loser, period, t))
     return found
 
@@ -113,33 +133,50 @@ def tactical_foul(evs, max_delay=5, min_foul_x=40):
 # --- passing combinations ----------------------------------------------------
 
 def pass_pairs(evs):
-    """Consecutive passes by the same team in the same possession, with nobody else passing in between."""
+    """Consecutive open-play passes by the same team in the same possession and period."""
     for group in by_possession(evs).values():
         passes = [e for e in group if e["type"]["name"] == "Pass"]
         for first, second in zip(passes, passes[1:]):
-            if team(first) == team(second) and completed(first) and completed(second):
+            if (team(first) == team(second) and first["period"] == second["period"]
+                    and completed(first) and completed(second)
+                    and name(first, "pass", "type") not in SET_PIECES):
                 yield first, second
 
 
+def carried(evs, first, second, who):
+    """How far `who` carried the ball between the two passes (StatsBomb units)."""
+    total = 0.0
+    for e in evs:
+        if e["type"]["name"] == "Carry" and player(e) == who and clock(first) <= clock(e) <= clock(second) \
+                and e["period"] == first["period"]:
+            (x1, y1), (x2, y2) = e["location"][:2], e["carry"]["end_location"][:2]
+            total += hypot(x2 - x1, y2 - y1)
+    return total
+
+
 def wall_pass(evs, max_return_time=3, min_gain=5):
+    # A passes to B, B returns it forward to A, and A collects it at least min_gain further up
     found = set()
     for first, second in pass_pairs(evs):
+        end = second["pass"]["end_location"]
         if (player(second) == recipient(first) and recipient(second) == player(first)
                 and clock(second) - clock(first) <= max_return_time
-                and second["pass"]["end_location"][0] >= first["location"][0] + min_gain):
+                and end[0] > second["location"][0]
+                and end[0] >= first["location"][0] + min_gain):
             found.add(first["id"])
     return found
 
 
-def third_man(evs, max_layoff_time=1.5, min_gain=15, min_forward=5):
-    # A finds B, B lays it off first time, and the ball goes forward to a third player C
+def third_man(evs, max_layoff_time=1.5, min_gain=15, min_forward=5, max_layoff_carry=2):
+    # A finds B, B lays it off first time (no real carry), and the ball goes forward to a third player C
     found = set()
     for first, second in pass_pairs(evs):
         end = second["pass"]["end_location"]
         if (player(second) == recipient(first) and recipient(second) not in (None, player(first))
                 and clock(second) - clock(first) <= max_layoff_time
                 and end[0] >= second["location"][0] + min_forward
-                and end[0] >= first["location"][0] + min_gain):
+                and end[0] >= first["location"][0] + min_gain
+                and carried(evs, first, second, player(second)) <= max_layoff_carry):
             found.add(first["id"])
     return found
 

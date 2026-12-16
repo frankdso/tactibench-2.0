@@ -5,7 +5,7 @@
   "family": "passing_combination",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A low or ground pass that starts in zone A and ends in zone B, on either side of the pitch. Read off the spec's diagram for the side with y above 40: zone A is x 114-120, y 50-80 (from the six-yard line out to the touchline); zone B is x 102-114, y 30-62 (from the far six-yard line to the near edge of the box). Mirror for the other side.",
+    "text": "A ground or low pass of any type, completed or not, that starts in zone A and ends in zone B on the same side. Read off the spec's diagram for a pass starting with y above 40: zone A is x 114 or more and y 50 or more (from the six-yard line out to the touchline); zone B is x from 102 up to but not including 114, and y 30-62 (from 10 units past the middle on the far side to 22 units from the middle on the passer's side, the near edge of the box). Mirror for a pass starting at y 40 or below.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -18,13 +18,13 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who reached the byline."
+        "description": "Player who plays the pass from zone A."
       },
       {
         "name": "runner",
         "team": "us",
-        "cardinality": "1+",
-        "description": "Teammate arriving to meet the pull-back."
+        "cardinality": "0+",
+        "description": "Intended teammate in zone B; the rule doesn't check that anyone receives it."
       }
     ],
     "thresholds": [
@@ -44,6 +44,12 @@
         "name": "zone_b_min_x",
         "comparator": "gte",
         "value": 102,
+        "unit": "sb_units"
+      },
+      {
+        "name": "zone_b_max_x",
+        "comparator": "lt",
+        "value": 114,
         "unit": "sb_units"
       },
       {
@@ -72,20 +78,20 @@
       }
     },
     {
-      "text": "Get to the byline, then pull it back along the floor for the runner arriving at the spot.",
+      "text": "From the last six units before their goal line, at least 10 units out from the middle, play it low or along the ground so it finishes between the edge of the box and the six-yard line (x 102 up to, not including, 114), anywhere from 10 units past the middle on the far side to 22 units out on your own side. Any pass, and it doesn't have to arrive.",
       "source_register": "coaching"
     },
     {
-      "text": "He's got to the byline, cuts it back, and there's nobody arriving.",
+      "text": "He's within six yards of the byline and at least ten yards off the middle, and he plays it low back to between the edge of the box and the six-yard line, no more than ten yards past the middle on the far side and no wider than 22 yards on his own side, whether or not anyone gets it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Non-lofted passes from the last six units of the pitch that go at least two units backwards and finish in the box.",
+      "text": "Ground or low passes starting at x >= 114 with |y - 40| >= 10 and ending at 102 <= x < 114 with the end's offset from the middle, signed towards the passer's side, between -10 and +22; type and outcome ignored.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "From within 6 units of the byline, pulled back into the box for a runner. Frame: we attack left to right.",
+    "caption": "A low pass from zone A (last 6 units, at least 10 off the middle) into zone B (x 102 up to 114). Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "passer",
@@ -221,7 +227,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN cutback_sb ON match M:\n  c : event(type = Pass, team = US, height IN [Ground, Low])\n      WHERE zone(c.start) IN CutbackA(side(c))\n      AND   zone(c.end) IN CutbackB(side(c))\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql": "PATTERN cutback_sb ON match M:\n  c : event(type = Pass, team = US, height IN [Ground, Low])\n      WHERE c.start.x >= 114 AND abs(c.start.y - 40) >= 10\n      AND   102 <= c.end.x < 114\n      AND   -10 <= (c.end.y - 40) * near(c) <= 22\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -239,16 +245,17 @@
         }
       ],
       "conditions": [
+        "c.height in [Ground Pass, Low Pass]; pass type and outcome are not checked",
         "c.start.x >= zone_a_min_x and abs(c.start.y - 40) >= zone_a_min_wide",
-        "zone_b_min_x <= c.end.x < zone_a_min_x",
-        "lateral of c.end from the middle, positive toward the passer's side, is between -zone_b_far_side and zone_b_near_side"
+        "zone_b_min_x <= c.end.x < zone_b_max_x",
+        "near = +1 if c.start.y > 40 else -1; -zone_b_far_side <= (c.end.y - 40) * near <= zone_b_near_side"
       ],
-      "returns": "clip(c - 3s, c + 4s)"
+      "returns": "event c (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "The earlier attempt's tuned rule (start x >= 114, at least 2 units backwards, ends in the box, not high) reached F1 0.90. Does the spec's zone rule do as well?"
+      "The rule doesn't exclude set pieces or check completion. Does StatsBomb ever flag a low corner or free kick played from zone A?"
     ]
   },
   "evidence": {
@@ -280,7 +287,7 @@
         "results_file": "results/cutback_sb.euro2020.json"
       }
     ],
-    "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small (about 230 flags across both tournaments), so report counts with rates. Most cutbacks are also crosses, so this entry is linked to cross_sb and must stay on the same side of any split.",
+    "notes": "Zones digitised from the Appendix 5 diagram using the penalty box as the scale. Samples are small: 232 flags across the three splits (96 on dev), and 150 of the 232 also carry the cross flag, so this entry is linked to cross_sb and must stay on the same side of any split. The cited pass-attribute phrasing says 'within the opposition's penalty box'; it is StatsBomb's broader wording, zone A also reaches outside the box width, and the other phrasings carry the zone conditions. F1 is 0.955 on dev, 0.967 on test and 0.968 on Euro 2020. An earlier attempt reported F1 0.90 for a tuned rule (start x >= 114, at least 2 units backwards, ends in the box, not high); no run artifact is kept.",
     "overlaps": [
       {
         "other": "cutback_opta",

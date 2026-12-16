@@ -1,12 +1,13 @@
 """Tier B: find windows on tracking, sample hits and near-misses, score the labels."""
 
+import hashlib
 import json
 import random
 
 import numpy as np
 
 from .corpus import CORPUS, ROOT
-from .tracking import HZ, MATCHES, View, load
+from .tracking import HZ, View, load
 from .tracking_detectors import RULES
 
 OUT = ROOT / "results" / "tier_b"
@@ -14,26 +15,39 @@ CLIPS = ROOT / "public" / "verify" / "clips.json"
 SEED = 2026
 PAD = 3  # seconds shown before and after a window
 LONGEST = 15  # seconds of window shown at most
+# Clips are drawn only from these three matches. The thresholds were set on the other four
+# (all Fortuna Düsseldorf home games), so the review is on matches the rules weren't tuned on,
+# and two of the three don't involve Düsseldorf.
+ATTRIBUTION = ("Positions from the IDSSE dataset: Bassek, Rein, Weber & Memmert (2025), An integrated dataset of "
+               "spatiotemporal and event data in elite soccer, Scientific Data 12:195, "
+               "https://doi.org/10.1038/s41597-025-04505-y. Licence CC BY 4.0 "
+               "(https://creativecommons.org/licenses/by/4.0/). Changed by TactiBench: resampled from 25 to 5 Hz, "
+               "rotated so the labelled team attacks left to right, rounded to 0.1 m, cut into short clips.")
+REVIEW_MATCHES = ("J03WMX", "J03WN1", "J03WR9")
 
 
 def overlaps(a, b):
     return a[0] <= b[1] and b[0] <= a[1]
 
 
-def find(pattern):
+def find(pattern, matches=REVIEW_MATCHES):
     rule, looser = RULES[pattern]
     hits, near = [], []
-    for match in MATCHES:
+    for match in matches:
         m = load(match)
-        for side in ("home", "away"):
-            v = View(m, side)
-            found = rule(v)
-            loose = [w for w in rule(v, **looser) if not any(overlaps(w, h) for h in found)]
-            for kind, windows, bucket in (("hit", found, hits), ("near_miss", loose, near)):
+        views = {side: View(m, side) for side in ("home", "away")}
+        found = {side: rule(v) for side, v in views.items()}
+        every_hit = found["home"] + found["away"]
+        for side, v in views.items():
+            # a near-miss must not overlap any hit of this pattern in the match, for either team
+            loose = [w for w in rule(v, **looser) if not any(overlaps(w, h) for h in every_hit)]
+            for kind, windows, bucket in (("hit", found[side], hits), ("near_miss", loose, near)):
                 for start, end in windows:
                     bucket.append({"pattern": pattern, "kind": kind, "match": match, "side": side, "team": v.team,
                                    "period": int(v.period[start]), "start": int(start), "end": int(end),
-                                   "clock": round(float(v.t[start]), 1), "seconds": round((end - start + 1) / HZ, 1)})
+                                   "clock": round(float(v.t[start]), 1),
+                                   "seconds": round(float(v.t[end] - v.t[start]), 1),
+                                   "truncated": bool(v.t[end] - v.t[start] > LONGEST)})
     return hits, near
 
 
@@ -51,7 +65,7 @@ def spread(windows, k, rng):
     return picked
 
 
-def sample(patterns, hits_each=5, near_each=1, seed=SEED):
+def sample(patterns, hits_each=5, near_each=2, seed=SEED):
     rng = random.Random(seed)
     counts, chosen = {}, []
     for pattern in patterns:
@@ -62,6 +76,12 @@ def sample(patterns, hits_each=5, near_each=1, seed=SEED):
     for i, w in enumerate(chosen, 1):
         w["clip"] = f"c{i:03d}"
     return counts, chosen
+
+
+def sample_id(chosen):
+    """A short fingerprint of the drawn windows, so labels can't be scored against a different sample."""
+    key = json.dumps([[w["clip"], w["pattern"], w["match"], w["side"], w["start"], w["end"]] for w in chosen])
+    return hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
 def clip(w):
@@ -99,11 +119,19 @@ def definitions(patterns):
 
 def build(patterns, **options):
     counts, chosen = sample(patterns, **options)
+    sid = sample_id(chosen)
+    teams = {}
+    for w in chosen:
+        teams[w["team"]] = teams.get(w["team"], 0) + 1
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "sample.json").write_text(json.dumps({"seed": SEED, "counts": counts, "windows": chosen}, indent=2) + "\n")
+    (OUT / "sample.json").write_text(json.dumps({
+        "sample": sid, "seed": SEED, "review_matches": list(REVIEW_MATCHES),
+        "clips_per_team": dict(sorted(teams.items(), key=lambda kv: -kv[1])),
+        "counts": counts, "windows": chosen}, indent=2) + "\n")
     CLIPS.parent.mkdir(parents=True, exist_ok=True)
     CLIPS.write_text(json.dumps({
-        "attribution": "Positions from the IDSSE dataset (Bassek, Rein, Weber & Memmert 2025, Scientific Data 12:195), CC BY 4.0.",
+        "sample": sid,
+        "attribution": ATTRIBUTION,
         "definitions": definitions(patterns),
         "clips": [clip(w) for w in chosen],
     }, separators=(",", ":")))
@@ -113,41 +141,65 @@ def build(patterns, **options):
 # --- scoring the labels ------------------------------------------------------
 
 def kappa(a, b):
-    pairs = [(x, y) for x, y in zip(a, b)]
+    """Cohen's kappa on yes/no answers. None when it is undefined (no pairs, or chance agreement is total)."""
+    pairs = list(zip(a, b))
     if not pairs:
         return None
-    seen = sum(x == y for x, y in pairs) / len(pairs)
-    p_yes = (sum(x == "yes" for x, _ in pairs) / len(pairs)) * (sum(y == "yes" for _, y in pairs) / len(pairs))
-    p_no = (sum(x == "no" for x, _ in pairs) / len(pairs)) * (sum(y == "no" for _, y in pairs) / len(pairs))
+    n = len(pairs)
+    seen = sum(x == y for x, y in pairs) / n
+    p_yes = sum(x == "yes" for x, _ in pairs) / n * sum(y == "yes" for _, y in pairs) / n
+    p_no = sum(x == "no" for x, _ in pairs) / n * sum(y == "no" for _, y in pairs) / n
     chance = p_yes + p_no
-    return round((seen - chance) / (1 - chance), 3) if chance < 1 else 1.0
+    return round((seen - chance) / (1 - chance), 3) if chance < 1 else None
 
 
-def score():
-    windows = {w["clip"]: w for w in json.loads((OUT / "sample.json").read_text())["windows"]}
+def verdict(answers):
+    """All raters yes -> confirmed; any rater no -> rejected; otherwise (unsure or unanswered) -> unclear."""
+    if any(a == "no" for a in answers):
+        return "rejected"
+    if answers and all(a == "yes" for a in answers):
+        return "confirmed"
+    return "unclear"
+
+
+def mean_kappa(raters, names, clips):
+    """Average Cohen's kappa over every pair of raters, on clips both answered yes or no."""
+    values, rated = [], 0
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            both = [c for c in clips if raters[a].get(c) in ("yes", "no") and raters[b].get(c) in ("yes", "no")]
+            rated = max(rated, len(both))
+            k = kappa([raters[a][c] for c in both], [raters[b][c] for c in both])
+            if k is not None:
+                values.append(k)
+    return (round(sum(values) / len(values), 3) if values else None), rated
+
+
+def score(min_raters=2):
+    sample = json.loads((OUT / "sample.json").read_text())
+    windows = {w["clip"]: w for w in sample["windows"]}
     raters = {}
     for path in sorted((OUT / "labels").glob("*.json")):
         data = json.loads(path.read_text())
+        if data.get("sample") != sample["sample"]:
+            raise SystemExit(f"{path.name} labels a different sample ({data.get('sample')}), not {sample['sample']}")
         raters[data["rater"]] = data["labels"]
     names = sorted(raters)
-    report = {"raters": names, "patterns": {}}
+    report = {"sample": sample["sample"], "raters": names, "min_raters": min_raters, "patterns": {}}
     for pattern in sorted({w["pattern"] for w in windows.values()}):
         clips = [c for c, w in windows.items() if w["pattern"] == pattern]
         row = {}
         for kind in ("hit", "near_miss"):
             ids = [c for c in clips if windows[c]["kind"] == kind]
-            yes = [c for c in ids if all(raters[r].get(c) == "yes" for r in names)]
-            row[kind] = {"windows": len(ids), "all_raters_yes": len(yes)}
-        hits = row["hit"]["windows"]
-        row["precision"] = round(row["hit"]["all_raters_yes"] / hits, 3) if hits and names else None
-        if len(names) >= 2:
-            both = [c for c in clips if all(raters[r].get(c) in ("yes", "no") for r in names[:2])]
-            row["kappa"] = kappa([raters[names[0]][c] for c in both], [raters[names[1]][c] for c in both])
-            row["agreed_windows"] = len(both)
+            verdicts = [verdict([raters[r].get(c) for r in names if raters[r].get(c)]) for c in ids]
+            row[kind] = {"windows": len(ids), **{v: verdicts.count(v) for v in ("confirmed", "rejected", "unclear")},
+                         "answered_by_all": sum(all(raters[r].get(c) for r in names) for c in ids) if names else 0}
+        decided = row["hit"]["confirmed"] + row["hit"]["rejected"]
+        # precision over the hits the raters could decide; unclear ones are reported, not counted as wrong
+        row["precision"] = round(row["hit"]["confirmed"] / decided, 3) if decided and len(names) >= min_raters else None
+        row["kappa"], row["rated_by_a_pair"] = mean_kappa(raters, names, clips) if len(names) >= 2 else (None, 0)
         report["patterns"][pattern] = row
-    if len(names) >= 2:
-        both = [c for c in windows if all(raters[r].get(c) in ("yes", "no") for r in names[:2])]
-        report["kappa"] = kappa([raters[names[0]][c] for c in both], [raters[names[1]][c] for c in both])
+    report["kappa"] = mean_kappa(raters, names, list(windows))[0] if len(names) >= 2 else None
     (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 
@@ -165,7 +217,8 @@ def record_sample(counts, chosen):
 
         def change(evidence, c=c, mine=mine):
             evidence["verification"] = {
-                "dataset": "idsse", "matches": len(MATCHES), "hits_found": c["hits"],
+                "dataset": "idsse", "matches": len(REVIEW_MATCHES), "hits_found": c["hits"],
+                "review_matches": list(REVIEW_MATCHES),
                 "hits_sampled": sum(w["kind"] == "hit" for w in mine),
                 "near_misses_sampled": sum(w["kind"] == "near_miss" for w in mine),
                 "sample_file": "results/tier_b/sample.json",

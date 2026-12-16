@@ -4,7 +4,7 @@
   "title": "Big chance by xG threshold",
   "family": "other",
   "definition": {
-    "text": "A shot whose StatsBomb expected-goals value is at least 0.3. The threshold replaces a coder's judgement with a model's estimate, so a chance with no shot is never a big chance and penalties count only because their xG is high.",
+    "text": "A shot of ours whose StatsBomb expected-goals value (shot.statsbomb_xg) is at least 0.3. The threshold replaces a coder's judgement with a model's estimate, so a chance with no shot is never a big chance, and a penalty counts only because StatsBomb's model gives it 0.78. Counted once per shot.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -38,15 +38,15 @@
   },
   "phrasings": [
     {
-      "text": "Any shot worth a third of a goal or more.",
+      "text": "Any shot of ours the model rates at 0.3 expected goals or more.",
       "source_register": "coaching"
     },
     {
-      "text": "By the numbers that was a golden opportunity.",
+      "text": "By StatsBomb's numbers that's a big chance: a shot worth at least 0.3 expected goals.",
       "source_register": "broadcast"
     },
     {
-      "text": "Shots with expected goals of at least 0.3.",
+      "text": "Shots with a StatsBomb xG of at least 0.3.",
       "source_register": "analyst"
     }
   ],
@@ -118,7 +118,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN big_chance_xg ON match M FOR team US:\n  s : event(type = Shot, team = US) WHERE s.xg >= min_xg\nRETURN clip(s.t - 5s, s.t + 2s);",
+    "pitchql": "PATTERN big_chance_xg ON match M FOR team US:\n  s : event(type = Shot, team = US) WHERE s.statsbomb_xg >= min_xg\nRETURN s, clip(s.t - 5s, s.t + 2s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -132,15 +132,16 @@
         }
       ],
       "conditions": [
-        "s.xg >= min_xg"
+        "s.statsbomb_xg >= min_xg"
       ],
-      "returns": "clip(s - 5s, s + 2s)"
+      "returns": "one per shot s: clip(s - 5s, s + 2s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
       "Is 0.3 the right cut-off, and should it be calibrated against Opta big-chance counts where both exist?",
-      "Should penalties (about 0.78 xG in StatsBomb) be kept in or reported separately?"
+      "Should penalties (0.78 xG in StatsBomb's model) be kept in or reported separately?",
+      "Shoot-out kicks are Shot events too; should period 5 be excluded?"
     ]
   },
   "evidence": {
@@ -152,7 +153,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with big_chance_opta. The 0.3 cut-off is ours; it's a common rule of thumb but we have no source for it. It reads StatsBomb's own xG model, so it inherits that model's choices."
+    "notes": "Contested with big_chance_opta. The 0.3 cut-off is our choice and we have no source for it. It reads StatsBomb's own xG model, so it inherits that model's choices, including a fixed value for every penalty."
   },
   "review": {
     "status": "draft",

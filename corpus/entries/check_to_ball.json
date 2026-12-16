@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "check_to_ball",
-  "title": "Forward checking back to the ball",
+  "title": "Front-three player comes short",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball, one of our three most advanced outfield players, at least 10 m ahead of the ball, comes at least 5 m back towards our goal within 2 seconds, reaching at least 3 m/s, to offer a pass to feet.",
+    "text": "While we have the ball and keep it in play for the next 2 seconds, one of our three most advanced outfield players at the start, who is at least 10 m further forward than the ball, comes at least 5 m back towards our own goal line within those 2 seconds (measured to the deepest point they reach in that time), having reached at least 3 m/s at some point from the start to that point. The window runs from the start to that deepest point. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,20 +18,20 @@
         "name": "forward",
         "team": "us",
         "cardinality": "1",
-        "description": "Advanced player coming short."
+        "description": "One of our three most advanced outfield players at the start, at least 10 m ahead of the ball."
       },
       {
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Player on the ball behind them."
+        "description": "Our team on the ball; the rule follows the ball and doesn't identify a carrier."
       }
     ],
     "time_window": null,
     "thresholds": [
       {
         "name": "front_players",
-        "comparator": "eq",
+        "comparator": "lte",
         "value": 3,
         "unit": "count"
       },
@@ -63,20 +63,20 @@
   },
   "phrasings": [
     {
-      "text": "Come short and show for it.",
+      "text": "If you're one of our front three and ten metres or more ahead of the ball, come short: at least five metres back towards our goal inside two seconds, at three metres a second or quicker, while we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "He drops off his marker to get on the ball.",
+      "text": "He's one of the three furthest forward, ten metres beyond the ball, and inside two seconds he's come five metres back towards his own goal at three metres a second or more, with his side keeping the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "Advanced players moving at least five metres back towards the ball within two seconds.",
+      "text": "Any of our three most advanced outfielders, starting at least 10 m ahead of the ball, moving at least 5 m back towards our goal within 2 s and reaching 3 m/s, while we keep possession for those 2 s.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The striker comes short towards the ball to receive to feet. Frame: we attack left to right.",
+    "caption": "One of our front three, well ahead of the ball, comes at least 5 m back towards our goal. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "forward",
@@ -142,7 +142,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN check_to_ball ON match M FOR team US:\n  f : player(team = US) WHERE rank_x(f) <= front_players AND x(f) - ball.x >= ball_gap;\n  w : window(tracking, drop_time) WHERE possession = US\n      AND x(f, start) - x(f, end) >= drop_distance AND max_speed(f) >= min_speed\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql": "PATTERN check_to_ball ON match M FOR team US:\n  f : player(outfield(US)) AT t0 WHERE rank_x(f) <= front_players AND x(f) - ball.x >= ball_gap\n      AND possession = US DURING [t0, t0 + drop_time];\n  j : frame WITHIN drop_time AFTER t0 WHERE x(f) is lowest;\n  w : window(t0, j) WHERE x(f, t0) - x(f, j) >= drop_distance AND max(speed(f) DURING [t0, j]) >= min_speed\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -150,7 +150,7 @@
           "name": "f",
           "source": "tracking",
           "match": {
-            "kind": "player",
+            "kind": "outfield_player",
             "team": "us"
           }
         },
@@ -163,13 +163,14 @@
         }
       ],
       "conditions": [
-        "rank_x(f) <= front_players",
-        "x(f) - ball.x >= ball_gap",
+        "we have the ball, in play and in one period, from start to start + drop_time",
+        "rank_x(f) at start <= front_players (by x among our outfield players in view)",
+        "x(f) - ball.x at start >= ball_gap",
+        "end = the frame within drop_time after start where f is deepest; end - start <= drop_time",
         "x(f, start) - x(f, end) >= drop_distance",
-        "end - start <= drop_time",
-        "max_speed(f) >= min_speed"
+        "f's speed reaches min_speed on some frame from start to end"
       ],
-      "returns": "clip(w.start - 2s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -184,13 +185,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 273 hits and a looser version of it 97 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule only sees one of the front three moving back towards our goal; it doesn't check that they move towards the ball, get free of a marker, or receive a pass. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 665,
+      "matches": 3,
+      "hits_found": 273,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

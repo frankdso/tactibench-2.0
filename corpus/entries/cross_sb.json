@@ -5,7 +5,7 @@
   "family": "passing_combination",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A pass that starts in one of three wide attacking zones on either side of the pitch and whose path then crosses the far-side box zone. The zones, read off the spec's diagram for the side with y above 40: zone 1 is x 75-102 and y 62-80; zone 2 is x 102-120 and y 62-80; zone 3 is the triangle (102, 62), (120, 62), (120, 50) beside the box. The path must cross the rectangle x 102-120, y 0-50 (from the far touchline to the near six-yard line). Mirror everything for the other side. Corners, throw-ins, goal kicks and kick-offs are excluded.",
+    "text": "A pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; outcome, height and body part don't matter) that starts in one of the three wide attacking zones of the spec's Appendix 6, on either side, and whose straight path from start to end enters the target strip. Read off the diagram for the side with y above 40: zone 1 is x 75-102, y 62-80; zone 2 is x 102-120, y 62-80; zone 3 is the triangle (102, 62), (120, 62), (120, 50) beside the box. The target strip is x 102-120, from the far touchline to 10 units past the middle on the passer's side (y 0-50 here). The path is checked at 61 evenly spaced points from start to end, both included. Mirror everything for a pass starting at y 40 or below.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -28,8 +28,8 @@
       {
         "name": "target",
         "team": "us",
-        "cardinality": "1+",
-        "description": "Teammates attacking the delivery in the box."
+        "cardinality": "0+",
+        "description": "Teammates attacking the delivery; the rule doesn't check them."
       }
     ],
     "thresholds": [
@@ -67,19 +67,19 @@
   },
   "phrasings": [
     {
-      "text": "A pass from a wide area into the penalty area.",
+      "text": "A pass other than a corner, throw-in, goal kick or kick-off from one of the Appendix 6 wide zones (x 75 or more and at least 22 units off the middle, or the triangle beside the box that narrows to 10 units off the middle at the goal line) whose straight path, checked at 61 evenly spaced points, reaches x 102 or more no further than 10 units past the middle on the passer's side; free kicks are included.",
       "source_register": "provider_spec"
     },
     {
-      "text": "Get it wide in the final third and whip it across the box, even if it ends up over everyone.",
+      "text": "From wide in the attacking end, at least 22 units out from the middle once you're past x 75, or in the wedge beside the box that narrows to 10 units out at the goal line, play it so its straight line (we check 61 evenly spaced points on it) gets into the last 18 units anywhere from the far touchline to 10 units past the middle on your side. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't. Height, foot and whether it arrives don't matter.",
       "source_register": "coaching"
     },
     {
-      "text": "Ball in from the right, across the face of goal, and nobody gets a touch.",
+      "text": "Whipped in from wide, past the 75-yard mark and 22 yards off the middle or from the wedge beside the box, on a line that, checked at 61 points along it, gets inside the box's 18-yard depth no more than 10 yards past the middle on his side. A free kick can count, a corner, throw-in, goal kick or kick-off can't, and it doesn't matter whether anyone meets it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Foot-played deliveries from wide in the final quarter whose path crosses the penalty area, judged on the delivery, not where the ball lands.",
+      "text": "Passes that aren't corners, throw-ins, goal kicks or kick-offs, starting at x >= 75 with |y - 40| >= 22, or at x >= 102 with |y - 40| >= 10 + (120 - x) * 12/18, where one of 61 evenly spaced points on the start-end segment has x >= 102 and lies no more than 10 units past the middle on the passer's side.",
       "source_register": "analyst"
     }
   ],
@@ -249,7 +249,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN cross_sb ON match M:\n  c : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff])\n      WHERE zone(c.start) IN CrossOrigin(side(c))\n      AND   intersects(path(c), CrossTarget(side(c)))\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql": "PATTERN cross_sb ON match M:\n  c : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff])\n      WHERE zone(c.start) IN CrossOrigin(side(c))\n      AND   any(pt IN sample(segment(c.start, c.end), 61) WHERE pt IN CrossTarget(side(c)))\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -269,17 +269,19 @@
         }
       ],
       "conditions": [
-        "wide = abs(c.start.y - 40); origin is zone 1 or 2: c.start.x >= origin_min_x and wide >= origin_min_wide",
+        "c.pass_type not in [Corner, Throw-in, Goal Kick, Kick Off]; free kicks stay in; outcome, height and body part are not checked",
+        "near = +1 if c.start.y > 40 else -1; wide = abs(c.start.y - 40)",
+        "origin is zone 1 or 2: c.start.x >= origin_min_x and wide >= origin_min_wide",
         "or zone 3: c.start.x >= box_line_x and wide >= triangle_goal_line_wide + (120 - c.start.x) * (origin_min_wide - triangle_goal_line_wide) / (120 - box_line_x)",
-        "path(c) intersects the rectangle x >= box_line_x, lateral from the far touchline to target_past_centre past the middle on the passer's side"
+        "of 61 evenly spaced points on the straight segment from c.start to c.end (both ends included), at least one has x >= box_line_x and (y - 40) * near <= target_past_centre"
       ],
-      "returns": "clip(c - 3s, c + 4s)"
+      "returns": "event c (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "Corners start in zone 2 but the earlier attempt found they are never flagged; excluding restarts is observed, not written in the spec.",
-      "The earlier attempt also needed feet-only, a 10-unit minimum length and no through balls to reach F1 0.82. Are those part of StatsBomb's labelling or annotator habit?"
+      "Zone 2 includes where corners are taken, but no corner pass carries the cross flag in any of the 115 matches here. Excluding restarts other than free kicks is our reading of that, not written in the spec.",
+      "Should the path test be exact segment-rectangle intersection rather than 61 sampled points?"
     ]
   },
   "evidence": {
@@ -311,7 +313,7 @@
         "results_file": "results/cross_sb.euro2020.json"
       }
     ],
-    "notes": "Zones digitised from the Appendix 6 diagram using the penalty box (44 x 18 units) as the scale, so edges may be off by about a unit. StatsBomb judges the delivery path, not where the ball lands, which is where a tracking-based cross would disagree (a Tier C pair to add).",
+    "notes": "Zones digitised from the Appendix 6 diagram using the penalty box (44 x 18 units) as the scale, so edges may be off by about a unit. The restart exclusion and the 61-point path check are ours; the sampled check can miss a path that only clips a corner of the strip. Flagged free-kick crosses exist (75 on dev), so free kicks stay in. StatsBomb judges the delivery path, not where the ball lands, which is where an end-point reading such as cross_event_based disagrees. F1 is 0.968 on dev, 0.960 on test and 0.958 on Euro 2020.",
     "overlaps": [
       {
         "other": "cross_wyscout",
@@ -332,11 +334,11 @@
         "matches": 48,
         "unit": "passes",
         "count": 1109,
-        "other_count": 1492,
+        "other_count": 975,
         "pool": 49968,
-        "both": 751,
-        "jaccard": 0.406,
-        "kappa": 0.566,
+        "both": 674,
+        "jaccard": 0.478,
+        "kappa": 0.639,
         "results_file": "results/contested/dev.json"
       }
     ]
@@ -347,7 +349,9 @@
     "notes": null
   },
   "conflicts_with": [
+    "cross_event_based",
     "cross_opta",
+    "cross_tracking_based",
     "cross_wyscout"
   ],
   "related": []

@@ -4,12 +4,12 @@
   "title": "Progressive pass (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "A completed pass starting in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the opponent's goal. The threshold is relative, so a short pass near goal can count and a long pass from deep never does.",
+    "text": "Opta Analyst: \"A completed pass in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the goal.\" Our reading on StatsBomb events: a completed pass of any type that starts at x 40 or more (outside the passer's defensive third) and ends no more than 75% as far from the centre of the opponent's goal as it started, with distances in metres after scaling StatsBomb's 120 x 80 pitch to 105 x 68. Only the start is checked against the two-thirds line. Set pieces and crosses are not excluded.",
     "citations": [
       {
         "source_id": "opta_analyst",
         "locator": "Progressive pass",
-        "quote": null
+        "quote": "A completed pass in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the goal"
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
@@ -45,15 +45,15 @@
   },
   "phrasings": [
     {
-      "text": "Move it a good chunk closer to their goal.",
+      "text": "Once you're out of our defensive third, any completed pass that leaves the ball no more than three-quarters as far from the middle of their goal as where you played it counts, crosses and set pieces included.",
       "source_register": "coaching"
     },
     {
-      "text": "A progressive ball takes them much nearer to goal.",
+      "text": "From outside his own defensive third he completes a pass that cuts the distance to the centre of goal by a quarter or more, and that counts even if it's a cross or a set piece.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes outside the defensive third that cut distance to goal by at least a quarter.",
+      "text": "Completed passes of any type starting at x >= 40 of 120 whose distance from the end to the goal centre (in metres, after rescaling to 105 x 68) is at most 75% of the start's.",
       "source_register": "analyst"
     }
   ],
@@ -136,7 +136,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN progressive_pass_opta ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete) WHERE p.from.x >= min_start_x\n      AND dist(p.to, goal(OPP)) <= (1 - min_progress) * dist(p.from, goal(OPP))\nRETURN clip(p.t - 2s, p.t + 3s);",
+    "pitchql": "PATTERN progressive_pass_opta ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete) WHERE p.from.x >= 40\n      AND dist_m(p.to, goal_centre(OPP)) <= (1 - 0.25) * dist_m(p.from, goal_centre(OPP))\nRETURN event(p);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -151,16 +151,18 @@
         }
       ],
       "conditions": [
-        "p.from.x >= min_start_x",
-        "dist(p.to, goal(opponent)) <= (1 - min_progress) * dist(p.from, goal(opponent))"
+        "p.from.x >= min_start_x (only the start is checked)",
+        "dist(p.to, goal centre) <= (1 - min_progress) * dist(p.from, goal centre), in metres after scaling 120 x 80 to 105 x 68",
+        "pass type is not filtered: set pieces and crosses count"
       ],
-      "returns": "clip(p - 2s, p + 3s)"
+      "returns": "event p (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "Is distance measured to the goal centre or to the goal line?",
-      "'Attacking two-thirds' presumably excludes our own defensive third; confirm the boundary."
+      "Is distance measured to the goal centre or to the goal line? This reading uses the centre.",
+      "Does 'in the attacking two-thirds' apply to the start only, as here, or to the end too (the end is always closer)?",
+      "Opta's entry doesn't mention crosses; should crosses be excluded, as Opta separates them elsewhere?"
     ]
   },
   "evidence": {
@@ -172,7 +174,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with progressive_pass_wyscout. Opta's threshold is a fraction of the distance, Wyscout's is a fixed distance that changes by half, and Wyscout measures to the next touch rather than the pass end. The two can disagree in both directions on the same pass, and both can be computed from StatsBomb events. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage alongside the Wyscout reading; distances in metres after rescaling StatsBomb's 120x80 pitch to 105x68, measured to the goal centre.",
+    "notes": "Contested with progressive_pass_wyscout. Opta's threshold is a fraction of the distance; Wyscout's is a fixed distance that changes by half, and Wyscout measures to the next touch rather than the pass end. Measuring to the goal centre in rescaled metres is our choice. The rule doesn't exclude crosses: 277 of its 3,034 dev hits carry StatsBomb's cross label. On dev (48 WC 2022 group matches) it finds 3,034 of 49,968 passes; the Wyscout reading finds 8,060 and 2,467 are shared. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
     "overlaps": [
       {
         "other": "progressive_pass_wyscout",
@@ -180,11 +182,11 @@
         "matches": 48,
         "unit": "passes",
         "count": 3034,
-        "other_count": 8629,
+        "other_count": 8060,
         "pool": 49968,
-        "both": 2657,
-        "jaccard": 0.295,
-        "kappa": 0.402,
+        "both": 2467,
+        "jaccard": 0.286,
+        "kappa": 0.391,
         "results_file": "results/contested/dev.json"
       }
     ]

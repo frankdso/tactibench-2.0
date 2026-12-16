@@ -4,7 +4,7 @@
   "title": "Recovery (Wyscout)",
   "family": "other",
   "definition": {
-    "text": "Any action that ends an opponent possession and starts ours: a tackle, interception, loose ball or blocked pass. Restarts after the ball goes out or a foul are not recoveries. Wyscout also marks 'positioning recoveries', where no defensive duel or interception was needed.",
+    "text": "Wyscout's recovery: any action that ends the opponent's possession and starts ours, such as a tackle, an interception or picking up a loose ball; possessions that start after the ball goes out or after a foul are not recoveries. Read here as every open-play regain. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. Counted once per possession.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -18,7 +18,7 @@
         "name": "player",
         "team": "us",
         "cardinality": "1",
-        "description": "Player whose touch starts our possession."
+        "description": "Player whose controlled action is our first in the possession."
       }
     ],
     "time_window": null,
@@ -26,20 +26,20 @@
   },
   "phrasings": [
     {
-      "text": "However we win it, as long as it's in play.",
+      "text": "However we win it off them in open play, it counts from our first controlled touch; getting it back from a restart doesn't.",
       "source_register": "coaching"
     },
     {
-      "text": "They've won it back again.",
+      "text": "They've won it back from the opposition in open play, and they've got it under control.",
       "source_register": "broadcast"
     },
     {
-      "text": "Any in-play action that ends the opponent's possession and starts the team's own.",
+      "text": "Possessions that follow the opponent's in the same period without a set piece of ours, counted at our first controlled action.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Every way of winning the ball in play counts; only restarts are excluded. Frame: we attack left to right.",
+    "caption": "Any open-play regain counts, here a tackle; it is placed at our first controlled action. Possessions that begin with a set piece of ours don't count. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "player",
@@ -94,7 +94,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN ball_recovery_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND NOT p.from_restart\nRETURN clip(p.start - 3s, p.start + 3s);",
+    "pitchql": "PATTERN ball_recovery_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND previous(p).period = p.period;\n  r : first event(team = US) IN p WHERE controlled(r)\n      AND NOT exists(restart(team = US) IN p UNTIL r)\nRETURN p, clip(r.t - 3s, r.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -105,13 +105,21 @@
             "kind": "possession",
             "team": "us"
           }
+        },
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
+            "team": "us"
+          }
         }
       ],
       "conditions": [
-        "previous(p).team == opponent",
-        "not p.from_restart"
+        "previous(p).team == opponent and previous(p).period == p.period",
+        "r = our first controlled action in p (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception)",
+        "no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) in p up to and including r"
       ],
-      "returns": "clip(p.start - 3s, p.start + 3s)"
+      "returns": "one per possession p: clip(r - 3s, r + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
@@ -129,19 +137,19 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_opta. On StatsBomb data this is rebuilt from possession changes rather than an event type. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage. Rebuilt from StatsBomb possessions it is every open-play possession start by definition, so it contains Opta's set and kappa is 0; the Jaccard of 0.36 is the useful figure.",
+    "notes": "Contested with ball_recovery_opta. Wyscout's glossary also counts 'positioning recoveries', where no duel or interception was needed; checked on 2026-12-16, paraphrased, not quoted. On StatsBomb data the recovery is rebuilt from possession changes rather than an event type. Dev (WC 2022 group stage, 48 matches): 3029 open-play possession starts. This reading takes the whole pool by construction, so it contains the Opta set (1309) and kappa is reported as null; the Jaccard of 0.432 only says what share the Opta reading takes.",
     "overlaps": [
       {
         "other": "ball_recovery_opta",
         "split": "dev",
         "matches": 48,
         "unit": "open-play possession starts",
-        "count": 3151,
-        "other_count": 1143,
-        "pool": 3151,
-        "both": 1143,
-        "jaccard": 0.363,
-        "kappa": 0.0,
+        "count": 3029,
+        "other_count": 1309,
+        "pool": 3029,
+        "both": 1309,
+        "jaccard": 0.432,
+        "kappa": null,
         "results_file": "results/contested/dev.json"
       }
     ]

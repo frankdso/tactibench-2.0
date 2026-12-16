@@ -219,9 +219,19 @@ function Evidence({ entry }: { entry: LoadedEntry }) {
       <p className="prose">{TIER_LIMITS[evidence.tier]}</p>
       <ul className="facts">
         <li className="fact">
-          <span className="fact-label">Reviewed on </span>
+          <span className="fact-label">Can be checked on </span>
           <span className="fact-value">{mode}</span>
         </li>
+        {evidence.verification && (
+          <li className="fact">
+            <span className="fact-label">Human review </span>
+            <span className="fact-value">
+              {(evidence.verification.raters ?? []).length === 0
+                ? `not done yet · ${evidence.verification.hits_sampled} hits and ${evidence.verification.near_misses_sampled} near-misses waiting (of ${evidence.verification.hits_found} found)`
+                : `${(evidence.verification.raters ?? []).length} raters · precision ${evidence.verification.precision ?? '–'} · kappa ${evidence.verification.kappa ?? '–'}`}
+            </span>
+          </li>
+        )}
         {evidence.provider_flag && (
           <li className="fact">
             <span className="fact-label">Reproduces flag </span>

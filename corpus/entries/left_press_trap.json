@@ -1,14 +1,19 @@
 {
   "schema_version": "2.0",
   "pattern_id": "left_press_trap",
-  "title": "Left-side press trap and regain",
+  "title": "High regain after the opponent's build-up on our left",
   "family": "pressing",
   "definition": {
     "citations": [
       {
+        "source_id": "carleton_program_2026",
         "locator": "Section 5, A worked example",
-        "quote": "opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball",
-        "source_id": "carleton_program_2026"
+        "quote": null
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "function left_press_trap",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -17,28 +22,28 @@
         "name": "opp_passer",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Opponent on the ball in the left build-up zone."
+        "description": "The opponent team, on the ball in the left build-up zone at the start; the rule doesn't identify a player."
       },
       {
         "name": "presser",
         "team": "us",
         "cardinality": "1+",
-        "description": "Our players getting within 3 m of the ball during the window."
+        "description": "Our outfield players within 3 m of the ball before the regain."
       },
       {
         "name": "regainer",
         "team": "us",
         "cardinality": "1",
-        "description": "Our player who completes the regain."
+        "description": "Our team on the first frame it has the ball (IDSSE possession flag); the rule doesn't identify a player."
       },
       {
         "name": "ahead_of_ball",
         "team": "us",
         "cardinality": ">=3",
-        "description": "Our outfield players ahead of the ball at the regain."
+        "description": "Our outfield players further forward than the ball at the regain."
       }
     ],
-    "text": "The opponent has the ball within 35 m of their own goal line on our left (the top third of the pitch as we attack left to right); within 8 seconds at least one of our players gets within 3 m of the ball and we regain possession in the opponent half with at least three of our outfield players ahead of the ball.",
+    "text": "The opponent has the ball in play within 35 m of their own goal line and in the third of the pitch's width on our left (the top third as we attack left to right). Within 8 seconds, with the opponent keeping the ball in play until then, we win it back: on the first frame we have the ball, it is on or past the halfway line and at least three of our outfield players are further forward than it, and on some frame from the start up to (not including) that regain at least one of our outfield players was within 3 m of the ball. If the ball goes dead or the period ends first, or the first regain fails these checks, it doesn't count. The window runs from the start frame to the regain. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "thresholds": [
       {
         "name": "build_up_depth",
@@ -73,42 +78,20 @@
   },
   "phrasings": [
     {
-      "text": "The opponent builds up on the left, our press forces a back-pass, and within eight seconds we regain possession in their half with at least three players ahead of the ball.",
-      "source_register": "academic",
-      "origin": "cited",
-      "citation": {
-        "locator": "Section 5, A worked example",
-        "quote": null,
-        "source_id": "carleton_program_2026"
-      }
+      "text": "The opponent has the ball within 35 m of its own goal line in the third of the width on our left; before the ball goes dead and within eight seconds we regain it in their half, one of our outfielders having been within 3 m of the ball beforehand and at least three of our outfielders being ahead of the ball at the regain.",
+      "source_register": "academic"
     },
     {
-      "text": "We funnel their build-up into the left channel, swarm it, and win the ball back high with bodies already beyond it.",
-      "source_register": "coaching",
-      "origin": "written"
+      "text": "When they play out inside their own 35 metres on our left side, get one of us within three metres of the ball and win it back inside eight seconds, before it goes dead, in their half with three of us already beyond the ball.",
+      "source_register": "coaching"
     },
     {
-      "text": "They get trapped down that side, lose it high up the pitch, and suddenly there are three shirts ahead of the ball.",
-      "source_register": "broadcast",
-      "origin": "written"
+      "text": "They've tried to play out from inside their own 35 metres down that left side, someone's closed to within three metres of the ball, and inside eight seconds, without a stoppage, it's won back in their half with three shirts ahead of the ball.",
+      "source_register": "broadcast"
     }
   ],
   "sketch": {
     "arrows": [
-      {
-        "arrow_id": "buildup_pass",
-        "from": {
-          "x": 0.78,
-          "y": 0.22
-        },
-        "kind": "pass",
-        "marker_id": "opp_passer",
-        "order": 1,
-        "to": {
-          "x": 0.86,
-          "y": 0.4
-        }
-      },
       {
         "arrow_id": "press_1",
         "from": {
@@ -117,10 +100,24 @@
         },
         "kind": "movement",
         "marker_id": "presser_1",
-        "order": 2,
+        "order": 1,
         "to": {
           "x": 0.76,
+          "y": 0.23
+        }
+      },
+      {
+        "arrow_id": "buildup_pass",
+        "from": {
+          "x": 0.78,
           "y": 0.22
+        },
+        "kind": "pass",
+        "marker_id": "opp_passer",
+        "order": 2,
+        "to": {
+          "x": 0.86,
+          "y": 0.4
         }
       },
       {
@@ -131,7 +128,7 @@
         },
         "kind": "movement",
         "marker_id": "presser_2",
-        "order": 2,
+        "order": 3,
         "to": {
           "x": 0.81,
           "y": 0.4
@@ -152,7 +149,7 @@
         }
       }
     ],
-    "caption": "Build-up pass into the opponent's left third, two pressure actions, regain in the opponent half inside eight seconds with three players beyond the ball. Frame: we attack left to right.",
+    "caption": "Opponent on the ball deep on our left; one of ours closes to within 3 m, the next pass is won back in their half inside eight seconds with the ball still in play and three of ours ahead of it. Frame: we attack left to right.",
     "markers": [
       {
         "at": {
@@ -233,7 +230,7 @@
       },
       {
         "at": {
-          "x": 0.84,
+          "x": 0.9,
           "y": 0.72
         },
         "label": null,
@@ -244,8 +241,8 @@
       },
       {
         "at": {
-          "x": 0.879,
-          "y": 0.218
+          "x": 0.785,
+          "y": 0.225
         },
         "label": null,
         "marker_id": "ball",
@@ -256,10 +253,10 @@
     ],
     "zones": [
       {
-        "label": "opponent left build-up third",
+        "label": "build-up zone on our left (35 m deep, left third)",
         "polygon": [
           {
-            "x": 0.67,
+            "x": 0.667,
             "y": 0.0
           },
           {
@@ -268,11 +265,11 @@
           },
           {
             "x": 1.0,
-            "y": 0.33
+            "y": 0.333
           },
           {
-            "x": 0.67,
-            "y": 0.33
+            "x": 0.667,
+            "y": 0.333
           }
         ],
         "zone_id": "left_buildup_third"
@@ -302,7 +299,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN left_press_trap ON match M FOR team US:\n  b : frame(tracking) WHERE possession = OPP AND dist(ball, goal_line(OPP)) <= build_up_depth\n      AND zone(ball) IN OurLeftThird;\n  r : change(possession, OPP -> US) WITHIN regain_window AFTER b\n      WHERE ball.x >= halfway\n      AND exists(frame IN [b, r] WHERE count(players(US) WHERE dist(p, ball) <= press_distance) >= 1)\n      AND count(outfield(US) WHERE x > ball.x AT r) >= players_ahead_of_ball\nRETURN clip(b.t - 3s, r.t + 3s);",
+    "pitchql": "PATTERN left_press_trap ON match M FOR team US:\n  b : frame(tracking) WHERE possession = OPP AND ball.in_play\n      AND dist(ball, goal_line(OPP)) <= build_up_depth AND ball.y >= 2/3 * width;\n  r : first frame AFTER b WHERE possession != OPP OR period != b.period,\n      REQUIRE r.t - b.t <= regain_window AND possession(r) = US AND r.period = b.period\n      AND ball.x >= halfway AT r\n      AND exists(frame IN [b, r) WHERE count(outfield(US) WHERE dist(p, ball) <= press_distance) >= 1)\n      AND count(outfield(US) WHERE x > ball.x AT r) >= players_ahead_of_ball;\n  w : window(b, r)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -326,19 +323,22 @@
       ],
       "conditions": [
         "dist(ball, opponent goal line) at b <= build_up_depth",
+        "ball.y at b >= 2/3 of the pitch width (our left third)",
+        "r is the first frame after b where the opponent doesn't have the ball, and we have it there (no stoppage, same period)",
         "r.t - b.t <= regain_window",
-        "some frame in [b, r] has one of ours within press_distance of the ball",
-        "ball in the opponent half at r",
-        "count(our outfield players with x > ball.x at r) >= players_ahead_of_ball"
+        "some frame in [b, r) has one of our outfield players within press_distance of the ball",
+        "ball.x at r >= halfway",
+        "count(our outfield players with x > ball.x at r) >= players_ahead_of_ball",
+        "after a hit, the next start frame is searched for after r"
       ],
-      "returns": "clip(b - 3s, r + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
     "open_questions": [
-      "\"On the left\" is read as our left (the sketch's top third), not the opponent's own left; the program text doesn't say which.",
-      "The program says 'our press forces a back-pass'; tracking can't see a back-pass, so the rule asks for a player within 3 m of the ball instead.",
-      "Does 'regain' mean any touch, or established control? The rule uses IDSSE's possession flag."
+      "\"On the left\" is read as our left (the sketch's top third), not the opponent's own left; the programme text doesn't say which.",
+      "The programme's example has our press force a back-pass. This rule doesn't check for one; IDSSE ships synchronised event data that could, but the rule doesn't use it. Should it?",
+      "Does 'regain' mean any touch, or established control? The rule uses IDSSE's possession flag on the first frame we have the ball."
     ]
   },
   "evidence": {
@@ -350,13 +350,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition comes from the lab program's worked example; the 35 m and 3 m values are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 64 hits and a looser version of it 5 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The idea comes from the lab programme's worked example (Section 5), which also has the press force a back-pass; this rule doesn't check for one. The 35 m, 3 m and left-third boundary are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 140,
+      "matches": 3,
+      "hits_found": 64,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

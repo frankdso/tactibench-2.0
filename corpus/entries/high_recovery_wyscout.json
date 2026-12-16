@@ -4,7 +4,7 @@
   "title": "High recovery (Wyscout)",
   "family": "pressing",
   "definition": {
-    "text": "A recovery by us whose first touch is in our attacking third. Wyscout's recovery is any action that ends an opponent possession and starts ours, excluding restarts after a foul or the ball going out, and it is graded low, mid or high by the third of the pitch where we touch the ball.",
+    "text": "Wyscout's recovery is any action that ends the opponent's possession and starts ours, excluding possessions that start after the ball goes out or a foul; Wyscout grades it low, mid or high by the third of the pitch it happens in. This entry takes the high ones: an open-play regain whose first controlled action is at x ≥ 80 (the attacking third). A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. Counted once per possession.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -18,7 +18,7 @@
         "name": "regainer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player whose touch starts our possession."
+        "description": "Player whose controlled action is our first in the possession."
       }
     ],
     "time_window": null,
@@ -33,20 +33,20 @@
   },
   "phrasings": [
     {
-      "text": "Win it back in their third.",
+      "text": "Win it off them in open play, with our first controlled touch already in their third.",
       "source_register": "coaching"
     },
     {
-      "text": "Another turnover high up the pitch.",
+      "text": "They win it back in open play, and the first touch they control is in the final third.",
       "source_register": "broadcast"
     },
     {
-      "text": "Recoveries whose first touch falls in the final third.",
+      "text": "Open-play possession starts whose first controlled action lies in the attacking third (x ≥ 80 of 120).",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Any regain whose first touch is in the attacking third, whether by tackle, interception or loose ball. Frame: we attack left to right.",
+    "caption": "Any open-play regain whose first controlled action is in the attacking third, whether by tackle, interception or loose ball. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "regainer",
@@ -124,30 +124,39 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN high_recovery_wyscout ON match M FOR team US:\n  r : recovery(team = US) WHERE NOT r.after_restart AND r.x >= high_third_x\nRETURN clip(r.t - 3s, r.t + 5s);",
+    "pitchql": "PATTERN high_recovery_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND previous(p).period = p.period;\n  r : first event(team = US) IN p WHERE controlled(r)\n      AND NOT exists(restart(team = US) IN p UNTIL r)\n      AND r.x >= high_third_x\nRETURN p, clip(r.t - 3s, r.t + 5s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "r",
+          "name": "p",
           "source": "derived",
           "match": {
-            "kind": "recovery",
+            "kind": "possession",
+            "team": "us"
+          }
+        },
+        {
+          "name": "r",
+          "source": "event",
+          "match": {
             "team": "us"
           }
         }
       ],
       "conditions": [
-        "not r.after_restart",
+        "previous(p).team == opponent and previous(p).period == p.period",
+        "r = our first controlled action in p (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception)",
+        "no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) in p up to and including r",
         "r.x >= high_third_x"
       ],
-      "returns": "clip(r - 3s, r + 5s)"
+      "returns": "one per possession p: clip(r - 3s, r + 5s)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
       "The glossary gives thirds but not their boundaries in metres; equal thirds of the pitch length are assumed.",
-      "Wyscout's recovery includes tackles and interceptions, StatsBomb's Ball Recovery event doesn't; on StatsBomb data the recovery has to be rebuilt from possession changes."
+      "Wyscout's recovery includes tackles and interceptions, StatsBomb's Ball Recovery event doesn't, so on StatsBomb data the recovery is rebuilt from possession changes. How closely do StatsBomb's possession boundaries match Wyscout's?"
     ]
   },
   "evidence": {
@@ -160,19 +169,19 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with high_turnover_opta: Wyscout grades by thirds of the pitch, Opta by a 40 m distance from goal. On a 105 m pitch the final third starts 35 m from the goal line, so Wyscout's zone is smaller, and Opta's is not a straight line if 'from goal' means radial distance. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage on StatsBomb possession boundaries, with thirds at 40 and 80 SB units.",
+    "notes": "Contested with high_turnover_opta: Wyscout grades by thirds of the pitch, Opta by 40 m from goal. Read as straight-line distance to the goal centre, Opta's zone reaches 40 m out in the middle but only about 21 m from the goal line at the touchlines, while the final third is a 35 m strip, so neither zone contains the other. Thirds at 40 and 80 SB units. Wyscout wording checked on 2026-12-16, paraphrased, not quoted. Dev (WC 2022 group stage, 48 matches, 3029 open-play possession starts): 138 high recoveries and 124 Opta high turnovers, 100 in both; Opta's goal-line reading (235) contains all 138.",
     "overlaps": [
       {
         "other": "high_turnover_opta",
         "split": "dev",
         "matches": 48,
         "unit": "open-play possession starts",
-        "count": 139,
-        "other_count": 126,
-        "pool": 3151,
-        "both": 101,
-        "jaccard": 0.616,
-        "kappa": 0.752,
+        "count": 138,
+        "other_count": 124,
+        "pool": 3029,
+        "both": 100,
+        "jaccard": 0.617,
+        "kappa": 0.753,
         "results_file": "results/contested/dev.json"
       },
       {
@@ -180,12 +189,12 @@
         "split": "dev",
         "matches": 48,
         "unit": "open-play possession starts",
-        "count": 139,
-        "other_count": 243,
-        "pool": 3151,
-        "both": 139,
-        "jaccard": 0.572,
-        "kappa": 0.712,
+        "count": 138,
+        "other_count": 235,
+        "pool": 3029,
+        "both": 138,
+        "jaccard": 0.587,
+        "kappa": 0.724,
         "results_file": "results/contested/dev.json"
       }
     ]

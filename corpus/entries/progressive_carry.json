@@ -4,7 +4,7 @@
   "title": "Progressive carry",
   "family": "other",
   "definition": {
-    "text": "A carry that ends in the opponent's half (60 units or more) and finishes at least 10 units closer to the opponent's goal than it started.",
+    "text": "A carry that ends in the opponent's half (end x of 60 or more) and whose end is at least 10 units closer to the centre of the opponent's goal (120, 40) than its start, using straight-line (Euclidean) distance in StatsBomb units. A mostly sideways carry can qualify if it cuts that distance enough.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -44,15 +44,15 @@
   },
   "phrasings": [
     {
-      "text": "If there's space, run with it.",
+      "text": "Run with it so you finish in their half and at least 10 units nearer the middle of their goal, in a straight line, than where you started.",
       "source_register": "coaching"
     },
     {
-      "text": "He drives forward with the ball into their half.",
+      "text": "He runs with it, finishing in their half and ten units or more closer to the centre of goal, as the crow flies, than where he picked it up.",
       "source_register": "broadcast"
     },
     {
-      "text": "Carries ending in the opponent half that cut distance to goal by ten units or more.",
+      "text": "Carries ending at x of 60 or more that cut the straight-line distance to the centre of the opponent's goal by at least 10 StatsBomb units.",
       "source_register": "analyst"
     }
   ],
@@ -124,7 +124,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN progressive_carry ON match M FOR team US:\n  c : event(type = Carry, team = US) WHERE c.to.x >= min_end_x\n      AND dist(c.from, goal(OPP)) - dist(c.to, goal(OPP)) >= min_gain\nRETURN clip(c.t - 2s, c.t + 3s);",
+    "pitchql": "PATTERN progressive_carry ON match M FOR team US:\n  c : event(type = Carry, team = US) WHERE c.to.x >= min_end_x\n      AND dist(c.from, (120, 40)) - dist(c.to, (120, 40)) >= min_gain   -- Euclidean, StatsBomb units\nRETURN clip(c.t - 2s, c.t + 3s) ONCE PER c;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -139,9 +139,9 @@
       ],
       "conditions": [
         "c.to.x >= min_end_x",
-        "dist(c.from, goal) - dist(c.to, goal) >= min_gain"
+        "dist(c.from, (120, 40)) - dist(c.to, (120, 40)) >= min_gain, Euclidean in StatsBomb units"
       ],
-      "returns": "clip(c - 2s, c + 3s)"
+      "returns": "one hit per carry c; clip(c - 2s, c + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -156,7 +156,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Distance is in StatsBomb units, not metres. Under the 105 x 68 m conversion used elsewhere in the project a unit is 0.875 m along the pitch and 0.85 m across, so the 10-unit gain is not quite the same length in every direction.",
     "hits": {
       "split": "dev",
       "matches": 48,

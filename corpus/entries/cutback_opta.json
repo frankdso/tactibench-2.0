@@ -4,12 +4,12 @@
   "title": "Pull-back (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "A pass by a player inside the opponent's penalty area who has reached the by-line and plays the ball backwards to a teammate. Crosses are excluded. The passer has to be in the box, which StatsBomb's cut-back does not require.",
+    "text": "Opta Analyst defines a pull-back as \"A pass attempted where a player in the opposition's penalty box reaches the by-line and passes (cuts) the ball backwards to a teammate\", and says crosses are excluded. Our reading on StatsBomb events: a pass of any type, completed or not, that starts inside the penalty area (x at least 102, y 18-62) at x 114 or more (within 6 units of the goal line, our stand-in for 'reaches the by-line'), ends at a lower x than it starts, and doesn't carry StatsBomb's cross label (our stand-in for 'not a cross'). Whether it is aimed at a teammate isn't checked.",
     "citations": [
       {
         "source_id": "opta_analyst",
         "locator": "Pull-back",
-        "quote": null
+        "quote": "A pass attempted where a player in the opposition's penalty box reaches the by-line and passes (cuts) the ball backwards to a teammate"
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
@@ -18,13 +18,13 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player at the by-line inside the box."
+        "description": "Player inside the box near the by-line."
       },
       {
         "name": "receiver",
         "team": "us",
-        "cardinality": "1",
-        "description": "Teammate arriving behind the ball."
+        "cardinality": "0+",
+        "description": "Intended teammate; the rule doesn't check that anyone receives it."
       }
     ],
     "time_window": null,
@@ -39,20 +39,20 @@
   },
   "phrasings": [
     {
-      "text": "Get to the by-line in the box and pull it back.",
+      "text": "Get into their box within 6 units of the by-line and play it back, finishing further from their goal line than where you hit it, as long as it isn't logged as a cross. Any pass, and it doesn't have to reach anyone.",
       "source_register": "coaching"
     },
     {
-      "text": "He drags it back from the by-line for the late runner.",
+      "text": "He's inside the box, within six yards of the by-line, and he pulls it back so it finishes further from the goal line than where he struck it, and it's not a cross, whether or not a teammate gets it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Backward passes from the by-line by a player inside the box, not crosses.",
+      "text": "Passes starting in the penalty area at x >= 114 and ending at a lower x than they started, without StatsBomb's cross label; type, outcome and recipient unchecked.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Passer inside the box at the by-line, ball played backwards; a cross from the same spot doesn't count. Frame: we attack left to right.",
+    "caption": "Passer inside the box within 6 units of the by-line, ball played backwards; a pass StatsBomb marks as a cross doesn't count. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "passer",
@@ -110,27 +110,27 @@
         "label": "penalty area",
         "polygon": [
           {
-            "x": 0.843,
-            "y": 0.2
+            "x": 0.85,
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.2
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.8
+            "y": 0.775
           },
           {
-            "x": 0.843,
-            "y": 0.8
+            "x": 0.85,
+            "y": 0.775
           }
         ]
       }
     ]
   },
   "query": {
-    "pitchql": "PATTERN cutback_opta ON match M FOR team US:\n  c : event(type = Pass, team = US) WHERE in(c.from, PenaltyArea(OPP))\n      AND c.from.x >= byline_x AND c.to.x < c.from.x AND NOT is_cross(c)\nRETURN clip(c.t - 3s, c.t + 3s);",
+    "pitchql": "PATTERN cutback_opta ON match M FOR team US:\n  c : event(type = Pass, team = US)\n      WHERE in(c.from, PenaltyArea(OPP)) AND c.from.x >= 114\n      AND c.to.x < c.from.x AND NOT sb_cross_label(c)\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -144,18 +144,19 @@
         }
       ],
       "conditions": [
-        "in(c.from, PenaltyArea(opponent))",
+        "in(c.from, PenaltyArea(opponent)): x >= 102 and 18 <= y <= 62",
         "c.from.x >= byline_x",
         "c.to.x < c.from.x",
-        "not is_cross(c)"
+        "c has no StatsBomb cross label (stands in for Opta's 'crosses are excluded')",
+        "pass type, outcome and recipient are not checked"
       ],
-      "returns": "clip(c - 3s, c + 3s)"
+      "returns": "event c (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "How close to the by-line is 'reached'? Opta gives no distance.",
-      "Opta excludes crosses, but needs its own cross definition (cross_opta) to do so, which has no thresholds either."
+      "How close to the by-line is 'reaches the by-line'? Opta gives no distance; 6 units is ours.",
+      "Opta excludes crosses, but its own cross definition (cross_opta) has no thresholds, so StatsBomb's cross label stands in. How different would Opta's own cross set be?"
     ]
   },
   "evidence": {
@@ -167,7 +168,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with cutback_sb. StatsBomb's cut-back flag allows a passer outside the box and doesn't exclude passes it also marks as crosses, so the two overlap only partly. 'Reached the by-line' has no distance; 114 SB units (6 from the line) is ours. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage. 'Not a cross' uses StatsBomb's cross label because Opta's cross has no thresholds to rebuild it from. It shares only 14 passes with StatsBomb's cut-back flag: Opta's passer must be inside the box at the by-line, StatsBomb's mostly isn't.",
+    "notes": "Contested with cutback_sb. On dev (48 WC 2022 group matches) it finds 73 passes against StatsBomb's 96 cut-backs, sharing 14. The main cause is the cross exclusion: 70 of StatsBomb's 96 dev cut-backs also carry its cross label, so this reading drops them. The passer's position is not the main cause: 64 of the 96 start inside the box. The 6-unit by-line gate and the use of StatsBomb's cross label are ours; Opta's teammate target and its own pass categories aren't checked. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
     "overlaps": [
       {
         "other": "cutback_sb",

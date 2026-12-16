@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "tactical_foul",
-  "title": "Tactical foul after losing the ball",
+  "title": "Foul soon after losing the ball",
   "family": "transition",
   "definition": {
-    "text": "Within 5 seconds of losing the ball in open play, the team that lost it commits a foul at least 40 units from its own goal line, stopping the counter before it starts. Whether the foul was deliberate is not judged.",
+    "text": "After losing the ball in open play, the team that lost it commits a foul within 5 seconds, before it has the ball back, at least 40 units from its own goal line, and the referee does not play advantage. A loss is the opponent's first controlled action (completed pass, carry, shot, completed dribble, successful ball receipt, successful ball recovery or won interception) after one of ours in the same period, when that action is not a restart. Intent and whether a counter-attack was on are not judged. One hit per loss.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -23,13 +23,13 @@
         "name": "fouler",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who commits the foul."
+        "description": "Player of the team that lost the ball who commits the foul."
       },
       {
         "name": "carrier",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Player who won the ball and is fouled."
+        "description": "Opponent player fouled; usually the one on the ball, but the rule does not check who."
       }
     ],
     "time_window": null,
@@ -50,20 +50,20 @@
   },
   "phrasings": [
     {
-      "text": "Lose it, then take one for the team before they break.",
+      "text": "Every time we lose it in open play and give away a foul within five seconds, before we've got it back, outside our own defensive third and with no advantage played.",
       "source_register": "coaching"
     },
     {
-      "text": "That's a cynical one to stop the counter.",
+      "text": "They've just lost it, and within five seconds, still without the ball and outside their own defensive third, they give away a foul the referee doesn't play advantage on.",
       "source_register": "broadcast"
     },
     {
-      "text": "Fouls by the team that just lost the ball, within five seconds and outside its own defensive third.",
+      "text": "Open-play turnovers where the losing team commits a foul, no advantage played, within 5 s and before it regains control, at least 40 units from its own goal line; one per turnover.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "We lose it in midfield and foul straight away so they can't break. Frame: we attack left to right.",
+    "caption": "We lose it in midfield and foul within seconds, before winning it back. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "carrier",
@@ -118,7 +118,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN tactical_foul ON match M FOR team US:\n  l : change(possession, US -> OPP, play = open_play);\n  f : event(type = FoulCommitted, team = US) AFTER l WITHIN max_delay WHERE f.x >= min_foul_x\nRETURN clip(l.t - 3s, f.t + 2s);",
+    "pitchql": "PATTERN tactical_foul ON match M FOR team US:\n  l : change(control, US -> OPP, play = open_play);\n  g : next control(team = US) AFTER l;\n  f : event(type = FoulCommitted, team = US, advantage = false) AFTER l WITHIN max_delay\n      WHERE f.period = l.period AND f.x >= min_foul_x AND (g IS NULL OR g.restart OR f.t <= g.t)\nRETURN clip(l.t - 3s, f.t + 2s) ONCE PER l;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -127,7 +127,8 @@
           "source": "derived",
           "match": {
             "kind": "turnover",
-            "team": "us"
+            "team": "us",
+            "anchor": "opponent's first controlled action"
           }
         },
         {
@@ -135,15 +136,18 @@
           "source": "event",
           "match": {
             "type": "Foul Committed",
-            "team": "us"
+            "team": "us",
+            "advantage": false
           }
         }
       ],
       "conditions": [
-        "f.t - l.t <= max_delay",
-        "f.x >= min_foul_x"
+        "f.period == l.period",
+        "0 < f.t - l.t <= max_delay",
+        "f.t is at or before our next controlled action after l, unless that action is a restart",
+        "f.x >= min_foul_x (our own frame)"
       ],
-      "returns": "clip(l - 3s, f + 2s)"
+      "returns": "one hit per turnover l; clip(l - 3s, f + 2s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -160,11 +164,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. The rule sees timing and place, not intent: it cannot tell a cynical foul that stops a counter from any other foul in those 5 seconds, and it does not check who was fouled. If our next controlled action is a restart, or there is none in the period, only the 5-second limit applies.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 310,
+      "count": 273,
       "unit": "turnover",
       "results_file": "results/events/dev.json"
     }

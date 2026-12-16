@@ -13,33 +13,43 @@ MIDDLE = WIDTH / 2
 HALFWAY = LENGTH / 2
 
 
-def runs(mask, period, min_frames=1):
-    """Contiguous stretches where mask is true, never crossing a period change."""
+def frames(seconds):
+    return int(round(seconds * HZ))
+
+
+def runs(mask, period, min_seconds=0):
+    """Stretches where mask is true, never crossing a period change, lasting at least min_seconds
+    from the first frame's time to the last frame's time."""
     out, start = [], None
+    need = frames(min_seconds) + 1
     for i, on in enumerate(mask):
         if on and start is not None and period[i] != period[start]:
-            if i - start >= min_frames:
+            if i - start >= need:
                 out.append((start, i - 1))
             start = i
         elif on and start is None:
             start = i
         elif not on and start is not None:
-            if i - start >= min_frames:
+            if i - start >= need:
                 out.append((start, i - 1))
             start = None
-    if start is not None and len(mask) - start >= min_frames:
+    if start is not None and len(mask) - start >= need:
         out.append((start, len(mask) - 1))
     return out
 
 
-def merge(windows, gap_s=10):
-    """Join windows less than gap_s apart so one passage of play counts once."""
+def merge(windows, v, gap_s=10):
+    """Join windows less than gap_s apart so one passage of play counts once,
+    but never across a period change or a stoppage."""
     out = []
     for a, b in sorted(windows):
-        if out and a - out[-1][1] <= gap_s * HZ:
-            out[-1] = (out[-1][0], max(out[-1][1], b))
-        else:
-            out.append((a, b))
+        if out:
+            last = out[-1][1]
+            same_play = v.period[a] == v.period[last] and (v.holder[last:a + 1] != 0).all()
+            if a - last <= gap_s * HZ and same_play:
+                out[-1] = (out[-1][0], max(last, b))
+                continue
+        out.append((a, b))
     return out
 
 
@@ -49,10 +59,15 @@ def near(points, target, radius):
     return np.nansum(d <= radius, axis=1)
 
 
-def speed(points):
-    """Per-frame speed of each player in m/s (NaN where unknown)."""
+def visible(points):
+    return np.sum(~np.isnan(points[:, :, 0]), axis=1)
+
+
+def speed(points, period):
+    """Per-frame speed of each player in m/s; NaN on the first frame and the first frame of a period."""
     v = np.full(points.shape[:2], np.nan)
     v[1:] = np.linalg.norm(np.diff(points, axis=0), axis=2) * HZ
+    v[1:][period[1:] != period[:-1]] = np.nan
     return v
 
 
@@ -61,6 +76,12 @@ def losses(v):
     ours = v.holder == 1
     theirs = v.holder == -1
     return [i for i in range(1, len(ours)) if theirs[i] and ours[i - 1] and v.period[i] == v.period[i - 1]]
+
+
+def steady(v, i, lag, holder):
+    """Frames i..i+lag are in one period and `holder` has the ball throughout."""
+    j = i + lag
+    return j < len(v.t) and v.period[j] == v.period[i] and (v.holder[i:j + 1] == holder).all()
 
 
 # --- pressing ----------------------------------------------------------------
@@ -72,17 +93,20 @@ def high_press(v, build_up_depth=35, players_in_half=5, press_radius=10, close_p
         & (np.nansum(v.outfield[:, :, 0] >= HALFWAY, axis=1) >= players_in_half)
         & (near(v.outfield, v.ball, press_radius) >= close_pressers)
     )
-    return merge(runs(mask, v.period, int(min_duration * HZ)))
+    return merge(runs(mask, v.period, min_duration), v)
 
 
 def counterpress_swarm(v, swarm_window=3, swarm_radius=10, swarm_players=3):
-    count = near(v.outfield, v.ball, swarm_radius)
+    # only frames where the opponent still has the ball count; a swarm after we've won it back isn't a press
+    count = np.where(v.holder == -1, near(v.outfield, v.ball, swarm_radius), 0)
     found = []
     for i in losses(v):
-        end = min(i + int(swarm_window * HZ), len(count) - 1)
-        if v.period[end] == v.period[i] and count[i:end + 1].max() >= swarm_players:
-            found.append((max(i - HZ, 0), end))
-    return merge(found)
+        end = min(i + frames(swarm_window), len(count) - 1)
+        while v.period[end] != v.period[i]:
+            end -= 1
+        if count[i:end + 1].max() >= swarm_players:
+            found.append((i, end))
+    return merge(found, v)
 
 
 def left_press_trap(v, build_up_depth=35, regain_window=8, press_distance=3, players_ahead_of_ball=3):
@@ -95,16 +119,22 @@ def left_press_trap(v, build_up_depth=35, regain_window=8, press_distance=3, pla
         if not start[i]:
             i += 1
             continue
-        end = min(i + int(regain_window * HZ), len(start) - 1)
+        end = min(i + frames(regain_window), len(start) - 1)
+        hit = None
         for j in range(i + 1, end + 1):
-            if v.period[j] != v.period[i]:
-                break
+            if v.period[j] != v.period[i] or v.holder[j] == 0:
+                break  # a stoppage or the end of the half ends the attempt
             if v.holder[j] == 1:
-                if v.ball[j, 0] >= HALFWAY and ahead[j] >= players_ahead_of_ball and pressing[i:j + 1].any():
-                    found.append((i, j))
+                # pressing has to happen before the regain, not at it
+                if v.ball[j, 0] >= HALFWAY and ahead[j] >= players_ahead_of_ball and pressing[i:j].any():
+                    hit = (i, j)
                 break
-        i = end + 1 if found and found[-1][0] == i else i + 1
-    return merge(found)
+        if hit:
+            found.append(hit)
+            i = hit[1] + 1
+        else:
+            i += 1
+    return merge(found, v)
 
 
 # --- defensive shape ---------------------------------------------------------
@@ -112,19 +142,19 @@ def left_press_trap(v, build_up_depth=35, regain_window=8, press_distance=3, pla
 def low_block(v, max_block_height=40, players_in_block=9, max_block_length=30, min_duration=5):
     xs = v.outfield[:, :, 0]
     in_block = np.nansum(xs <= max_block_height, axis=1)
-    length = np.nanmax(xs, axis=1) - np.nanmin(xs, axis=1)
-    mask = (v.holder == -1) & (v.ball[:, 0] <= HALFWAY) & (in_block >= players_in_block) & (length <= max_block_length + 10)
     # the block's length is measured over the deepest players_in_block, so a lone striker doesn't count
     deep = np.sort(np.where(np.isnan(xs), np.inf, xs), axis=1)[:, :players_in_block]
-    deep_length = np.where(np.isinf(deep), np.nan, deep)
-    mask &= (np.nanmax(deep_length, axis=1) - np.nanmin(deep_length, axis=1)) <= max_block_length
-    return merge(runs(mask, v.period, int(min_duration * HZ)))
+    deep = np.where(np.isinf(deep), np.nan, deep)
+    length = np.nanmax(deep, axis=1) - np.nanmin(deep, axis=1)
+    mask = (v.holder == -1) & (v.ball[:, 0] <= HALFWAY) & (in_block >= players_in_block) & (length <= max_block_length)
+    return merge(runs(mask, v.period, min_duration), v)
 
 
-def high_line(v, min_line_height=40, min_duration=3):
+def high_line(v, min_line_height=40, min_duration=3, min_visible=8):
     deepest = np.nanmin(v.outfield[:, :, 0], axis=1)
-    mask = (v.holder == -1) & (v.ball[:, 0] >= HALFWAY) & (deepest >= min_line_height)
-    return merge(runs(mask, v.period, int(min_duration * HZ)))
+    mask = ((v.holder == -1) & (v.ball[:, 0] >= HALFWAY) & (deepest >= min_line_height)
+            & (visible(v.outfield) >= min_visible))
+    return merge(runs(mask, v.period, min_duration), v)
 
 
 # --- attacking ---------------------------------------------------------------
@@ -138,42 +168,45 @@ def wide_overload(v, wide_channel=20, overload_radius=15, overload_margin=2, min
         & (np.abs(v.ball[:, 1] - MIDDLE) >= wide_channel)
         & (ours - theirs >= overload_margin)
     )
-    return merge(runs(mask, v.period, int(min_duration * HZ)))
+    return merge(runs(mask, v.period, min_duration), v)
 
 
 def offside_line(v):
-    """Second-deepest opponent (keeper included), from our attacking side."""
+    """Second-deepest opponent (keeper included), from our attacking side. NaN with fewer than two in view."""
     xs = np.where(np.isnan(v.opp[:, :, 0]), -np.inf, v.opp[:, :, 0])
-    return np.sort(xs, axis=1)[:, -2]
+    line = np.sort(xs, axis=1)[:, -2]
+    return np.where(np.isinf(line), np.nan, line)
 
 
 def run_in_behind(v, run_time=2, beyond_margin=2, min_speed=6):
+    # onside at the start, and within run_time at least beyond_margin past the line, at speed
     line = offside_line(v)
     xs = v.outfield[:, :, 0]
-    fast = speed(v.outfield) >= min_speed
-    has_ball = (v.holder == 1)
-    lag = int(run_time * HZ)
+    fast = speed(v.outfield, v.period) >= min_speed
+    lag = frames(run_time)
     found = []
     for i in range(len(xs) - lag):
-        if not has_ball[i] or v.ball[i, 0] < HALFWAY - 10:
-            continue
-        j = i + lag
-        if v.period[j] != v.period[i] or not has_ball[i:j + 1].all():
+        if v.ball[i, 0] < HALFWAY - 10 or not steady(v, i, lag, 1):
             continue
         onside_then = xs[i] <= line[i]
-        beyond_now = xs[j] >= line[j] + beyond_margin
-        if np.any(onside_then & beyond_now & np.any(fast[i:j + 1], axis=0)):
-            found.append((i, j))
-    return merge(found)
+        if not onside_then.any():
+            continue
+        for j in range(i + 1, i + lag + 1):
+            beyond = xs[j] >= line[j] + beyond_margin
+            if np.any(onside_then & beyond & np.any(fast[i:j + 1], axis=0)):
+                found.append((i, j))
+                break
+    return merge(found, v)
 
 
 def round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, inside):
-    """A teammate starts behind a wide ball carrier and finishes ahead of them, outside or inside."""
+    """A teammate starts behind a wide ball carrier and, within overlap_time, gets ahead of them,
+    either wider (outside) or between the ball and the middle of the pitch (inside)."""
     xs, ys = v.outfield[:, :, 0], v.outfield[:, :, 1]
     bx, by = v.ball[:, 0], v.ball[:, 1]
-    fast = speed(v.outfield) >= min_speed
+    fast = speed(v.outfield, v.period) >= min_speed
     has_ball = v.holder == 1
-    lag = int(overlap_time * HZ)
+    lag = frames(overlap_time)
     found = []
     for i in range(len(xs) - lag):
         if not has_ball[i] or bx[i] < HALFWAY or abs(by[i] - MIDDLE) < carrier_wide:
@@ -184,12 +217,16 @@ def round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, 
             if v.period[j] != v.period[i] or not has_ball[j]:
                 break
             ahead = xs[j] > bx[j] + overlap_margin
-            wider = (ys[j] - MIDDLE) * side - (by[j] - MIDDLE) * side
-            beside = wider < -1 if inside else wider > 1
+            runner_out = (ys[j] - MIDDLE) * side
+            ball_out = (by[j] - MIDDLE) * side
+            if inside:
+                beside = (runner_out < ball_out - 1) & (runner_out > 0)
+            else:
+                beside = runner_out > ball_out + 1
             if np.any(started_behind & ahead & beside & np.any(fast[i:j + 1], axis=0)):
                 found.append((i, j))
                 break
-    return merge(found)
+    return merge(found, v)
 
 
 def overlapping_run(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_margin=2):
@@ -200,85 +237,98 @@ def underlap(v, carrier_wide=15, overlap_time=4, min_speed=4, overlap_margin=2):
     return round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, inside=True)
 
 
-def frames_ahead(v, i, lag, has_ball):
-    j = i + lag
-    return j < len(v.t) and v.period[j] == v.period[i] and has_ball[i:j + 1].all()
-
-
 def check_to_ball(v, front_players=3, drop_distance=5, drop_time=2, min_speed=3, ball_gap=10):
+    # one of our three most advanced outfielders, well ahead of the ball, comes back towards it
     xs = v.outfield[:, :, 0]
-    fast = speed(v.outfield) >= min_speed
-    has_ball = v.holder == 1
-    lag = int(drop_time * HZ)
+    fast = speed(v.outfield, v.period) >= min_speed
+    lag = frames(drop_time)
     found = []
     for i in range(len(xs) - lag):
-        if not frames_ahead(v, i, lag, has_ball):
+        if not steady(v, i, lag, 1):
             continue
         order = np.argsort(np.where(np.isnan(xs[i]), -np.inf, xs[i]))[::-1][:front_players]
         for k in order:
-            if (xs[i, k] - v.ball[i, 0] >= ball_gap and xs[i, k] - xs[i + lag, k] >= drop_distance
-                    and fast[i:i + lag + 1, k].any()):
-                found.append((i, i + lag))
+            if xs[i, k] - v.ball[i, 0] < ball_gap:
+                continue
+            later = xs[i + 1:i + lag + 1, k]
+            if np.all(np.isnan(later)):
+                continue
+            j = i + 1 + int(np.nanargmin(later))
+            if xs[i, k] - xs[j, k] >= drop_distance and fast[i:j + 1, k].any():
+                found.append((i, j))
                 break
-    return merge(found)
+    return merge(found, v)
 
 
 def false_nine_drop(v, drop_distance=10, drop_time=4, max_end_x=70):
+    # our most advanced outfielder drops from beyond max_end_x to at or behind it, within drop_time
     xs = v.outfield[:, :, 0]
-    has_ball = v.holder == 1
-    lag = int(drop_time * HZ)
+    lag = frames(drop_time)
     found = []
     for i in range(len(xs) - lag):
-        if not frames_ahead(v, i, lag, has_ball) or np.all(np.isnan(xs[i])):
+        if not steady(v, i, lag, 1) or np.all(np.isnan(xs[i])):
             continue
         k = np.nanargmax(xs[i])
-        j = i + lag
-        if xs[i, k] > max_end_x >= xs[j, k] and xs[i, k] - xs[j, k] >= drop_distance:
+        later = xs[i + 1:i + lag + 1, k]
+        if xs[i, k] <= max_end_x or np.all(np.isnan(later)):
+            continue
+        j = i + 1 + int(np.nanargmin(later))
+        if xs[j, k] <= max_end_x and xs[i, k] - xs[j, k] >= drop_distance:
             found.append((i, j))
-    return merge(found)
+    return merge(found, v)
 
 
 def diagonal_run(v, start_wide=15, run_time=3, min_forward=5, min_inward=8, min_speed=5):
+    # a wide player runs forward and in towards the middle, without crossing to the other side
     xs, ys = v.outfield[:, :, 0], v.outfield[:, :, 1]
-    fast = speed(v.outfield) >= min_speed
-    has_ball = v.holder == 1
-    lag = int(run_time * HZ)
+    fast = speed(v.outfield, v.period) >= min_speed
+    lag = frames(run_time)
     found = []
     for i in range(len(xs) - lag):
-        if not frames_ahead(v, i, lag, has_ball) or v.ball[i, 0] < HALFWAY - 10:
+        if v.ball[i, 0] < HALFWAY - 10 or not steady(v, i, lag, 1):
             continue
-        j = i + lag
-        wide = np.abs(ys[i] - MIDDLE) >= start_wide
-        inward = np.abs(ys[i] - MIDDLE) - np.abs(ys[j] - MIDDLE) >= min_inward
-        forward = xs[j] - xs[i] >= min_forward
-        if np.any(wide & inward & forward & np.any(fast[i:j + 1], axis=0)):
-            found.append((i, j))
-    return merge(found)
+        out_then = ys[i] - MIDDLE
+        wide = np.abs(out_then) >= start_wide
+        if not wide.any():
+            continue
+        for j in range(i + 1, i + lag + 1):
+            out_now = (ys[j] - MIDDLE) * np.sign(out_then)
+            inward = (np.abs(out_then) - out_now >= min_inward) & (out_now >= 0)
+            forward = xs[j] - xs[i] >= min_forward
+            if np.any(wide & inward & forward & np.any(fast[i:j + 1], axis=0)):
+                found.append((i, j))
+                break
+    return merge(found, v)
 
 
 def rest_defence(v, rest_margin=1, min_duration=3):
     ours_back = np.nansum(v.outfield[:, :, 0] < HALFWAY, axis=1)
     theirs_high = np.nansum(v.opp_outfield[:, :, 0] < HALFWAY, axis=1)
     mask = (v.holder == 1) & (v.ball[:, 0] >= HALFWAY) & (theirs_high >= 1) & (ours_back >= theirs_high + rest_margin)
-    return merge(runs(mask, v.period, int(min_duration * HZ)))
+    return merge(runs(mask, v.period, min_duration), v)
 
 
-def offside_trap(v, step_time=1.5, step_distance=4):
-    line = np.nanmin(v.outfield[:, :, 0], axis=1)
+def offside_trap(v, step_time=1.5, step_distance=4, min_visible=8):
+    # within step_time our deepest outfielder steps up step_distance, and an opponent who was level
+    # with or behind him (nearer halfway) is left beyond him, in our half
+    line = np.where(visible(v.outfield) >= min_visible, np.nanmin(v.outfield[:, :, 0], axis=1), np.nan)
     opp_x = v.opp_outfield[:, :, 0]
-    lag = int(step_time * HZ)
+    lag = frames(step_time)
     found = []
     for i in range(len(line) - lag):
-        j = i + lag
-        if v.period[j] != v.period[i] or not (v.holder[i:j + 1] == -1).all():
+        if np.isnan(line[i]) or not steady(v, i, lag, -1):
             continue
-        if line[j] - line[i] < step_distance:
+        level = opp_x[i] >= line[i]
+        if not level.any():
             continue
-        # an opponent who was level or goal-side of our line is now caught beyond it, in our half
-        caught = (opp_x[i] >= line[i]) & (opp_x[j] < line[j]) & (opp_x[j] < HALFWAY)
-        if np.any(caught):
-            found.append((i, j))
-    return merge(found)
+        for j in range(i + 1, i + lag + 1):
+            if line[j] - line[i] < step_distance:
+                continue
+            caught = level & (opp_x[j] < line[j]) & (opp_x[j] < HALFWAY)
+            if np.any(caught):
+                found.append((i, j))
+                break
+    return merge(found, v)
 
 
 # Each rule, and a looser version whose extra windows become the near-misses.

@@ -4,12 +4,12 @@
   "title": "Cross (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "A ball played from a wide position aimed at a teammate or teammates in a central area close to goal. The delivery must move laterally, from wide towards the middle in front of goal. No zone or distance thresholds are given.",
+    "text": "Opta Analyst: \"A ball played from a wide position that targets a teammate(s) in a central area in close proximity to the goal.\" Opta gives no coordinates for the wide position or the central area, no distances and no rule on set pieces, so the query can't run until those are defined.",
     "citations": [
       {
         "source_id": "opta_analyst",
         "locator": "Cross",
-        "quote": null
+        "quote": "A ball played from a wide position that targets a teammate(s) in a central area in close proximity to the goal"
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
@@ -18,13 +18,13 @@
         "name": "crosser",
         "team": "us",
         "cardinality": "1",
-        "description": "Player delivering from the wide area."
+        "description": "Player delivering from the wide position."
       },
       {
         "name": "target",
         "team": "us",
         "cardinality": "1+",
-        "description": "Teammates in the central area near goal."
+        "description": "Teammate or teammates the ball is aimed at, in the central area close to goal."
       }
     ],
     "time_window": null,
@@ -32,20 +32,20 @@
   },
   "phrasings": [
     {
-      "text": "From out wide, across into the middle for the runners.",
+      "text": "From a wide position, aim it at a teammate in the middle close to goal.",
       "source_register": "coaching"
     },
     {
-      "text": "He swings it in from the flank towards the centre.",
+      "text": "He swings it in from the flank, looking for a teammate in the middle near goal.",
       "source_register": "broadcast"
     },
     {
-      "text": "Deliveries from wide areas with lateral movement into the central zone in front of goal.",
+      "text": "Balls from wide positions aimed at one or more teammates in the central area close to goal; Opta publishes no coordinates for either area.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Wide to central with lateral movement; Opta draws no zones, so the shaded box is only a guide. Frame: we attack left to right.",
+    "caption": "From a wide position towards a teammate centrally near goal; Opta gives no coordinates, so the shaded box is only a guide. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "crosser",
@@ -103,27 +103,27 @@
         "label": "penalty area",
         "polygon": [
           {
-            "x": 0.843,
-            "y": 0.2
+            "x": 0.85,
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.2
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.8
+            "y": 0.775
           },
           {
-            "x": 0.843,
-            "y": 0.8
+            "x": 0.85,
+            "y": 0.775
           }
         ]
       }
     ]
   },
   "query": {
-    "pitchql": "PATTERN cross_opta ON match M FOR team US:\n  c : event(type = Pass, team = US) WHERE wide(c.from) AND central_near_goal(c.to)\n      AND lateral(c)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql": "PATTERN cross_opta ON match M FOR team US:\n  c : event(type = Pass, team = US) WHERE wide(c.from) AND central_near_goal(c.to)\n      AND targets_teammate(c)\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -139,15 +139,16 @@
       "conditions": [
         "wide(c.from)",
         "central_near_goal(c.to)",
-        "lateral(c)"
+        "targets_teammate(c)"
       ],
-      "returns": "clip(c - 3s, c + 4s)"
+      "returns": "event c (the pass)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
-      "What is 'wide' and 'central near goal' in coordinates? Opta's public definition gives neither.",
-      "Opta counts crosses from set pieces separately; are corners in or out of this pattern?"
+      "What are 'a wide position' and 'a central area in close proximity to the goal' in coordinates? Opta's public definition gives neither.",
+      "How is 'targets a teammate' judged without intent: a teammate near the end point, or a completed pass?",
+      "Are crosses from set pieces (corners, free kicks) in or out? The definition doesn't say."
     ]
   },
   "evidence": {
@@ -159,7 +160,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with cross_sb, cross_wyscout, cross_event_based and cross_tracking_based. Opta's is the only one that requires lateral movement explicitly and the only one with no zones at all, so wide(), central_near_goal() and lateral() have to be defined before it can run. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with cross_sb, cross_wyscout, cross_event_based and cross_tracking_based. Opta names its areas (wide, central, close to goal) but gives no coordinates for them, so wide(), central_near_goal() and targets_teammate() have to be defined before it can run. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16."
   },
   "review": {
     "status": "draft",
@@ -167,10 +168,10 @@
     "notes": null
   },
   "conflicts_with": [
-    "cross_wyscout",
-    "cross_sb",
     "cross_event_based",
-    "cross_tracking_based"
+    "cross_sb",
+    "cross_tracking_based",
+    "cross_wyscout"
   ],
   "related": []
 }

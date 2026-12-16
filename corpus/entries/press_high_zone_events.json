@@ -4,7 +4,7 @@
   "title": "High press from pressure events",
   "family": "pressing",
   "definition": {
-    "text": "An opponent possession in which we make at least three pressure events in our attacking third within 10 seconds. This is the event-data reading of a high press: it counts recorded pressure actions and never looks at where the other players are, so it can fire on a lone forward chasing and miss a compact press that the opponent beats quickly.",
+    "text": "An opponent possession in which at least three of our Pressure events located in the attacking third (x ≥ 80) fall within 10 seconds, first to last. One player can make several of them. Counted once per opponent possession. This is the event-data reading of a high press: it counts recorded pressure actions and never looks at where the other players are, so it can fire on a lone forward chasing and miss a compact press that the opponent beats quickly.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -22,8 +22,8 @@
       {
         "name": "presser",
         "team": "us",
-        "cardinality": "3+",
-        "description": "Players credited with pressure events."
+        "cardinality": "1+",
+        "description": "Players credited with the pressure events; one player can make several."
       }
     ],
     "time_window": null,
@@ -50,20 +50,20 @@
   },
   "phrasings": [
     {
-      "text": "Three of us on them in their third, quickly.",
+      "text": "While they have it, we press them at least three times in their third inside ten seconds, whoever does it.",
       "source_register": "coaching"
     },
     {
-      "text": "They're hunting in packs high up the pitch.",
+      "text": "Three pressing actions or more in ten seconds high up in the final third while the opposition have the ball, even if it's one man chasing every time.",
       "source_register": "broadcast"
     },
     {
-      "text": "Possessions with three or more pressures in the final third within ten seconds.",
+      "text": "Opponent possessions containing at least three of our pressure events in the attacking third within a 10-second span.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Three pressure events in the attacking third inside one opponent possession; positions of everyone else are not read. Frame: we attack left to right.",
+    "caption": "Three pressure events in the attacking third inside one opponent possession and 10 s; here by three players, but one player could make all three. Positions of everyone else are not read. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "p1",
@@ -151,6 +151,20 @@
         "arrow_id": "press_2",
         "kind": "movement",
         "from": {
+          "x": 0.78,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.87,
+          "y": 0.47
+        },
+        "marker_id": "p2",
+        "order": 2
+      },
+      {
+        "arrow_id": "press_3",
+        "kind": "movement",
+        "from": {
           "x": 0.86,
           "y": 0.7
         },
@@ -159,7 +173,7 @@
           "y": 0.56
         },
         "marker_id": "p3",
-        "order": 2
+        "order": 3
       }
     ],
     "zones": [
@@ -188,7 +202,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN press_high_zone_events ON match M FOR team US:\n  p : possession(team = OPP);\n  r : event(type = Pressure, team = US) WITHIN p WHERE r.x >= attacking_third_x\nHAVING count(r) >= min_pressures AND span(r.t) <= max_span\nRETURN clip(first(r).t - 3s, last(r).t + 3s);",
+    "pitchql": "PATTERN press_high_zone_events ON match M FOR team US:\n  p : possession(team = OPP);\n  r : event(type = Pressure, team = US) WITHIN p WHERE r.x >= attacking_third_x\nHAVING max(count(r IN window(max_span))) >= min_pressures\nRETURN p, clip(first(r).t - 3s, last(r).t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -211,16 +225,15 @@
       ],
       "conditions": [
         "r.x >= attacking_third_x",
-        "count(r) >= min_pressures",
-        "span(r.t) <= max_span"
+        "at least min_pressures of the r fall in some interval of length max_span (first to last <= max_span)"
       ],
-      "returns": "clip(first(r) - 3s, last(r) + 3s)"
+      "returns": "one per opponent possession p: clip(first(r) - 3s, last(r) + 3s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
       "Do pressures on the goalkeeper count? StatsBomb records them, and keeper presses inflate the count.",
-      "Should the 10 s span be measured over pressures or over the whole possession?"
+      "The 10 s is measured over the pressures themselves (any three within 10 s); should it be measured over the whole possession instead?"
     ]
   },
   "evidence": {

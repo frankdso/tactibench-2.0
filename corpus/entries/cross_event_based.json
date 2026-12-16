@@ -1,60 +1,88 @@
 {
   "schema_version": "2.0",
   "pattern_id": "cross_event_based",
-  "title": "Cross (event-record definition)",
+  "title": "Cross (TactiBench end-point reading)",
   "family": "passing_combination",
   "definition": {
     "citations": [
       {
-        "locator": "Event specification: pass.cross",
-        "quote": null,
-        "source_id": "statsbomb_spec"
+        "source_id": "tactibench_operational",
+        "locator": "tactibench/contested.py: cross_event_based",
+        "quote": null
       },
       {
-        "locator": "Discussion of inter-provider definitional disagreement",
-        "quote": null,
-        "source_id": "bischofberger_2024"
+        "source_id": "statsbomb_spec",
+        "locator": "Inspired by: Appendix 6 Cross zones (not paraphrased; StatsBomb tests the path, not the end point)",
+        "quote": null
+      },
+      {
+        "source_id": "bischofberger_2024",
+        "locator": "Context only: why event collections disagree; not a source for these zones",
+        "quote": null
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
     "participants": [
       {
-        "cardinality": "1",
-        "description": "Player delivering the pass from the wide area.",
         "name": "crosser",
-        "team": "us"
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player delivering the pass from the wide area."
       },
       {
-        "cardinality": "1+",
-        "description": "Intended recipients inside the penalty area.",
         "name": "target",
-        "team": "us"
+        "team": "us",
+        "cardinality": "0+",
+        "description": "Intended teammates in the penalty area; the rule doesn't check them."
       }
     ],
-    "text": "A pass that originates in a wide area of the attacking half and is delivered into the penalty area, classified from the pass origin and end coordinates recorded on the event alone, with no reference to ball height or flight.",
-    "thresholds": [],
+    "text": "TactiBench's own end-point reading of a cross, not a provider's: a pass that isn't a corner, free kick, goal kick, kick-off or throw-in, starts at x 80.4 or more (from 0.67 of the length, roughly the last third) and in the outer 21% of the width on either side (y at most 16.8 or at least 63.2 of 80), and ends inside the penalty area (x at least 102, y 18-62). Only the recorded start and end points are used: not the path, the ball height or whether the pass was completed. It is inspired by StatsBomb's zone-based cross but paraphrases neither StatsBomb nor any paper.",
+    "thresholds": [
+      {
+        "name": "origin_min_x",
+        "comparator": "gte",
+        "value": 80.4,
+        "unit": "sb_units"
+      },
+      {
+        "name": "origin_max_from_touchline",
+        "comparator": "lte",
+        "value": 16.8,
+        "unit": "sb_units"
+      },
+      {
+        "name": "box_min_x",
+        "comparator": "gte",
+        "value": 102,
+        "unit": "sb_units"
+      },
+      {
+        "name": "box_half_width",
+        "comparator": "lte",
+        "value": 22,
+        "unit": "sb_units"
+      }
+    ],
     "time_window": null
   },
   "phrasings": [
     {
-      "text": "A pass from a wide position in the attacking half into the penalty area.",
-      "source_register": "provider_spec",
-      "origin": "cited",
-      "citation": {
-        "locator": "Event specification: pass.cross",
-        "quote": null,
-        "source_id": "statsbomb_spec"
-      }
+      "text": "A pass that is not a set piece, starting in the last third (x 80.4 or more) in the outer 21% of the width on either side, and ending inside the penalty area; only its start and end points are judged.",
+      "source_register": "provider_spec"
     },
     {
-      "text": "We get round the back and put it into the box from the flank.",
+      "text": "Get to x 80.4 or beyond, out in the strip within 16.8 of 80 units of either touchline, and from open play (no corners, free kicks, goal kicks, kick-offs or throw-ins) put it somewhere that finishes inside their box. We only judge where it starts and where it ends.",
       "source_register": "coaching",
       "origin": "written"
     },
     {
-      "text": "He whips it in from the right-hand side.",
+      "text": "From wide in the final third, at 80.4 yards or beyond and within 16.8 yards of the touchline, he plays it in, not from a set piece, and it ends up in the penalty area. How it got there and whether anyone met it don't matter.",
       "source_register": "broadcast",
       "origin": "written"
+    },
+    {
+      "text": "Passes that aren't corners, free kicks, goal kicks, kick-offs or throw-ins, with start x >= 80.4 and start y <= 16.8 or >= 63.2, ending at x >= 102 with 18 <= y <= 62; start and end points only, no height, path or outcome.",
+      "source_register": "analyst"
     }
   ],
   "sketch": {
@@ -74,7 +102,7 @@
         }
       }
     ],
-    "caption": "Classified by origin and end point only: wide attacking area into the penalty area. Frame: we attack left to right.",
+    "caption": "Judged by start and end point only: from either outer strip of the last third into the penalty area. Frame: we attack left to right.",
     "markers": [
       {
         "at": {
@@ -111,8 +139,8 @@
       },
       {
         "at": {
-          "x": 0.914,
-          "y": 0.089
+          "x": 0.757,
+          "y": 0.14
         },
         "label": null,
         "marker_id": "ball",
@@ -123,6 +151,7 @@
     ],
     "zones": [
       {
+        "zone_id": "wide_attacking_area",
         "label": "wide attacking area",
         "polygon": [
           {
@@ -141,35 +170,56 @@
             "x": 0.67,
             "y": 0.21
           }
-        ],
-        "zone_id": "wide_attacking_area"
+        ]
       },
       {
+        "zone_id": "wide_attacking_area_far",
+        "label": "wide attacking area",
+        "polygon": [
+          {
+            "x": 0.67,
+            "y": 0.79
+          },
+          {
+            "x": 1.0,
+            "y": 0.79
+          },
+          {
+            "x": 1.0,
+            "y": 1.0
+          },
+          {
+            "x": 0.67,
+            "y": 1.0
+          }
+        ]
+      },
+      {
+        "zone_id": "penalty_area",
         "label": "penalty area",
         "polygon": [
           {
-            "x": 0.84,
-            "y": 0.2
+            "x": 0.85,
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.2
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.8
+            "y": 0.775
           },
           {
-            "x": 0.84,
-            "y": 0.8
+            "x": 0.85,
+            "y": 0.775
           }
-        ],
-        "zone_id": "penalty_area"
+        ]
       }
     ]
   },
   "query": {
-    "pitchql": "PATTERN cross_event_based ON match M:\n  c : event(type = Pass, team = US,\n            zone(c.from) IN WideAttackingArea,\n            zone(c.to) IN PenaltyArea)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql": "PATTERN cross_event_based ON match M:\n  c : event(type = Pass, team = US, pass_type NOT IN [Corner, FreeKick, GoalKick, KickOff, ThrowIn])\n      WHERE c.from.x >= 80.4 AND (c.from.y <= 16.8 OR c.from.y >= 80 - 16.8)\n      AND   c.to.x >= 102 AND abs(c.to.y - 40) <= 22\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -178,45 +228,54 @@
           "source": "event",
           "match": {
             "type": "Pass",
-            "team": "us"
+            "team": "us",
+            "pass_type_not": [
+              "Corner",
+              "Free Kick",
+              "Goal Kick",
+              "Kick Off",
+              "Throw-in"
+            ]
           }
         }
       ],
       "conditions": [
-        "zone(c.from) in WideAttackingArea",
-        "zone(c.to) in PenaltyArea"
+        "c.pass_type not in [Corner, Free Kick, Goal Kick, Kick Off, Throw-in]; outcome and height are not checked",
+        "c.from.x >= origin_min_x",
+        "c.from.y <= origin_max_from_touchline or c.from.y >= 80 - origin_max_from_touchline",
+        "c.to.x >= box_min_x and abs(c.to.y - 40) <= box_half_width"
       ],
-      "returns": "clip(c - 3s, c + 4s)"
+      "returns": "event c (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "The definition wording here is our paraphrase of the StatsBomb spec and has not been checked against the spec text; the locator names the section to verify before this entry leaves draft.",
+      "Should the start zone be the whole attacking half, as an older wording of this entry said, or the last third as run?",
       "Are WideAttackingArea and PenaltyArea zone macros in the PitchQL standard library, or must each entry define its polygons inline?"
     ]
   },
   "evidence": {
     "tier": "C",
-    "availability": "provider_labels",
+    "availability": "events",
     "datasets": [
       "statsbomb_open"
     ],
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Provider labels for crosses do exist, so a Tier A conformance run is possible once the rule is authored and the spec wording verified. The entry sits in the Tier C contested set because its definition is incompatible with cross_tracking_based: the two disagree on whether a ground pass into the box counts. Both interpretations are preserved rather than reconciled. Run on the WC 2022 group stage with the zones drawn in the sketch (last third, outer 21% of the width) and set pieces included, since the definition doesn't exclude them.",
+    "notes": "Our authored reading, contested with cross_sb, cross_wyscout, cross_opta and cross_tracking_based. It ignores ball height, and so does cross_tracking_based; the two differ in where the delivery may start and in this one using the event's end point where that one uses the ball's path. Set pieces are now excluded. On dev (48 WC 2022 group matches) it finds 975 passes, 674 of them also StatsBomb crosses (of 1,109), and every hit is also a cross_wyscout hit.",
     "overlaps": [
       {
         "other": "cross_sb",
         "split": "dev",
         "matches": 48,
         "unit": "passes",
-        "count": 1492,
+        "count": 975,
         "other_count": 1109,
         "pool": 49968,
-        "both": 751,
-        "jaccard": 0.406,
-        "kappa": 0.566,
+        "both": 674,
+        "jaccard": 0.478,
+        "kappa": 0.639,
         "results_file": "results/contested/dev.json"
       },
       {
@@ -224,12 +283,12 @@
         "split": "dev",
         "matches": 48,
         "unit": "passes",
-        "count": 1492,
+        "count": 975,
         "other_count": 1911,
         "pool": 49968,
         "both": 975,
-        "jaccard": 0.402,
-        "kappa": 0.558,
+        "jaccard": 0.51,
+        "kappa": 0.667,
         "results_file": "results/contested/dev.json"
       }
     ]
@@ -240,8 +299,9 @@
     "notes": null
   },
   "conflicts_with": [
-    "cross_tracking_based",
     "cross_opta",
+    "cross_sb",
+    "cross_tracking_based",
     "cross_wyscout"
   ],
   "related": []

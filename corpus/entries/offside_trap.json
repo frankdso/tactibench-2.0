@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "offside_trap",
-  "title": "Offside trap: back line steps up",
+  "title": "Back line steps up past an opponent (offside-trap shape)",
   "family": "other",
   "definition": {
-    "text": "While the opponent has the ball, our deepest outfield player steps at least 4 m up the pitch within 1.5 seconds, and an opponent in our half who was level with or goal-side of that line is now beyond it.",
+    "text": "While the opponent has the ball, and keeps it in play for the next 1.5 seconds (8 frames, which is 1.6 s at 5 Hz), our deepest outfield player's position moves at least 4 m up the pitch within that time (measured only when at least 8 of our outfield players are in view), and an opponent outfield player who was level with or on the halfway side of that line at the start is now nearer our goal than the line, inside our half. The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -17,14 +17,14 @@
       {
         "name": "line",
         "team": "us",
-        "cardinality": "4+",
-        "description": "Our back line, measured by its deepest player."
+        "cardinality": "1",
+        "description": "Our deepest outfield player in view, whose x stands for the back line; it may be a different player at the start and the end. At least 8 of our outfielders must be in view."
       },
       {
         "name": "runner",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Opponent left beyond the line."
+        "description": "Opponent outfield player who starts level with or on the halfway side of the line and ends nearer our goal than it, in our half."
       }
     ],
     "time_window": null,
@@ -40,25 +40,31 @@
         "comparator": "gte",
         "value": 4,
         "unit": "metres"
+      },
+      {
+        "name": "min_visible",
+        "comparator": "gte",
+        "value": 8,
+        "unit": "count"
       }
     ]
   },
   "phrasings": [
     {
-      "text": "Step up as one and catch him.",
+      "text": "When they've got it, our last outfielder steps up four metres inside a second and a half, and one of theirs who was level with him or further up ends up nearer our goal than him, still in our half. We only count it when we can see eight of our outfielders.",
       "source_register": "coaching"
     },
     {
-      "text": "The back four push out and the flag goes up.",
+      "text": "The defence pushes out while the opposition keep the ball: their last outfield player is four metres higher inside a second and a half, and a forward who was level with him or further out is now caught between him and goal, in this half. That's with at least eight of the defending outfielders in the tracking picture.",
       "source_register": "broadcast"
     },
     {
-      "text": "Back-line step-ups of four metres in 1.5 seconds that leave an opponent beyond the line.",
+      "text": "Step-ups of our deepest outfielder by 4 m or more within 1.5 s while the opponent keeps the ball (8+ of our outfielders in view), leaving an opponent outfielder who started level with or beyond that line on our goal side of it, in our half.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The back line steps up together and leaves the striker offside. Frame: we attack left to right.",
+    "caption": "Our back line steps up about 4 m together while they have the ball, leaving their striker nearer our goal than the line, in our half. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "d1",
@@ -67,7 +73,7 @@
           "x": 0.32,
           "y": 0.3
         },
-        "participant": "line",
+        "participant": null,
         "number": 2,
         "label": null
       },
@@ -80,7 +86,7 @@
         },
         "participant": "line",
         "number": 4,
-        "label": null
+        "label": "deepest"
       },
       {
         "marker_id": "d3",
@@ -89,7 +95,7 @@
           "x": 0.32,
           "y": 0.6
         },
-        "participant": "line",
+        "participant": null,
         "number": 5,
         "label": null
       },
@@ -100,8 +106,52 @@
           "x": 0.32,
           "y": 0.75
         },
-        "participant": "line",
+        "participant": null,
         "number": 3,
+        "label": null
+      },
+      {
+        "marker_id": "m1",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.3
+        },
+        "participant": null,
+        "number": 6,
+        "label": null
+      },
+      {
+        "marker_id": "m2",
+        "team": "us",
+        "at": {
+          "x": 0.45,
+          "y": 0.7
+        },
+        "participant": null,
+        "number": 8,
+        "label": null
+      },
+      {
+        "marker_id": "m3",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.4
+        },
+        "participant": null,
+        "number": 10,
+        "label": null
+      },
+      {
+        "marker_id": "m4",
+        "team": "us",
+        "at": {
+          "x": 0.55,
+          "y": 0.65
+        },
+        "participant": null,
+        "number": 7,
         "label": null
       },
       {
@@ -199,7 +249,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN offside_trap ON match M FOR team US:\n  w : window(tracking, step_time) WHERE possession = OPP\n      AND min_x(outfield(US), end) - min_x(outfield(US), start) >= step_distance;\n  o : player(team = OPP) WHERE x(o, start) >= min_x(outfield(US), start)\n      AND x(o, end) < min_x(outfield(US), end) AND x(o, end) < halfway\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql": "PATTERN offside_trap ON match M FOR team US:\n  w : window(tracking, step_time) WHERE possession = OPP DURING [w.start, w.start + step_time]\n      AND count(visible(outfield(US))) >= min_visible AT w.start AND AT w.end\n      AND min_x(outfield(US), w.end) - min_x(outfield(US), w.start) >= step_distance;\n  o : player(outfield(OPP)) WHERE x(o, w.start) >= min_x(outfield(US), w.start)\n      AND x(o, w.end) < min_x(outfield(US), w.end) AND x(o, w.end) < halfway\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -214,19 +264,22 @@
           "name": "o",
           "source": "tracking",
           "match": {
-            "kind": "player",
+            "kind": "outfield_player",
             "team": "opponent"
           }
         }
       ],
       "conditions": [
-        "line(end) - line(start) >= step_distance",
-        "end - start <= step_time",
+        "the opponent has the ball, in play and in one period, from w.start to w.start + step_time",
+        "end - start <= step_time (step_time is rounded to 8 frames, 1.6 s)",
+        "count(our outfield players in view) >= min_visible at start and at end",
+        "line(end) - line(start) >= step_distance, where line = x of our deepest outfield player in view",
         "x(o, start) >= line(start)",
         "x(o, end) < line(end)",
-        "x(o, end) < halfway"
+        "x(o, end) < halfway",
+        "w.end is the first frame where all of these hold"
       ],
-      "returns": "clip(w.start - 2s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -243,13 +296,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 69 hits and a looser version of it 37 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a step-up that leaves an opponent behind our deepest outfielder; it doesn't see a pass, an offside call, whether the opponent is involved in play, or where our keeper is, and the deepest player at the end may not be the one at the start. step_time is 1.5 s, but the code turns it into 8 frames, so the rule looks up to 1.6 s ahead. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 135,
+      "matches": 3,
+      "hits_found": 69,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

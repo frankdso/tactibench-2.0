@@ -4,7 +4,7 @@
   "title": "Line break by opponents passed",
   "family": "passing_combination",
   "definition": {
-    "text": "A completed pass after which at least three more outfield opponents are between the ball and their own goal line, i.e. three opponents who were goal-side of the ball at the pass are now behind it. No units are formed; only the count of opponents taken out matters.",
+    "text": "A completed pass of ours after which at least three outfield opponents who were goal-side of the ball when it was played (nearer their own goal line than the ball) are no longer goal-side of it when it is received. Positions are taken at the pass and at the reception; the goalkeeper is not counted. No units are formed; only the count of opponents taken out matters. Counted once per pass.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -39,15 +39,15 @@
   },
   "phrasings": [
     {
-      "text": "That pass takes three of them out of the game.",
+      "text": "A pass that finds our man and leaves at least three of their outfield players, goal-side when we played it, behind the ball when it's received.",
       "source_register": "coaching"
     },
     {
-      "text": "One ball and three defenders are left behind.",
+      "text": "One completed pass, and at least three outfield players who were goal-side are now on the wrong side of the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes that move at least three outfield opponents from goal-side to ball-side.",
+      "text": "Completed passes where at least three outfield opponents go from goal-side of the ball at the pass to not goal-side at the reception.",
       "source_register": "analyst"
     }
   ],
@@ -140,7 +140,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN line_break_defenders_passed ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete)\n  WHERE count(o IN outfield(OPP) WHERE goal_side(o, p.from, p.t) AND NOT goal_side(o, p.to, p.end_t))\n        >= min_bypassed\nRETURN clip(p.t - 2s, p.t + 3s);",
+    "pitchql": "PATTERN line_break_defenders_passed ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete)\n  WHERE count(o IN outfield(OPP) WHERE goal_side(o, p.from, p.t) AND NOT goal_side(o, p.to, p.end_t))\n        >= min_bypassed\nRETURN p, clip(p.t - 2s, p.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -163,15 +163,16 @@
         }
       ],
       "conditions": [
-        "count(opponents goal-side at the pass and not at the reception) >= min_bypassed"
+        "o is an outfield opponent (goalkeeper excluded)",
+        "count(o goal-side of the ball at p.t and not goal-side of it at p.end_t) >= min_bypassed"
       ],
-      "returns": "clip(p - 2s, p + 3s)"
+      "returns": "one per pass p: clip(p - 2s, p + 3s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
       "Use the positions at reception, or where the opponents are once they have reacted (e.g. 1 s later)?",
-      "Count the goalkeeper or not?"
+      "Should the goalkeeper be counted? The rule leaves him out."
     ]
   },
   "evidence": {

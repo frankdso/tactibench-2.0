@@ -4,7 +4,7 @@
   "title": "Entry into the final third",
   "family": "passing_combination",
   "definition": {
-    "text": "A completed open-play pass, or a carry, that starts before the attacking third (under 80 units) and ends in it.",
+    "text": "A completed pass that is not a set piece (corner, free kick, goal kick, kick-off or throw-in), or a carry of any kind, that starts short of the attacking third (x under 80) and ends in it (x of 80 or more). Carries are not filtered for restarts, so a carry straight after a set piece counts. One hit per pass or carry.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -33,15 +33,15 @@
   },
   "phrasings": [
     {
-      "text": "Get it into the last third.",
+      "text": "Count every carry, and every completed pass that isn't a set piece, that starts outside the final third and finishes inside it.",
       "source_register": "coaching"
     },
     {
-      "text": "They're into the final third now.",
+      "text": "They're into the final third again, either carried in from outside it or with a completed open-play pass from outside it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes and carries that cross into the attacking third.",
+      "text": "Carries, and completed passes other than set pieces, that start at x below 80 and end at x of 80 or more; one per action.",
       "source_register": "analyst"
     }
   ],
@@ -124,7 +124,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN final_third_entry ON match M FOR team US:\n  e : event(type IN (Pass, Carry), team = US, play = open_play) WHERE e.from.x < final_third_x <= e.to.x\n      AND (e.type = Carry OR e.outcome = complete)\nRETURN clip(e.t - 2s, e.t + 3s);",
+    "pitchql": "PATTERN final_third_entry ON match M FOR team US:\n  e : event(type IN (Pass, Carry), team = US)\n      WHERE e.from.x < final_third_x AND e.to.x >= final_third_x\n      AND (e.type = Carry\n           OR (e.outcome = complete AND e.pass_type NOT IN (Corner, FreeKick, GoalKick, KickOff, ThrowIn)))\nRETURN clip(e.t - 2s, e.t + 3s) ONCE PER e;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -132,17 +132,20 @@
           "name": "e",
           "source": "event",
           "match": {
-            "team": "us",
-            "play": "open_play"
+            "type": [
+              "Pass",
+              "Carry"
+            ],
+            "team": "us"
           }
         }
       ],
       "conditions": [
         "e.from.x < final_third_x",
         "e.to.x >= final_third_x",
-        "carry, or a completed pass"
+        "e is a carry, or a completed pass whose pass_type is not Corner, Free Kick, Goal Kick, Kick Off or Throw-in"
       ],
-      "returns": "clip(e - 2s, e + 3s)"
+      "returns": "one hit per pass or carry e; clip(e - 2s, e + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -157,7 +160,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Every crossing of x = 80 counts, including a team going back and forth over the line, which is why dev has about 90 hits per match (4,296 in 48).",
     "hits": {
       "split": "dev",
       "matches": 48,

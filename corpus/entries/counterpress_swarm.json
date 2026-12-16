@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "counterpress_swarm",
-  "title": "Counterpress swarm after losing the ball",
+  "title": "Three players around the ball after losing it (counterpress proxy)",
   "family": "pressing",
   "definition": {
-    "text": "Within 3 seconds of losing possession in open play, at least three of our outfield players are within 10 m of the ball at the same moment.",
+    "text": "In live play the opponent takes the ball directly from us (we had it on the previous frame, same period). Within 3 seconds of that frame, counting the loss frame itself, there is a frame where the opponent still has the ball and at least three of our outfield players are within 10 m of it at the same moment. The window runs from the loss to 3 seconds after it. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,19 +18,19 @@
         "name": "loser",
         "team": "us",
         "cardinality": "1",
-        "description": "Our player who loses the ball."
+        "description": "Our team, which had the ball on the frame before the loss; the rule doesn't identify a player."
       },
       {
         "name": "swarmer",
         "team": "us",
         "cardinality": ">=3",
-        "description": "Our players within 10 m of the ball."
+        "description": "Our outfield players within 10 m of the ball on one frame while the opponent has it."
       },
       {
         "name": "winner",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Opponent who wins the ball."
+        "description": "The opponent team, which has the ball from the loss frame on."
       }
     ],
     "time_window": {
@@ -61,15 +61,15 @@
   },
   "phrasings": [
     {
-      "text": "We lose it, we hunt it: three of us on the ball inside three seconds.",
+      "text": "We lose it, we hunt it: inside three seconds, while they've still got it, three of us within ten metres of the ball at once.",
       "source_register": "coaching"
     },
     {
-      "text": "Gives it away, but look at the reaction, three of them straight back around the ball.",
+      "text": "Gives it away in open play, but look at the reaction: inside three seconds, with the opposition still on the ball, there are three of them within ten metres of it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Immediate collective pressure after a turnover: at least three outfielders within ten metres of the ball within three seconds.",
+      "text": "Live-play turnovers after which, within 3 s and on a frame where the opponent still holds the ball, three or more of our outfielders are within 10 m of the ball at the same moment.",
       "source_register": "analyst"
     }
   ],
@@ -201,7 +201,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterpress_swarm ON match M FOR team US:\n  l : change(possession, US -> OPP) WHERE ball.in_play;\n  s : frame(tracking) WITHIN swarm_window AFTER l\n      WHERE count(outfield(US) WHERE dist(p, ball) <= swarm_radius) >= swarm_players\nRETURN clip(l.t - 1s, l.t + swarm_window + 3s);",
+    "pitchql": "PATTERN counterpress_swarm ON match M FOR team US:\n  l : change(possession, US -> OPP) WHERE ball.in_play AND possession(l.t - 1 frame) = US AND same_period;\n  s : frame(tracking) WITHIN swarm_window AFTER l (l included) WHERE possession = OPP\n      AND count(outfield(US) WHERE dist(p, ball) <= swarm_radius) >= swarm_players;\n  w : window(l.t, l.t + swarm_window)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -218,15 +218,19 @@
           "name": "s",
           "source": "tracking",
           "match": {
-            "kind": "frame"
+            "kind": "frame",
+            "possession": "opponent"
           }
         }
       ],
       "conditions": [
-        "s.t - l.t <= swarm_window",
-        "count(our outfield players within swarm_radius of ball at s) >= swarm_players"
+        "we have the ball on the frame before l and the opponent on frame l, in the same period",
+        "0 <= s.t - l.t <= swarm_window",
+        "the opponent has the ball at s",
+        "count(our outfield players within swarm_radius of ball at s) >= swarm_players",
+        "w runs from l to l + swarm_window (cut at the end of the period)"
       ],
-      "returns": "clip(l - 1s, l + 6s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -241,13 +245,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 468 hits and a looser version of it 88 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Being near the ball stands in for counterpressing; the rule doesn't see pressure on the carrier or on passing options. Only a direct change of possession counts as a loss: if the ball goes dead or neither side has it in between, no loss is recorded. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 1063,
+      "matches": 3,
+      "hits_found": 468,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,
@@ -261,6 +270,7 @@
     "notes": null
   },
   "conflicts_with": [
+    "counterpress",
     "counterpress_recovery_wyscout"
   ],
   "related": [

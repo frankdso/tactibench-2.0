@@ -4,7 +4,7 @@
   "title": "Line break (FIFA)",
   "family": "passing_combination",
   "definition": {
-    "text": "We move the ball beyond the deepest player of an opposition unit (a line such as the midfield or the back line). FIFA assigns players to units from tracking and lets the break come from a pass, cross or carry; the public definition gives no distances.",
+    "text": "We move the ball beyond the deepest player of an opposition unit (a line such as the midfield or the back line), with a pass, cross or carry. FIFA assigns players to units from tracking and publishes no distances or unit algorithm. Read here as: a pass, cross or carry of ours that starts short of the deepest player of an opposition unit (smaller x, in our attacking direction) and ends beyond him (greater x), with the unit and its deepest player taken when the action starts. Attempted breaks count; completion is not checked. Each action is returned once, however many units it breaks.",
     "citations": [
       {
         "source_id": "fifa_efi_line_breaks",
@@ -18,7 +18,7 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player moving the ball."
+        "description": "Player moving the ball with a pass, cross or carry."
       },
       {
         "name": "unit",
@@ -32,15 +32,15 @@
   },
   "phrasings": [
     {
-      "text": "Get it past their midfield line.",
+      "text": "Pass, cross or carry it from in front of any of their lines to beyond that line's deepest player.",
       "source_register": "coaching"
     },
     {
-      "text": "That pass breaks their midfield line completely.",
+      "text": "Whether he passes, crosses or carries it, the ball goes from in front of one of their lines to past its last man.",
       "source_register": "broadcast"
     },
     {
-      "text": "Ball movements that end beyond the deepest player of an opposition unit.",
+      "text": "Passes, crosses and carries that start short of the deepest player of an opposition unit and end beyond him, attempted or completed.",
       "source_register": "analyst"
     }
   ],
@@ -156,7 +156,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN line_break_fifa ON match M FOR team US:\n  a : event(type IN (Pass, Cross, Carry), team = US);\n  u : unit(OPP, a.t)\n  WHERE a.from.x < deepest(u).x AND a.to.x > deepest(u).x\nRETURN clip(a.t - 2s, a.t + 3s);",
+    "pitchql": "PATTERN line_break_fifa ON match M FOR team US:\n  a : event(type IN (Pass, Cross, Carry), team = US);\n  u : unit(OPP, a.t)\n  WHERE a.from.x < deepest(u).x AND a.to.x > deepest(u).x\nRETURN DISTINCT a, clip(a.t - 2s, a.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -177,16 +177,18 @@
         }
       ],
       "conditions": [
+        "a is a pass, cross or carry, completed or not",
+        "u is an opposition unit at a.t",
         "a.from.x < deepest(u).x",
         "a.to.x > deepest(u).x"
       ],
-      "returns": "clip(a - 2s, a + 3s)"
+      "returns": "one per action a, however many units it breaks: clip(a - 2s, a + 3s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
       "How are players assigned to units? FIFA's algorithm isn't public; k-means on x positions is one option.",
-      "Do through/around/over breaks count the same? FIFA reports them separately elsewhere."
+      "FIFA reports the number of units broken, whether the break went through, around or over, and attempted and completed breaks separately; the query returns only the action."
     ]
   },
   "evidence": {
@@ -198,7 +200,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with line_break_defenders_passed. FIFA's needs players grouped into units, which its algorithm does and which isn't published; our alternative just counts opponents passed. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with line_break_defenders_passed. FIFA's needs players grouped into units, which its algorithm does and which isn't published; our alternative just counts opponents passed. FIFA's metric page, re-read on 2026-12-16, gives only the one-sentence definition; the pass, cross or carry and the through/around/over breakdown are from FIFA's Enhanced Football Intelligence guide (p. 6), which has no source record of its own yet. Paraphrased; no wording is quoted."
   },
   "review": {
     "status": "draft",

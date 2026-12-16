@@ -1,6 +1,6 @@
 import numpy as np
 
-from tactibench.event_rules import short_corner, third_man, wall_pass
+from tactibench.event_rules import press_backpass, short_corner, third_man, wall_pass
 from tactibench.tracking import HZ
 from tactibench.tracking_detectors import offside_trap, overlapping_run, rest_defence, underlap
 from test_tracking import scene
@@ -30,6 +30,27 @@ def test_third_man_needs_a_quick_layoff():
     slow = [a_pass("p1", 1, 2, [60, 40], [70, 40], "00:00:01.000"),
             a_pass("p2", 2, 3, [70, 40], [80, 20], "00:00:05.000")]
     assert third_man(slow) == set()
+
+
+def test_third_man_layoff_must_be_first_time():
+    carry = {"id": "c1", "type": {"name": "Carry"}, "player": {"id": 2}, "team": {"name": "A"}, "period": 1,
+             "location": [70, 40], "carry": {"end_location": [74, 40]}, "possession": 1, "timestamp": "00:00:01.500"}
+    layoff = [a_pass("p1", 1, 2, [60, 40], [70, 40], "00:00:01.000"), carry,
+              a_pass("p2", 2, 3, [74, 40], [85, 20], "00:00:02.000")]
+    assert third_man(layoff) == set()
+
+
+def test_back_pass_press_must_be_on_the_receiver():
+    back = a_pass("p1", 1, 2, [50, 40], [30, 40], "00:00:01.000")
+    receipt = {"id": "r1", "type": {"name": "Ball Receipt*"}, "player": {"id": 2}, "team": {"name": "A"},
+               "location": [30, 40], "period": 1, "possession": 1, "timestamp": "00:00:02.000"}
+
+    def pressure(on):
+        return {"id": "x1", "type": {"name": "Pressure"}, "player": {"id": 9}, "team": {"name": "B"},
+                "location": [89, 40], "period": 1, "possession": 1, "timestamp": "00:00:02.500",
+                "related_events": [on]}
+    assert press_backpass([back, receipt, pressure("r1")]) == {"p1"}
+    assert press_backpass([back, receipt, pressure("p1")]) == set()  # pressing the passer, not the receiver
 
 
 def test_short_corner_by_length():
@@ -73,6 +94,6 @@ def test_offside_trap_catches_the_runner():
     us[:, 0, 1], us[:, 1, 1] = 25.0, 45.0
     opp = np.tile([[31.0, 34.0], [60.0, 34.0]], (n, 1, 1))
     ball = np.tile([60.0, 34.0], (n, 1))
-    assert offside_trap(scene(n, us, opp, ball, [-1] * n))
+    assert offside_trap(scene(n, us, opp, ball, [-1] * n), min_visible=2)
     opp[:, 0, 0] = 40.0  # stays ahead of the line the whole time
-    assert not offside_trap(scene(n, us, opp, ball, [-1] * n))
+    assert not offside_trap(scene(n, us, opp, ball, [-1] * n), min_visible=2)

@@ -1,19 +1,24 @@
 {
   "schema_version": "2.0",
   "pattern_id": "cross_tracking_based",
-  "title": "Cross (tracking-geometry definition)",
+  "title": "Cross (TactiBench tracking-geometry reading)",
   "family": "passing_combination",
   "definition": {
     "citations": [
       {
-        "locator": "Event detection rules derived from tracking data",
-        "quote": null,
-        "source_id": "vidal_codina_2022"
+        "source_id": "tactibench_operational",
+        "locator": "Authored reading; no implementation yet",
+        "quote": null
       },
       {
-        "locator": "Discussion of inter-provider definitional disagreement",
-        "quote": null,
-        "source_id": "bischofberger_2024"
+        "source_id": "vidal_codina_2022",
+        "locator": "Inspired by: tracking-based cross detection (their rule uses a cross zone, the next controlled touch in the box and an attacker in it; this entry doesn't follow it)",
+        "quote": null
+      },
+      {
+        "source_id": "bischofberger_2024",
+        "locator": "Context only: why event collections disagree; not a source for these thresholds",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -25,37 +30,41 @@
         "team": "us"
       }
     ],
-    "text": "A ball delivery into the penalty area identified from tracking geometry rather than an event label: the ball originates outside the width of the penalty area, crosses the penalty-area boundary, and undergoes lateral displacement beyond a threshold during its flight. A ground pass that satisfies the geometry counts, which is where this definition parts company with the event-record one.",
+    "text": "TactiBench's own tracking reading of a cross, not yet implemented: a delivery by our team whose ball path starts more than 20.16 m from the pitch's long axis (outside the width of the penalty area), crosses the penalty-area boundary into the area, and moves at least 15 m across the pitch (laterally) over the delivery. Ball height is not used, so a ground pass that meets the geometry counts. It is inspired by tracking-based event detection (Vidal-Codina et al. 2022) but is not their rule.",
     "thresholds": [
       {
-        "comparator": "gte",
+        "name": "box_half_width",
+        "comparator": "gt",
+        "value": 20.16,
+        "unit": "metres"
+      },
+      {
         "name": "min_lateral_displacement",
-        "unit": "metres",
-        "value": 15.0
+        "comparator": "gte",
+        "value": 15.0,
+        "unit": "metres"
       }
     ],
     "time_window": null
   },
   "phrasings": [
     {
-      "text": "A delivery into the box from outside the width of the penalty area, identified from the ball's trajectory rather than from an event label.",
-      "source_register": "academic",
-      "origin": "cited",
-      "citation": {
-        "locator": "Event detection rules derived from tracking data",
-        "quote": null,
-        "source_id": "vidal_codina_2022"
-      }
+      "text": "A delivery by our team whose ball path starts outside the width of the penalty area, enters the area and moves at least 15 m across the pitch, judged from the ball's trajectory whatever its height.",
+      "source_register": "academic"
     },
     {
-      "text": "Anything played into the box from wide, along the floor or in the air.",
+      "text": "From wider than the edge of the box, play it into the penalty area so the ball moves at least 15 metres across the pitch on the way; along the floor or in the air both count.",
       "source_register": "coaching",
       "origin": "written"
     },
     {
-      "text": "It's driven in low across the face of goal from the touchline.",
+      "text": "From out beyond the width of the eighteen-yard box he delivers it into the area, high or low, and the ball travels at least 15 metres across the pitch during the delivery.",
       "source_register": "broadcast",
       "origin": "written"
+    },
+    {
+      "text": "Deliveries starting with |y - 34| > 20.16 m whose path enters the penalty area and whose lateral displacement is at least 15 m; ball height ignored.",
+      "source_register": "analyst"
     }
   ],
   "sketch": {
@@ -75,7 +84,7 @@
         }
       }
     ],
-    "caption": "Geometry only: origin outside the penalty-area width, trajectory crossing the boundary, lateral displacement past threshold. Ball height is not consulted. Frame: we attack left to right.",
+    "caption": "Geometry only: starts outside the penalty-area width, enters the box, moves at least 15 m across. Ball height is not used. Frame: we attack left to right.",
     "markers": [
       {
         "at": {
@@ -126,7 +135,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN cross_tracking_based ON match M:\n  d : delivery(team = US)\n      WHERE abs(d.from.y - centre.y) > penalty_area_half_width\n      AND   crosses_boundary(d.path, PenaltyArea)\n      AND   lateral_displacement(d.path) >= 15m\nRETURN clip(d.t - 3s, d.t + 4s);",
+    "pitchql": "PATTERN cross_tracking_based ON match M:\n  d : delivery(team = US)\n      WHERE abs(d.from.y - 34m) > 20.16m\n      AND   crosses_boundary(d.path, PenaltyArea)\n      AND   lateral_displacement(d.path) >= 15m\nRETURN delivery(d);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -140,11 +149,11 @@
         }
       ],
       "conditions": [
-        "abs(d.from.y - centre.y) > penalty_area_half_width",
-        "crosses_boundary(d.path, PenaltyArea)",
+        "abs(d.from.y - 34) > box_half_width",
+        "crosses_boundary(d.path, PenaltyArea) into the area",
         "lateral_displacement(d.path) >= min_lateral_displacement"
       ],
-      "returns": "clip(d - 3s, d + 4s)"
+      "returns": "delivery d"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
@@ -163,7 +172,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested entry, paired with cross_event_based. No provider flag applies because the definition deliberately ignores the provider's own cross label. IDSSE ships no video, so verification uses 2-D top-view animations. The displacement threshold is an authored operational choice, not a sourced one, and is recorded as such."
+    "notes": "Our authored reading, contested with cross_event_based and the provider crosses. Both this and cross_event_based ignore ball height; they differ in where the delivery may start and in using the ball's path and a 15 m lateral move here, the event's end point there. No provider flag applies. The 15 m threshold is an authored choice, not sourced. IDSSE ships no video, so verification would use 2-D top-view animations."
   },
   "review": {
     "status": "draft",
@@ -173,6 +182,7 @@
   "conflicts_with": [
     "cross_event_based",
     "cross_opta",
+    "cross_sb",
     "cross_wyscout"
   ],
   "related": []

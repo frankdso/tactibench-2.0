@@ -23,8 +23,8 @@
       {
         "name": "receiver",
         "team": "us",
-        "cardinality": "1",
-        "description": "Intended target on the far side."
+        "cardinality": "0+",
+        "description": "Intended teammate on the far side; the rule doesn't check that anyone receives it."
       }
     ],
     "thresholds": [
@@ -48,11 +48,11 @@
       }
     },
     {
-      "text": "When they all shift across to the ball, hit the diagonal to the far winger and change the point of attack.",
+      "text": "Change the point of attack with one pass that moves the ball at least 40 units across the pitch, half its width, from where it's struck to where it ends; long or short, high or low, completed or not.",
       "source_register": "coaching"
     },
     {
-      "text": "Lovely switch, right across the pitch onto the full-back's chest.",
+      "text": "That's a switch: one ball that travels at least half the width of the pitch sideways, whatever kind of pass it is and whether or not it finds anyone.",
       "source_register": "broadcast"
     },
     {
@@ -149,7 +149,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN switch_sb ON match M:\n  s : event(type = Pass, team = US)\n      WHERE abs(s.end.y - s.start.y) >= 40\nRETURN clip(s.t - 2s, s.t + 4s);",
+    "pitchql": "PATTERN switch_sb ON match M:\n  s : event(type = Pass, team = US)\n      WHERE abs(s.end.y - s.start.y) >= 40\nRETURN event(s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -165,12 +165,12 @@
       "conditions": [
         "abs(s.end.y - s.start.y) >= min_lateral"
       ],
-      "returns": "clip(s - 2s, s + 4s)"
+      "returns": "event s (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "The spec says 'more than 40 yards' in one column and 'at least 50% of the pitch' in another. The earlier attempt matched the flag exactly with at least 40, so the definition uses that."
+      "The pass-attribute text says 'more than 40 yards'; the rule uses at least 40 and matches the flag exactly on all three splits, including 41 flagged passes of exactly 40 units. Should the spec wording be read as 'at least'?"
     ]
   },
   "evidence": {
@@ -202,7 +202,7 @@
         "results_file": "results/switch_sb.euro2020.json"
       }
     ],
-    "notes": "The flag is a derived attribute: a fixed function of the recorded coordinates. The earlier attempt matched it exactly, so a perfect score here shows the derivation rule, not recognition quality. Kept as the easy end of the Tier A range."
+    "notes": "The flag is a derived attribute: a fixed function of the recorded coordinates. The rule matches it exactly on dev, test and Euro 2020 (1,412, 478 and 1,622 passes; 22, 4 and 15 of them exactly 40 units), so a perfect score shows the derivation rule, not recognition quality. The cited phrasing says 'more than 40'; the other phrasings carry the rule's 'at least 40'. Kept as the easy end of the Tier A range."
   },
   "review": {
     "status": "draft",

@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "short_goal_kick",
-  "title": "Short goal kick build-up",
+  "title": "Short goal kick",
   "family": "passing_combination",
   "definition": {
-    "text": "A goal kick that ends inside our own defensive third (under 40 units from our goal line): the team builds out short instead of going long.",
+    "text": "A goal kick whose end location is inside our defensive third (x under 40). Completion and what happens next are not checked, so it says nothing about whether the team then builds out.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -29,7 +29,7 @@
         "name": "receiver",
         "team": "us",
         "cardinality": "1",
-        "description": "Defender or midfielder receiving short."
+        "description": "Teammate the kick is played to; the rule does not check who, or whether it is received."
       }
     ],
     "time_window": null,
@@ -44,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "Play it out from the back off goal kicks.",
+      "text": "Off goal kicks, play it short so it ends inside our own third.",
       "source_register": "coaching"
     },
     {
-      "text": "They're building short from the goal kick again.",
+      "text": "Another goal kick that doesn't leave their own third.",
       "source_register": "broadcast"
     },
     {
@@ -57,7 +57,7 @@
     }
   ],
   "sketch": {
-    "caption": "Goal kick played short to a centre-back inside our third. Frame: we attack left to right.",
+    "caption": "Goal kick played short to a teammate inside our third. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "keeper",
@@ -135,7 +135,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN short_goal_kick ON match M FOR team US:\n  g : event(type = Pass, team = US, pass_type = GoalKick) WHERE g.to.x < max_end_x\nRETURN clip(g.t - 1s, g.t + 8s);",
+    "pitchql": "PATTERN short_goal_kick ON match M FOR team US:\n  g : event(type = Pass, team = US, pass_type = GoalKick) WHERE g.to.x < max_end_x\nRETURN clip(g.t - 1s, g.t + 8s) ONCE PER g;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -150,9 +150,10 @@
         }
       ],
       "conditions": [
-        "g.to.x < max_end_x"
+        "g.to.x < max_end_x",
+        "any outcome"
       ],
-      "returns": "clip(g - 1s, g + 8s)"
+      "returns": "one hit per goal kick g; clip(g - 1s, g + 8s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",

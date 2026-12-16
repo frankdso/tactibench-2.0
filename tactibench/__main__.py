@@ -78,10 +78,14 @@ def agreement(args):
         print("No label files in results/tier_b/labels/ yet.")
         return 1
     print("raters:", ", ".join(report["raters"]))
-    print(f"{'pattern':20} {'hits':>5} {'yes':>5} {'P':>6} {'kappa':>6}")
+    if len(report["raters"]) < report["min_raters"]:
+        print(f"Only {len(report['raters'])} rater(s); precision needs {report['min_raters']}.")
+    print(f"{'pattern':20} {'hits':>5} {'yes':>5} {'no':>5} {'?':>5} {'P':>6} {'kappa':>6}")
     for pattern, row in report["patterns"].items():
-        print(f"{pattern:20} {row['hit']['windows']:5} {row['hit']['all_raters_yes']:5} "
-              f"{row['precision'] if row['precision'] is not None else '-':>6} {row.get('kappa', '-'):>6}")
+        hit = row["hit"]
+        print(f"{pattern:20} {hit['windows']:5} {hit['confirmed']:5} {hit['rejected']:5} {hit['unclear']:5} "
+              f"{row['precision'] if row['precision'] is not None else '-':>6} "
+              f"{row['kappa'] if row['kappa'] is not None else '-':>6}")
     print("overall kappa:", report.get("kappa"))
     record_agreement(report)
     return 0
@@ -133,7 +137,7 @@ def main():
 
     p = commands.add_parser("sample", help="draw the Tier B verification sample from IDSSE tracking")
     p.add_argument("--hits", type=int, default=5, help="hits per pattern")
-    p.add_argument("--near", type=int, default=1, help="near-misses per pattern")
+    p.add_argument("--near", type=int, default=2, help="near-misses per pattern")
     p.add_argument("--again", action="store_true", help="redraw even though a sample exists")
     p.set_defaults(run=sample)
 

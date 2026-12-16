@@ -5,5 +5,5 @@
   "publisher": "Hudl / StatsBomb",
   "url": "https://github.com/statsbomb/open-data/tree/master/doc",
   "accessed": "2026-12-15",
-  "rights": "StatsBomb open data: attribution required, non-commercial use only. Not redistributed by this release; see docs/data.md for acquisition."
+  "rights": "StatsBomb open data: attribution required, non-commercial use only. Not redistributed: download it from https://github.com/statsbomb/open-data into data/statsbomb/."
 }

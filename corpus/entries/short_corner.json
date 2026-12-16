@@ -4,7 +4,7 @@
   "title": "Short corner",
   "family": "passing_combination",
   "definition": {
-    "text": "A corner kick played no more than 20 units, to a teammate near the corner rather than into the box.",
+    "text": "A corner kick whose StatsBomb pass length is 20 units or less. Where it ends and whether a teammate receives it are not checked.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -29,7 +29,7 @@
         "name": "receiver",
         "team": "us",
         "cardinality": "1",
-        "description": "Teammate who comes short."
+        "description": "Teammate the corner is played to; the rule does not check who, or whether it is received."
       }
     ],
     "time_window": null,
@@ -44,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "Take it short and work the angle.",
+      "text": "A short corner for us is any corner played 20 units or less, wherever it ends up and whether or not we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "They've gone short with the corner.",
+      "text": "They've gone short with the corner, no more than twenty units, whether or not it finds anyone.",
       "source_register": "broadcast"
     },
     {
@@ -135,7 +135,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN short_corner ON match M FOR team US:\n  c : event(type = Pass, team = US, pass_type = Corner) WHERE c.length <= max_length\nRETURN clip(c.t - 1s, c.t + 8s);",
+    "pitchql": "PATTERN short_corner ON match M FOR team US:\n  c : event(type = Pass, team = US, pass_type = Corner) WHERE c.length <= max_length\nRETURN clip(c.t - 1s, c.t + 8s) ONCE PER c;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -150,9 +150,10 @@
         }
       ],
       "conditions": [
-        "c.length <= max_length"
+        "c.length <= max_length",
+        "any outcome and end location"
       ],
-      "returns": "clip(c - 1s, c + 8s)"
+      "returns": "one hit per corner c; clip(c - 1s, c + 8s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -167,7 +168,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Length alone decides it, so a corner of up to 20 units that ends at the near edge of the box also counts.",
     "hits": {
       "split": "dev",
       "matches": 48,

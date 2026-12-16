@@ -5,7 +5,7 @@
   "family": "transition",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A possession that started with an open-play turnover outside the counter-attacking team's final third (x under 80), was at least 75% direct towards goal, and travelled at least 18 yards (units) towards goal. StatsBomb derives this rather than collecting it, using its own possession chain metrics for directness.",
+    "text": "StatsBomb marks a possession From Counter when it started with an open-play turnover outside the counter-attacking team's final third, was at least 75% direct towards goal by its possession-chain metrics, and travelled at least 18 yards towards goal. The rule rebuilds this per possession from events. Take the possession team's first on-ball action that has a location. Skip the possession if that action is a restart (a corner, free-kick, goal-kick, kick-off or throw-in pass, or a corner, free-kick, penalty or kick-off shot) or a goalkeeper action, or if the previous possession ended with a referee drop ball or with an action by this team's own goalkeeper. The first action must be at x below 80. Over all of the team's passes (completed or not) and carries in the possession, the summed forward x gain must be at least 75% of their summed length, and the furthest end x of those passes and carries must be at least 18 units beyond the first action's x. The possession is what is returned.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -15,21 +15,21 @@
     ],
     "participants": [
       {
-        "name": "regainer",
+        "name": "starter",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who wins the ball back."
+        "description": "Player whose action is the team's first on-ball action of the possession."
       },
       {
         "name": "attackers",
         "team": "us",
         "cardinality": "1+",
-        "description": "Players carrying the attack forward."
+        "description": "Players of the possession team whose passes and carries are measured; the starter can be the only one."
       }
     ],
     "thresholds": [
       {
-        "name": "max_regain_x",
+        "name": "max_start_x",
         "comparator": "lt",
         "value": 80,
         "unit": "sb_units"
@@ -60,31 +60,31 @@
       }
     },
     {
-      "text": "Win it in our half and go: first pass forward, runners beyond the ball, no sideways passing.",
+      "text": "Our first touch of the possession comes short of their final third and isn't a restart or a keeper's action, and the possession doesn't start straight after a drop ball or after our keeper had it. From there we go direct: at least three-quarters of all the distance our passes, finished or not, and carries cover is forward, and the furthest one ends at least 18 units further up than that first touch.",
       "source_register": "coaching"
     },
     {
-      "text": "They've won it on the edge of their own box and they're away on the break.",
+      "text": "They pick it up short of the final third, not from a restart, not from their keeper and not straight after a drop ball, and from there it's at least 75 per cent straight at goal across every pass, completed or not, and every carry, with the ball getting at least 18 yards further forward than where they first had it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Possessions starting from an open-play regain outside the final third that move mostly forward and gain at least 18 units.",
+      "text": "Possessions where the team's first located on-ball event is at x < 80, isn't a restart or keeper event, and doesn't follow a drop ball or the team's own keeper event; across the team's passes (incomplete included) and carries, summed forward x is at least 75% of summed length and the furthest end x is at least 18 units past the start.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Regain deep, then straight up the pitch. Frame: we attack left to right.",
+    "caption": "The team's first touch of the possession is short of x 80; its passes and carries then go mostly forward and get at least 18 units further up. Frame: we attack left to right.",
     "markers": [
       {
-        "marker_id": "regainer",
+        "marker_id": "starter",
         "team": "us",
         "at": {
           "x": 0.32,
           "y": 0.55
         },
         "number": 6,
-        "participant": "regainer",
-        "label": "regainer"
+        "participant": "starter",
+        "label": "first touch"
       },
       {
         "marker_id": "ball",
@@ -165,7 +165,7 @@
           "x": 0.46,
           "y": 0.52
         },
-        "marker_id": "regainer",
+        "marker_id": "starter",
         "order": 1
       },
       {
@@ -214,7 +214,7 @@
     "zones": [
       {
         "zone_id": "regain_zone",
-        "label": "regain outside attacking third",
+        "label": "first touch before x 80",
         "polygon": [
           {
             "x": 0,
@@ -237,41 +237,72 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN counterattack_sb ON match M:\n  r : regain(team = US, phase = OpenPlay) WHERE r.loc.x < 80;\n  q : possession_after(r)\n      WHERE directness(q) >= 0.75\n      AND   max_x(q) - r.loc.x >= 18\nRETURN clip(r.t - 2s, end(q));",
+    "pitchql": "PATTERN counterattack_sb ON match M:\n  q : possession(team = US);\n  s : first(event(team = US, type IN OnBall, has_location) IN q)\n      WHERE NOT restart(s) AND s.type != GoalKeeper\n      AND   NOT ended_with(previous(q), RefereeBallDrop OR GoalKeeper(team = US))\n      AND   s.loc.x < 80;\n  m : events(type IN [Pass, Carry], team = US) IN q\n      WHERE sum(max(m.end.x - m.start.x, 0)) / sum(length(m)) >= 0.75\n      AND   max(s.loc.x, max(m.end.x)) - s.loc.x >= 18\nRETURN possession(q);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
-        {
-          "name": "r",
-          "source": "derived",
-          "match": {
-            "kind": "regain",
-            "team": "us",
-            "phase": "open_play"
-          }
-        },
         {
           "name": "q",
           "source": "derived",
           "match": {
             "kind": "possession",
-            "starts_with": "r"
+            "team": "us"
+          }
+        },
+        {
+          "name": "s",
+          "source": "event",
+          "match": {
+            "first_in": "q",
+            "team": "us",
+            "type": [
+              "Pass",
+              "Carry",
+              "Dribble",
+              "Shot",
+              "Ball Receipt*",
+              "Ball Recovery",
+              "Interception",
+              "Clearance",
+              "Goal Keeper",
+              "Duel",
+              "50/50",
+              "Miscontrol",
+              "Dispossessed",
+              "Shield"
+            ],
+            "has_location": true
+          }
+        },
+        {
+          "name": "m",
+          "source": "event",
+          "match": {
+            "in": "q",
+            "team": "us",
+            "type": [
+              "Pass",
+              "Carry"
+            ],
+            "outcome": "any"
           }
         }
       ],
       "conditions": [
-        "the possession doesn't follow our keeper's action or a referee drop ball",
-        "r.x < max_regain_x",
-        "forward_travel(q) / total_travel(q) >= min_directness",
-        "max_x(q) - r.x >= min_advance"
+        "s is not a restart (pass type Corner, Free Kick, Goal Kick, Kick Off, Throw-in; shot type Corner, Free Kick, Penalty, Kick Off) and not a Goal Keeper event",
+        "the last event of the previous possession is not a Referee Ball-Drop and not a Goal Keeper event by q's team",
+        "s.x < max_start_x",
+        "sum(length(m)) > 0 and sum(max(m.end.x - m.start.x, 0)) / sum(length(m)) >= min_directness",
+        "max(s.x, max(m.end.x)) - s.x >= min_advance"
       ],
-      "returns": "clip(r - 2s, end(q))"
+      "returns": "possession q"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "StatsBomb's possession chain directness metric isn't published. This entry measures it as forward travel over total on-ball travel; is that close enough?",
-      "Is directness measured over carries and passes, or passes only?"
+      "StatsBomb's possession-chain directness metric isn't published. Is summed forward x over summed pass-and-carry length close enough?",
+      "Should incomplete passes count towards directness and advance? The rule includes them.",
+      "Should the rule require the other team to have had the previous possession, as 'turnover' implies? It doesn't now."
     ]
   },
   "evidence": {
@@ -303,7 +334,7 @@
         "results_file": "results/counterattack_sb.euro2020.json"
       }
     ],
-    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; only the directness measure is ours. The v1.1 update notes 'Enhancements to possession chain and counterattack logic', so use 1.1.0 matches only. Even on dev the rule tops out near F1 0.46 whatever the directness measure: the false alarms look like real counters on every event-level measure, which points at StatsBomb's unpublished chain metric.",
+    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; how directness (summed forward x over summed length of passes and carries) and the advance (furthest end x minus start x) are measured is ours. Known gaps: the rule starts from the team's first on-ball action and never checks that the other team had the previous possession (2 of the 372 dev detections follow a possession by the same team; 4 fall outside the Tier C open-play start pool). The cited phrasing quotes only the directness part of StatsBomb's wording; the other phrasings carry the full conditions. Use 1.1.0 matches only; the v1.1 update notes changes to the counterattack logic. F1 is 0.409 on dev (372 found, 141 flags), 0.441 on test and 0.488 on Euro 2020. An earlier attempt reported a dev ceiling near F1 0.46 whatever the directness measure; no run artifact is kept.",
     "overlaps": [
       {
         "other": "counterattack_fifa",
@@ -311,11 +342,11 @@
         "matches": 48,
         "unit": "possessions",
         "count": 141,
-        "other_count": 819,
+        "other_count": 693,
         "pool": 8091,
-        "both": 81,
-        "jaccard": 0.092,
-        "kappa": 0.143,
+        "both": 72,
+        "jaccard": 0.094,
+        "kappa": 0.148,
         "results_file": "results/contested/dev.json"
       }
     ]

@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "overlapping_run",
-  "title": "Overlapping run around the ball carrier",
+  "title": "Overlapping run past the ball on the outside",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball in the opponent's half at least 15 m from the middle of the pitch, a teammate who starts more than 2 m behind the ball runs past it on the outside: within 4 seconds they are more than 2 m ahead of the ball and wider than it on the same side, reaching at least 4 m/s, and we keep the ball throughout.",
+    "text": "While we have the ball in play on or past the halfway line, at least 15 m from the middle of the pitch's width, one of our outfield players who is more than 2 m behind the ball goes past it on the outside: within 4 seconds, with us keeping the ball throughout, they are more than 2 m ahead of the ball and more than 1 m further from the middle of the pitch than the ball, on the side the ball started on, having reached at least 4 m/s at some point. The halfway and 15 m conditions are checked on the start frame only. The window runs from the start to the first frame the runner is past. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Our player on the ball out wide."
+        "description": "Our team on the ball out wide; the rule follows the ball and doesn't identify a carrier."
       },
       {
         "name": "overlapper",
         "team": "us",
         "cardinality": "1",
-        "description": "Our teammate who overlaps."
+        "description": "Our outfield player who runs past the ball on the outside."
       }
     ],
     "time_window": null,
@@ -49,7 +49,7 @@
       },
       {
         "name": "overlap_margin",
-        "comparator": "gte",
+        "comparator": "gt",
         "value": 2,
         "unit": "metres"
       }
@@ -57,15 +57,15 @@
   },
   "phrasings": [
     {
-      "text": "Winger holds it, full-back goes round the outside, give him the ball on the overlap.",
+      "text": "Ball's in their half, fifteen metres or more off the middle: if you're more than two metres behind it, go round the outside, so inside four seconds you're over two metres past it and more than a metre wider than it, at four metres a second or more, while we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "And here comes the full-back on the overlap, flying past on the outside.",
+      "text": "And here's the overlap: the ball's out wide in the opposition half, fifteen metres plus from the middle, and from more than two metres behind it he's gone round the outside, more than a metre wider, to be over two metres ahead inside four seconds at four metres a second or quicker, and they've kept the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "Overlapping run: a teammate moves from behind to ahead of the ball carrier on the outside channel within four seconds.",
+      "text": "Overlapping run: with the ball on or past halfway at least 15 m from the middle at the start, an outfielder more than 2 m behind the ball gets more than 2 m ahead of it within 4 s and more than 1 m wider than it on the same side, reaching 4 m/s, with possession kept throughout.",
       "source_register": "analyst"
     }
   ],
@@ -136,7 +136,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN overlapping_run ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t <= s.t + overlap_time WHERE x > ball.x + overlap_margin AND wider_than(ball, same_side)\n      AND max(speed(o)) >= min_speed AND possession = US DURING [s.t, e.t]\nRETURN clip(s.t - 3s, e.t + 3s);",
+    "pitchql": "PATTERN overlapping_run ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  side : sign(ball.y(s) - middle);\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t WITHIN overlap_time AFTER s WHERE possession = US DURING [s.t, t]\n      AND x(o, t) > ball.x(t) + overlap_margin\n      AND side * (y(o, t) - middle) > side * (ball.y(t) - middle) + 1m\n      AND max(speed(o) DURING [s.t, t]) >= min_speed;\n  w : window(s.t, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -148,6 +148,14 @@
           }
         },
         {
+          "name": "o",
+          "source": "tracking",
+          "match": {
+            "kind": "outfield_player",
+            "team": "us"
+          }
+        },
+        {
           "name": "e",
           "source": "tracking",
           "match": {
@@ -156,13 +164,17 @@
         }
       ],
       "conditions": [
-        "ball in the opponent's half at least carrier_wide from the middle at s",
-        "overlapper more than overlap_margin behind the ball at s",
-        "e.t - s.t <= overlap_time",
-        "overlapper more than overlap_margin ahead of the ball and wider than it at e",
-        "overlapper reaches min_speed between s and e"
+        "ball.x >= halfway at s",
+        "abs(ball.y - middle) >= carrier_wide at s",
+        "runner x < ball x - overlap_margin at s",
+        "we have the ball on every frame from s to e, in one period",
+        "0 < e.t - s.t <= overlap_time",
+        "runner x > ball x + overlap_margin at e",
+        "runner more than 1 m further from the middle than the ball at e, on the ball's starting side",
+        "runner's speed reaches min_speed on some frame from s to e",
+        "e is the first frame where all of these hold"
       ],
-      "returns": "clip(s - 3s, e + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -177,13 +189,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 81 hits and a looser version of it 25 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule follows the ball, not a named carrier, and only the runner's position at the end, so it doesn't check that the run goes round the carrier or what roles the players have. The 1 m sideways margin is fixed in the code. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 208,
+      "matches": 3,
+      "hits_found": 81,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

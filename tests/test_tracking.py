@@ -4,7 +4,7 @@ import numpy as np
 
 from tactibench.tracking import HZ
 from tactibench.tracking_detectors import counterpress_swarm, high_line, merge, run_in_behind, runs
-from tactibench.verify import kappa
+from tactibench.verify import kappa, verdict
 
 
 def scene(frames, us, opp, ball, holder):
@@ -22,8 +22,19 @@ def test_runs_stop_at_period_change():
     assert runs(mask, period) == [(0, 1), (2, 3), (5, 6)]
 
 
-def test_merge_joins_close_windows():
-    assert merge([(0, 5), (20, 30), (200, 210)], gap_s=10) == [(0, 30), (200, 210)]
+def test_merge_joins_close_windows_but_not_across_a_stoppage():
+    n = 220
+    holder = np.ones(n, int)
+    v = SimpleNamespace(period=np.ones(n, int), holder=holder)
+    assert merge([(0, 5), (20, 30), (200, 210)], v, gap_s=10) == [(0, 30), (200, 210)]
+    holder[10] = 0
+    assert merge([(0, 5), (20, 30)], v, gap_s=10) == [(0, 5), (20, 30)]
+
+
+def test_runs_measure_time_between_first_and_last_frame():
+    period = np.ones(20, int)
+    assert runs(np.array([1] * 5 + [0] * 15, bool), period, min_seconds=1) == []
+    assert runs(np.array([1] * 6 + [0] * 14, bool), period, min_seconds=1) == [(0, 5)]
 
 
 def test_high_line_needs_the_deepest_player_high():
@@ -31,9 +42,10 @@ def test_high_line_needs_the_deepest_player_high():
     us = np.tile([[45.0, 20.0], [50.0, 40.0]], (n, 1, 1))
     opp = np.tile([[80.0, 30.0]], (n, 1, 1))
     ball = np.tile([75.0, 30.0], (n, 1))
-    assert high_line(scene(n, us, opp, ball, [-1] * n)) == [(0, n - 1)]
+    assert high_line(scene(n, us, opp, ball, [-1] * n), min_visible=2) == [(0, n - 1)]
+    assert high_line(scene(n, us, opp, ball, [-1] * n)) == []  # two players in view can't be a back line
     us[:, 0, 0] = 30.0
-    assert high_line(scene(n, us, opp, ball, [-1] * n)) == []
+    assert high_line(scene(n, us, opp, ball, [-1] * n), min_visible=2) == []
 
 
 def test_counterpress_swarm_counts_players_near_the_ball():
@@ -62,3 +74,11 @@ def test_run_in_behind_needs_the_runner_to_get_past_the_line():
 def test_kappa():
     assert kappa(["yes", "no", "yes", "no"], ["yes", "no", "yes", "no"]) == 1.0
     assert kappa(["yes", "yes", "no", "no"], ["yes", "no", "yes", "no"]) == 0.0
+    assert kappa(["yes", "yes"], ["yes", "yes"]) is None  # undefined, not perfect agreement
+
+
+def test_verdict_keeps_unsure_apart_from_no():
+    assert verdict(["yes", "yes"]) == "confirmed"
+    assert verdict(["yes", "no"]) == "rejected"
+    assert verdict(["yes", "unsure"]) == "unclear"
+    assert verdict([]) == "unclear"

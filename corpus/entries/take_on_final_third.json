@@ -4,7 +4,7 @@
   "title": "Successful take-on in the final third",
   "family": "other",
   "definition": {
-    "text": "A completed dribble past an opponent that starts in the attacking third (80 units or more).",
+    "text": "A StatsBomb Dribble event with outcome Complete (the player got past an opponent with the ball) whose location is in the attacking third (x of 80 or more).",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -29,7 +29,7 @@
         "name": "defender",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Player beaten."
+        "description": "Opponent dribbled past; the rule does not read who (StatsBomb records it in a separate Dribbled Past event)."
       }
     ],
     "time_window": null,
@@ -44,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "Take your man on in the last third.",
+      "text": "In the final third, take your man on and get past him.",
       "source_register": "coaching"
     },
     {
-      "text": "He skips past the full-back.",
+      "text": "He takes on his man in the final third and goes past him.",
       "source_register": "broadcast"
     },
     {
@@ -135,7 +135,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN take_on_final_third ON match M FOR team US:\n  d : event(type = Dribble, team = US, outcome = Complete) WHERE d.x >= final_third_x\nRETURN clip(d.t - 3s, d.t + 3s);",
+    "pitchql": "PATTERN take_on_final_third ON match M FOR team US:\n  d : event(type = Dribble, team = US, outcome = Complete) WHERE d.x >= final_third_x\nRETURN clip(d.t - 3s, d.t + 3s) ONCE PER d;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -152,7 +152,7 @@
       "conditions": [
         "d.x >= final_third_x"
       ],
-      "returns": "clip(d - 3s, d + 3s)"
+      "returns": "one hit per dribble d; clip(d - 3s, d + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -167,7 +167,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. This filters StatsBomb's own Dribble event and outcome by location, so it inherits StatsBomb's judgement of what a completed take-on is.",
     "hits": {
       "split": "dev",
       "matches": 48,

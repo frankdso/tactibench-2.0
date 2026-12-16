@@ -4,12 +4,12 @@
   "title": "Through ball (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "A pass that splits the defence for a teammate to run onto. Opta records it as a qualifier on the pass, and the definition says nothing about where the defenders are, how far forward the ball goes or whether it is completed.",
+    "text": "Opta Analyst: \"A pass splitting the defence for a teammate to run on to.\" Opta gives no geometry. Our reading on StatsBomb 360 data: a pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) whose freeze frame shows at least 8 opposing outfield players, that goes at least 10 units forward (end x minus start x), with at least one visible opposing outfield player on each side of the straight start-to-end path among those whose x is strictly between the start and end. The 10-unit gate and the 8-player frame filter are ours. There is no limit on how far from the path those opponents are, no check on the deepest defender, and no check that a teammate runs onto it.",
     "citations": [
       {
         "source_id": "opta_analyst",
         "locator": "Through ball",
-        "quote": null
+        "quote": "A pass splitting the defence for a teammate to run on to"
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
@@ -18,40 +18,53 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player playing the ball."
+        "description": "Player playing the pass."
       },
       {
         "name": "runner",
         "team": "us",
-        "cardinality": "1",
-        "description": "Teammate running onto it."
+        "cardinality": "0+",
+        "description": "Teammate running onto it; the rule doesn't check one."
       },
       {
         "name": "defenders",
         "team": "opponent",
         "cardinality": "2+",
-        "description": "The defence being split."
+        "description": "Visible outfield opponents between the pass's start and end x, at least one on each side of its path."
       }
     ],
     "time_window": null,
-    "thresholds": []
+    "thresholds": [
+      {
+        "name": "min_visible",
+        "comparator": "gte",
+        "value": 8,
+        "unit": "count"
+      },
+      {
+        "name": "min_forward",
+        "comparator": "gte",
+        "value": 10,
+        "unit": "sb_units"
+      }
+    ]
   },
   "phrasings": [
     {
-      "text": "Split them and let him run onto it.",
+      "text": "With at least eight of their outfield players on the 360 picture, play it ten units or more forward so that, among the outfield players it goes past, there's at least one on each side of its line. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't be completed.",
       "source_register": "coaching"
     },
     {
-      "text": "A defence-splitting pass sends him through.",
+      "text": "On a frame showing at least eight of their outfielders, he splits them: ten yards or more forward, with opponents it goes past on both sides of the ball, from open play or a free kick, whether or not it reaches anyone.",
       "source_register": "broadcast"
     },
     {
-      "text": "Passes that split the defensive line into a teammate's run.",
+      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with at least 8 visible outfield opponents in the 360 frame, end x - start x >= 10, and visible outfield opponents with start x < x < end x on both sides of the straight path; no deepest-line, runner or completion check.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The ball goes between defenders into the runner's path; no distances or defender counts are defined. Frame: we attack left to right.",
+    "caption": "Eight outfield opponents in view; the ball goes at least 10 units forward with opponents it passes on both sides of its line. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "passer",
@@ -107,6 +120,72 @@
         "participant": null,
         "number": null,
         "label": null
+      },
+      {
+        "marker_id": "d3",
+        "team": "opponent",
+        "at": {
+          "x": 0.77,
+          "y": 0.2
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d4",
+        "team": "opponent",
+        "at": {
+          "x": 0.77,
+          "y": 0.8
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d5",
+        "team": "opponent",
+        "at": {
+          "x": 0.66,
+          "y": 0.35
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d6",
+        "team": "opponent",
+        "at": {
+          "x": 0.66,
+          "y": 0.62
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d7",
+        "team": "opponent",
+        "at": {
+          "x": 0.56,
+          "y": 0.72
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d8",
+        "team": "opponent",
+        "at": {
+          "x": 0.5,
+          "y": 0.42
+        },
+        "number": null,
+        "participant": null,
+        "label": null
       }
     ],
     "arrows": [
@@ -142,7 +221,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN through_ball_opta ON match M FOR team US:\n  t : event(type = Pass, team = US) WHERE splits_defence(t) AND into_run(t)\nRETURN clip(t.t - 3s, t.t + 4s);",
+    "pitchql": "PATTERN through_ball_opta ON match M FOR team US:\n  t : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff]);\n  d : players(freeze_frame(t), teammate = false, keeper = false)\n  WHERE count(d) >= 8\n    AND t.to.x - t.from.x >= 10\n    AND exists(d WHERE t.from.x < d.x < t.to.x AND d.y > path_y(t, d.x))\n    AND exists(d WHERE t.from.x < d.x < t.to.x AND d.y <= path_y(t, d.x))\nRETURN event(t);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -151,21 +230,38 @@
           "source": "event",
           "match": {
             "type": "Pass",
-            "team": "us"
+            "team": "us",
+            "pass_type_not": [
+              "Corner",
+              "Throw-in",
+              "Goal Kick",
+              "Kick Off"
+            ]
+          }
+        },
+        {
+          "name": "d",
+          "source": "derived",
+          "match": {
+            "kind": "freeze_frame_players",
+            "of": "t",
+            "teammate": false,
+            "keeper": false
           }
         }
       ],
       "conditions": [
-        "splits_defence(t)",
-        "into_run(t)"
+        "count(d) >= min_visible; free kicks stay in; outcome is not checked",
+        "t.to.x - t.from.x >= min_forward",
+        "among d with t.from.x < d.x < t.to.x, at least one is above the straight start-end line at its x and at least one is on or below it"
       ],
-      "returns": "clip(t - 3s, t + 4s)"
+      "returns": "event t (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "What is 'splitting the defence' geometrically: passing between two defenders, or passing beyond the last line?",
-      "Does an incomplete through ball count? Opta's qualifier is on the pass, so probably yes."
+      "What is 'splitting the defence' geometrically: passing between two nearby defenders, or beyond the last line? This reading takes any opponents on both sides, however far from the path.",
+      "Does an incomplete through ball count? Opta's wording doesn't say; the rule includes them."
     ]
   },
   "evidence": {
@@ -177,7 +273,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's version is about splitting defenders, Wyscout's about the space behind the line, StatsBomb's about the pass technique, and our 360-based rule for the StatsBomb flag reached only F1 0.07, which suggests the provider labels encode judgement that geometry alone misses. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, on passes whose 360 frame shows at least 8 outfield defenders (with fewer, the deepest visible defender is often a midfielder). Geometry alone fires on about 16% of those passes, against StatsBomb's 0.5%.",
+    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's wording is about splitting the defence for a runner; this reading only checks that opponents the ball goes past are on both sides of its path. The pool is passes whose 360 frame shows at least 8 outfield opponents (with fewer, the deepest visible one is often a midfielder); it keeps free kicks and drops other restarts. On dev (48 WC 2022 group matches) 3,709 of 22,694 such passes qualify (16.3%), against StatsBomb's 123 through balls in the same pool (0.54%); 99 are shared. The 360 rule for StatsBomb's flag (through_ball) gets F1 0.060 on dev, 0.067 on test and 0.097 on Euro 2020. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
     "overlaps": [
       {
         "other": "through_ball",

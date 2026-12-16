@@ -1,7 +1,7 @@
 {
   "source_id": "tactibench_operational",
   "kind": "internal",
-  "title": "TactiBench operational definitions for tracking patterns (tactibench/tracking_detectors.py)",
+  "title": "TactiBench operational definitions: our own thresholds for patterns no provider defines (tactibench/tracking_detectors.py, event_rules.py, contested.py)",
   "publisher": "TactiBench project team, Carleton University",
   "rights": "Ours; released with the corpus."
 }

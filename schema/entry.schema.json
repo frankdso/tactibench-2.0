@@ -966,6 +966,14 @@
           "title": "Hits Found",
           "type": "integer"
         },
+        "review_matches": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Review Matches",
+          "type": "array"
+        },
         "hits_sampled": {
           "minimum": 0,
           "title": "Hits Sampled",

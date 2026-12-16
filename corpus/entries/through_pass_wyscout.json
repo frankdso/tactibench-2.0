@@ -4,7 +4,7 @@
   "title": "Through pass (Wyscout)",
   "family": "passing_combination",
   "definition": {
-    "text": "A pass played into the space behind the opponent's defensive line for a teammate to go and get. It is successful if the next touch is ours. Wyscout says a through pass can also be a 'smart pass', a separate label for creative passes.",
+    "text": "Wyscout's through pass is a pass into the space behind the opponent's defensive line for a teammate to go and get, successful if the next touch is by a teammate, and it can also be tagged a 'smart pass' (paraphrased from the glossary, not quoted). Our reading on StatsBomb 360 data: a pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) whose freeze frame shows at least 8 opposing outfield players, that starts short of the deepest of them and ends beyond them (start x < deepest x < end x). The deepest visible outfield opponent stands in for the defensive line and the pass end for where the teammate gets it; there is no check that a teammate can reach it.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -18,34 +18,41 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player playing the ball."
+        "description": "Player playing the pass."
       },
       {
         "name": "runner",
         "team": "us",
-        "cardinality": "1",
-        "description": "Teammate chasing it."
+        "cardinality": "0+",
+        "description": "Teammate chasing it; the rule doesn't check one."
       }
     ],
     "time_window": null,
-    "thresholds": []
+    "thresholds": [
+      {
+        "name": "min_visible",
+        "comparator": "gte",
+        "value": 8,
+        "unit": "count"
+      }
+    ]
   },
   "phrasings": [
     {
-      "text": "Play it in behind for him to chase.",
+      "text": "With at least eight of their outfield players on the 360 picture, play it from short of the deepest of them to finish beyond him. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it doesn't have to reach anyone.",
       "source_register": "coaching"
     },
     {
-      "text": "He's slipped in behind the back line.",
+      "text": "On a frame showing at least eight of their outfielders, he plays it from in front of the deepest one to finish behind him, from open play or a free kick, whether or not it's collected.",
       "source_register": "broadcast"
     },
     {
-      "text": "Passes into the space behind the defensive line for a teammate to contest.",
+      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with at least 8 visible outfield opponents in the 360 frame and start x < deepest visible outfield opponent's x < end x; completion and teammate not checked.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The end point is behind the defensive line; it doesn't have to pass between two defenders. Frame: we attack left to right.",
+    "caption": "Eight outfield opponents in view; the pass starts short of the deepest one and ends beyond him. It doesn't have to pass between two defenders. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "passer",
@@ -101,6 +108,72 @@
         "participant": null,
         "number": null,
         "label": null
+      },
+      {
+        "marker_id": "d3",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.7
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d4",
+        "team": "opponent",
+        "at": {
+          "x": 0.76,
+          "y": 0.88
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d5",
+        "team": "opponent",
+        "at": {
+          "x": 0.64,
+          "y": 0.4
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d6",
+        "team": "opponent",
+        "at": {
+          "x": 0.63,
+          "y": 0.58
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d7",
+        "team": "opponent",
+        "at": {
+          "x": 0.6,
+          "y": 0.78
+        },
+        "number": null,
+        "participant": null,
+        "label": null
+      },
+      {
+        "marker_id": "d8",
+        "team": "opponent",
+        "at": {
+          "x": 0.48,
+          "y": 0.5
+        },
+        "number": null,
+        "participant": null,
+        "label": null
       }
     ],
     "arrows": [
@@ -136,7 +209,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN through_pass_wyscout ON match M FOR team US:\n  t : event(type = Pass, team = US) WHERE beyond(t.to, defensive_line(OPP, t.t))\nRETURN clip(t.t - 3s, t.t + 4s);",
+    "pitchql": "PATTERN through_pass_wyscout ON match M FOR team US:\n  t : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff]);\n  d : players(freeze_frame(t), teammate = false, keeper = false)\n  WHERE count(d) >= 8\n    AND t.from.x < max(d.x) < t.to.x\nRETURN event(t);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -145,20 +218,37 @@
           "source": "event",
           "match": {
             "type": "Pass",
-            "team": "us"
+            "team": "us",
+            "pass_type_not": [
+              "Corner",
+              "Throw-in",
+              "Goal Kick",
+              "Kick Off"
+            ]
+          }
+        },
+        {
+          "name": "d",
+          "source": "derived",
+          "match": {
+            "kind": "freeze_frame_players",
+            "of": "t",
+            "teammate": false,
+            "keeper": false
           }
         }
       ],
       "conditions": [
-        "beyond(t.to, defensive_line(opponent, t))"
+        "count(d) >= min_visible; free kicks stay in; outcome is not checked",
+        "t.from.x < max(d.x) < t.to.x"
       ],
-      "returns": "clip(t - 3s, t + 4s)"
+      "returns": "event t (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "Where is the defensive line: the deepest outfield defender, or the second-deepest player as for offside?",
-      "Is 'into the space behind' judged at the pass end point or where the runner reaches it?"
+      "Where is the defensive line: the deepest outfield defender, or the second-deepest player as for offside? This reading uses the deepest visible outfield defender.",
+      "Is 'into the space behind' judged at the pass end point or where the runner reaches it? This reading uses the pass end."
     ]
   },
   "evidence": {
@@ -171,7 +261,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with through_ball and through_ball_opta. Wyscout's needs the defensive line's position, which only 360 frames or tracking give, so on StatsBomb it is limited to the 360 subset. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, on passes whose 360 frame shows at least 8 outfield defenders; the defensive line is the deepest visible outfield defender. Covers 93% of StatsBomb's through balls but is 26 times as many passes.",
+    "notes": "Contested with through_ball and through_ball_opta. Wyscout's needs the defensive line's position, which only 360 frames or tracking give, so on StatsBomb it is limited to passes whose frame shows at least 8 outfield opponents (a filter of ours; it keeps free kicks and drops other restarts). On dev (48 WC 2022 group matches) it finds 3,185 of 22,694 such passes, including 114 of StatsBomb's 123 through balls there (93%), about 26 times as many passes as StatsBomb flags. The glossary wording is paraphrased; re-read the source before the entry leaves draft.",
     "overlaps": [
       {
         "other": "through_ball",

@@ -4,7 +4,7 @@
   "title": "Counterattack (Wyscout)",
   "family": "transition",
   "definition": {
-    "text": "A possession won from the opponent in which we move quickly from defence to attack to catch them before their defensive shape is set. Wyscout tags it on events; its glossary gives no time, distance or pass limits, so the label is the definition.",
+    "text": "A possession won from the opponent in which we move quickly from defence to attack, trying to catch them out of their defensive shape. Wyscout tags it on events and its glossary gives no time, distance or pass limits, so the tag is the definition: a possession of ours counts if any of its events carries Wyscout's counterattack tag.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -17,14 +17,14 @@
       {
         "name": "attackers",
         "team": "us",
-        "cardinality": "2+",
-        "description": "Players in the quick transition."
+        "cardinality": "1+",
+        "description": "Our players in the quick transition."
       },
       {
         "name": "defenders",
         "team": "opponent",
         "cardinality": "1+",
-        "description": "Opponents caught out of shape."
+        "description": "Opponents the attack tries to catch out of shape."
       }
     ],
     "time_window": null,
@@ -32,15 +32,15 @@
   },
   "phrasings": [
     {
-      "text": "Get forward before they're set.",
+      "text": "Win it off them and go from defence to attack fast, before they're back in shape.",
       "source_register": "coaching"
     },
     {
-      "text": "They catch them out of shape on the break.",
+      "text": "They win it back and break quickly, trying to catch the opposition out of their defensive shape.",
       "source_register": "broadcast"
     },
     {
-      "text": "Possessions tagged as counterattacks: a fast switch from defence to attack.",
+      "text": "Possessions won from the opponent that Wyscout tags as counterattacks: a quick switch from defence to attack aimed at an opponent out of defensive shape.",
       "source_register": "analyst"
     }
   ],
@@ -136,7 +136,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterattack_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE p.tags CONTAINS counterattack\nRETURN clip(p.start - 2s, p.end + 2s);",
+    "pitchql": "PATTERN counterattack_wyscout ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP\n      AND exists(e IN p WHERE e.team = US AND e.tags CONTAINS counterattack)\nRETURN p, clip(p.start - 2s, p.end + 2s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -150,9 +150,10 @@
         }
       ],
       "conditions": [
-        "p has a Wyscout counterattack tag"
+        "previous(p).team == opponent",
+        "some event of ours in p carries Wyscout's counterattack tag"
       ],
-      "returns": "clip(p.start - 2s, p.end + 2s)"
+      "returns": "one per possession p: clip(p.start - 2s, p.end + 2s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
@@ -170,7 +171,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with counterattack_sb, fast_break_opta and counterattack_fifa. Only this one is about the opponent's shape, which no event field records, so it can only be reproduced by trusting the tag. Wyscout's public event data carries the tag, so comparing it with StatsBomb's 'From Counter' on a common tournament would measure disagreement directly. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with counterattack_sb, fast_break_opta and counterattack_fifa. Only this one is about the opponent's shape, which no event field records, so it can only be reproduced by trusting the tag. Wyscout's public event data carries the tag, so comparing it with StatsBomb's 'From Counter' on a common tournament would measure disagreement directly; nothing has been run yet. Glossary wording checked on 2026-12-16, paraphrased, not quoted."
   },
   "review": {
     "status": "draft",

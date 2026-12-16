@@ -1,9 +1,8 @@
 /**
  * The plan view, with handles.
  *
- * Geometry matches `Pitch.tsx` and `tools/src/tactibench/svg.py` — three
- * renderers of one scene format. What this adds is pointer handling: drag a
- * token, drag an arrow's free end, drag out a new zone.
+ * Geometry matches `Pitch.tsx` (both use pitchGeometry.tsx). What this adds is
+ * pointer handling: drag a token, drag an arrow's free end, drag out a new zone.
  */
 
 import { useRef, useState } from 'react'

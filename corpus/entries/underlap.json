@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "underlap",
-  "title": "Underlapping run inside the ball carrier",
+  "title": "Underlapping run past the ball on the inside",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball in the opponent's half at least 15 m from the middle of the pitch, a teammate who starts more than 2 m behind the ball runs past it on the inside: within 4 seconds they are more than 2 m ahead of the ball and closer to the middle than it, reaching at least 4 m/s, and we keep the ball throughout.",
+    "text": "While we have the ball in play on or past the halfway line, at least 15 m from the middle of the pitch's width, one of our outfield players who is more than 2 m behind the ball goes past it on the inside: within 4 seconds, with us keeping the ball throughout, they are more than 2 m ahead of the ball and more than 1 m closer to the middle of the pitch than the ball, while still on the side of the middle the ball started on, having reached at least 4 m/s at some point. The halfway and 15 m conditions are checked on the start frame only. The window runs from the start to the first frame the runner is past. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Wide player on the ball."
+        "description": "Our team on the ball out wide; the rule follows the ball and doesn't identify a carrier."
       },
       {
         "name": "underlapper",
         "team": "us",
         "cardinality": "1",
-        "description": "Player running past on the inside."
+        "description": "Our outfield player who runs past the ball on the inside."
       }
     ],
     "time_window": null,
@@ -57,20 +57,20 @@
   },
   "phrasings": [
     {
-      "text": "Run the inside channel past your winger.",
+      "text": "Ball's in their half, fifteen metres or more off the middle: if you're more than two metres behind it, go past it on the inside, so inside four seconds you're over two metres ahead of it and more than a metre nearer the middle without crossing the middle, at four metres a second or more, while we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "The midfielder underlaps into the half-space.",
+      "text": "He's underlapped: the ball's out wide in the opposition half, fifteen metres plus from the middle, and from more than two metres behind it he's run inside it, more than a metre nearer the middle but on the same side, to be over two metres ahead inside four seconds at four metres a second or quicker, and they've kept the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "Runs from behind a wide ball carrier that finish ahead of the ball on its inside.",
+      "text": "Underlap: with the ball on or past halfway at least 15 m from the middle at the start, an outfielder more than 2 m behind the ball gets more than 2 m ahead of it within 4 s, more than 1 m nearer the middle than the ball but not past the middle, reaching 4 m/s, with possession kept throughout.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Same as an overlap but the runner goes between the carrier and the middle. Frame: we attack left to right.",
+    "caption": "Like an overlap, but the runner finishes between the ball and the middle of the pitch. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "carrier",
@@ -136,36 +136,45 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN underlap ON match M FOR team US:\n  c : holder(team = US) WHERE c.x >= halfway AND abs(c.y - centre.y) >= carrier_wide;\n  r : teammate(c) WHERE x(r, start) < x(ball, start) - overlap_margin\n      AND x(r, end) > x(ball, end) + overlap_margin AND inside_of(r, ball)\n      AND max_speed(r) >= min_speed WITHIN overlap_time WHILE possession = US\nRETURN clip(start - 2s, end + 3s);",
+    "pitchql": "PATTERN underlap ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  side : sign(ball.y(s) - middle);\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t WITHIN overlap_time AFTER s WHERE possession = US DURING [s.t, t]\n      AND x(o, t) > ball.x(t) + overlap_margin\n      AND 0 < side * (y(o, t) - middle) < side * (ball.y(t) - middle) - 1m\n      AND max(speed(o) DURING [s.t, t]) >= min_speed;\n  w : window(s.t, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "c",
+          "name": "s",
           "source": "tracking",
           "match": {
-            "kind": "holder",
+            "possession": "us"
+          }
+        },
+        {
+          "name": "o",
+          "source": "tracking",
+          "match": {
+            "kind": "outfield_player",
             "team": "us"
           }
         },
         {
-          "name": "r",
+          "name": "e",
           "source": "tracking",
           "match": {
-            "kind": "teammate",
-            "team": "us"
+            "possession": "us"
           }
         }
       ],
       "conditions": [
-        "abs(ball.y - centre.y) >= carrier_wide",
-        "x(r, start) < x(ball, start) - overlap_margin",
-        "x(r, end) > x(ball, end) + overlap_margin",
-        "inside_of(r, ball)",
-        "end - start <= overlap_time",
-        "max_speed(r) >= min_speed"
+        "ball.x >= halfway at s",
+        "abs(ball.y - middle) >= carrier_wide at s",
+        "runner x < ball x - overlap_margin at s",
+        "we have the ball on every frame from s to e, in one period",
+        "0 < e.t - s.t <= overlap_time",
+        "runner x > ball x + overlap_margin at e",
+        "runner more than 1 m nearer the middle than the ball at e, and still on the ball's starting side of the middle",
+        "runner's speed reaches min_speed on some frame from s to e",
+        "e is the first frame where all of these hold"
       ],
-      "returns": "clip(start - 2s, end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -180,13 +189,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 87 hits and a looser version of it 30 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule follows the ball, not a named carrier, and only the runner's position at the end, so it doesn't check that the run goes round the carrier or what roles the players have. The 1 m sideways margin is fixed in the code. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 265,
+      "matches": 3,
+      "hits_found": 87,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

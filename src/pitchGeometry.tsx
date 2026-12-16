@@ -6,8 +6,7 @@
  * had quietly lost zone labels, arrow order badges and the caption — so an
  * author could set a label in the inspector and never see it on the pitch.
  *
- * Together with `tools/src/tactibench/svg.py`, this is the one definition of
- * what a sketch looks like from above.
+ * This is the one definition of what a sketch looks like from above.
  */
 
 import type { Point } from './corpus'

@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "false_nine_drop",
-  "title": "False nine dropping into midfield",
+  "title": "Most advanced player drops deep (false-nine style)",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball, our most advanced outfield player starts beyond 70 m from our goal line and within 4 seconds drops at least 10 m to finish at or behind that 70 m line, leaving the centre-backs with no one to mark.",
+    "text": "While we have the ball and keep it in play for the next 4 seconds, our most advanced outfield player at the start, who is more than 70 m from our goal line, drops at least 10 m back within those 4 seconds and ends at or behind the 70 m line (measured at the deepest point they reach in that time). The window runs from the start to that deepest point. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,7 +18,7 @@
         "name": "nine",
         "team": "us",
         "cardinality": "1",
-        "description": "Our most advanced player."
+        "description": "Our most advanced outfield player at the start, whatever their position."
       }
     ],
     "time_window": null,
@@ -45,20 +45,20 @@
   },
   "phrasings": [
     {
-      "text": "Nine drops in, pull a centre-back with you.",
+      "text": "Whoever's furthest forward, beyond seventy metres: drop at least ten metres inside four seconds and finish at seventy or deeper, while we keep the ball.",
       "source_register": "coaching"
     },
     {
-      "text": "He's playing as a false nine, dropping deep to link play.",
+      "text": "Their furthest man forward has come from beyond seventy metres out to back behind it, ten metres deeper, all inside four seconds with his side keeping the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "The most advanced player dropping ten metres or more into midfield within four seconds.",
+      "text": "Our most advanced outfielder, starting more than 70 m from our goal line, drops 10 m or more to finish at or behind 70 m within 4 s, while we keep the ball for those 4 s.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The centre-forward leaves the front line and drops into midfield. Frame: we attack left to right.",
+    "caption": "Our most advanced outfielder drops from beyond 70 m to behind it, more than 10 m deeper. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "nine",
@@ -135,7 +135,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN false_nine_drop ON match M FOR team US:\n  n : most_advanced(outfield(US)) AT start;\n  w : window(tracking, drop_time) WHERE possession = US\n      AND x(n, start) > max_end_x AND x(n, end) <= max_end_x AND x(n, start) - x(n, end) >= drop_distance\nRETURN clip(w.start - 2s, w.end + 3s);",
+    "pitchql": "PATTERN false_nine_drop ON match M FOR team US:\n  n : most_advanced(outfield(US)) AT t0 WHERE possession = US DURING [t0, t0 + drop_time];\n  j : frame WITHIN drop_time AFTER t0 WHERE x(n) is lowest;\n  w : window(t0, j) WHERE x(n, t0) > max_end_x AND x(n, j) <= max_end_x\n      AND x(n, t0) - x(n, j) >= drop_distance\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -156,12 +156,13 @@
         }
       ],
       "conditions": [
+        "we have the ball, in play and in one period, from start to start + drop_time",
+        "end = the frame within drop_time after start where n is deepest; end - start <= drop_time",
         "x(n, start) > max_end_x",
         "x(n, end) <= max_end_x",
-        "x(n, start) - x(n, end) >= drop_distance",
-        "end - start <= drop_time"
+        "x(n, start) - x(n, end) >= drop_distance"
       ],
-      "returns": "clip(w.start - 2s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -178,13 +179,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 41 hits and a looser version of it 29 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a drop by whoever is furthest forward. It can't see what makes it a false nine: that the player is the centre-forward, that a centre-back is pulled out or left with no one to mark, or that the player then links play. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 112,
+      "matches": 3,
+      "hits_found": 41,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

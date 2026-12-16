@@ -5,7 +5,7 @@
   "family": "other",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A possession whose first on-ball event is a corner kick, taken from within 1 unit of a corner of the pitch. Everything in that possession counts as coming from the corner.",
+    "text": "A possession in which the possession team's first Pass or Shot event is a corner: a pass of type Corner or a shot of type Corner (a shot straight from the corner). Other events before it, such as a ball receipt or carry, are ignored, and there is no check on where the ball was placed. The possession is what is returned; everything in it counts as coming from the corner.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -18,23 +18,16 @@
         "name": "taker",
         "team": "us",
         "cardinality": "1",
-        "description": "Player taking the corner."
+        "description": "Player taking the corner, as a pass or a direct shot."
       },
       {
         "name": "attackers",
         "team": "us",
-        "cardinality": "1+",
-        "description": "Players in the box for the delivery."
+        "cardinality": "0+",
+        "description": "Teammates in the possession; the rule doesn't look at them."
       }
     ],
-    "thresholds": [
-      {
-        "name": "max_corner_offset",
-        "comparator": "lte",
-        "value": 1,
-        "unit": "sb_units"
-      }
-    ]
+    "thresholds": []
   },
   "phrasings": [
     {
@@ -48,20 +41,20 @@
       }
     },
     {
-      "text": "Near-post runner, two attacking the middle, one on the edge for anything cleared.",
+      "text": "If the first pass or shot we make in a possession is a corner, played in or hit straight at goal, the whole possession is a corner phase until the ball changes hands.",
       "source_register": "coaching"
     },
     {
-      "text": "Corner swung in, cleared, and they keep it alive on the edge of the box.",
+      "text": "This spell of possession started with the corner: their first pass or shot of it was the corner kick itself.",
       "source_register": "broadcast"
     },
     {
-      "text": "Every event in a possession whose first action is a corner kick.",
+      "text": "Possessions whose possession team's first Pass or Shot event has type Corner; no placement check, returned as possessions.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The corner starts the possession; whatever follows until the ball is lost belongs to it. Frame: we attack left to right.",
+    "caption": "The corner is the team's first pass or shot of the possession; the whole possession counts. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "taker",
@@ -79,7 +72,7 @@
         "team": "ball",
         "at": {
           "x": 0.997,
-          "y": 0.015
+          "y": 0.006
         },
         "number": null,
         "participant": null,
@@ -208,38 +201,41 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN phase_from_corner ON match M:\n  c : event(type = Pass, pass_type = Corner, team = US)\n      WHERE first_event_of_possession(c)\n      AND   corner_offset(c.start) <= 1;\n  e : event(team = ANY) WHERE same_possession(c, e)\nRETURN events(e);",
+    "pitchql": "PATTERN phase_from_corner ON match M:\n  q : possession(team = US);\n  c : first(event(type IN [Pass, Shot], team = US) IN q)\n      WHERE c.pass_type = Corner OR c.shot_type = Corner\nRETURN possession(q);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "c",
-          "source": "event",
+          "name": "q",
+          "source": "derived",
           "match": {
-            "type": "Pass",
-            "pass_type": "Corner",
+            "kind": "possession",
             "team": "us"
           }
         },
         {
-          "name": "e",
+          "name": "c",
           "source": "event",
           "match": {
-            "team": "any"
+            "first_in": "q",
+            "type": [
+              "Pass",
+              "Shot"
+            ],
+            "team": "us"
           }
         }
       ],
       "conditions": [
-        "c is the first on-ball event of its possession",
-        "distance(c.start, nearest corner) <= max_corner_offset",
-        "same_possession(c, e)"
+        "c is the possession team's first Pass or Shot event in q (earlier events of other types are ignored)",
+        "c.pass_type == Corner or c.shot_type == Corner"
       ],
-      "returns": "every event e"
+      "returns": "possession q"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "Should a direct shot from a corner (shot type Corner) start the possession too?"
+      "Does StatsBomb's label ever start on something other than the team's first pass or shot? The rule matches every flag on all three splits, so not here."
     ]
   },
   "evidence": {
@@ -271,7 +267,7 @@
         "results_file": "results/phase_from_corner.euro2020.json"
       }
     ],
-    "notes": "A baseline: the rule is close to reading the restart type, so expect near-perfect agreement. It is kept to show the easy end of the range, like switch_sb. Shots taken directly from a corner are a corner-type Shot, not a Pass."
+    "notes": "A baseline: the rule is close to reading the restart type, and it matches the flag exactly on dev, test and Euro 2020 (432, 139 and 461 possessions). It is kept to show the easy end of the range, like switch_sb. A shot taken directly from a corner is a corner-type Shot, not a Pass; the rule counts it, and dev has two such possessions. The cited phrasing is StatsBomb's broader wording; the other phrasings carry the rule."
   },
   "review": {
     "status": "draft",

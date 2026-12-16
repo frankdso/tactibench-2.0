@@ -4,7 +4,7 @@
   "title": "Big chance (Opta)",
   "family": "other",
   "definition": {
-    "text": "A situation where a player should reasonably be expected to score, usually one-on-one with the keeper or a very close-range shot with a clear path to goal and little pressure. Penalties always count. It is an analyst's judgement, recorded by Opta coders, with no numeric threshold.",
+    "text": "A situation where a player should reasonably be expected to score, usually one-on-one or from very close range. Penalties always count. It is a coder's judgement with no numeric threshold, and it is attached to the chance, so a big chance can exist without a shot (for example a missed tap-in). Counted once per chance.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -15,16 +15,10 @@
     "coordinate_convention": "statsbomb_120x80",
     "participants": [
       {
-        "name": "shooter",
+        "name": "player",
         "team": "us",
         "cardinality": "1",
-        "description": "Player with the chance."
-      },
-      {
-        "name": "keeper",
-        "team": "opponent",
-        "cardinality": "1",
-        "description": "Goalkeeper, often the only player in the way."
+        "description": "Player with the chance, whether or not he shoots."
       }
     ],
     "time_window": null,
@@ -32,20 +26,20 @@
   },
   "phrasings": [
     {
-      "text": "That's one you have to score.",
+      "text": "Any moment you'd be expected to score from, usually one-on-one or right in front of goal, and every penalty, shot or no shot.",
       "source_register": "coaching"
     },
     {
-      "text": "What a chance, he really should have scored there.",
+      "text": "A big chance: the kind he should score, one-on-one or from point-blank range, and penalties always count, even if no shot comes.",
       "source_register": "broadcast"
     },
     {
-      "text": "Shots a player would reasonably be expected to score, penalties included.",
+      "text": "Situations in which a player should reasonably be expected to score, typically one-on-one or from very close range, with all penalties included; no shot is required.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Judged by a coder: clear path, close range, little pressure, or a penalty. Frame: we attack left to right.",
+    "caption": "Example: a close-range one-on-one. A coder judges it, with or without a shot, and every penalty counts. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "shooter",
@@ -54,7 +48,7 @@
           "x": 0.9,
           "y": 0.48
         },
-        "participant": "shooter",
+        "participant": "player",
         "number": 9,
         "label": null
       },
@@ -65,7 +59,7 @@
           "x": 0.97,
           "y": 0.5
         },
-        "participant": "keeper",
+        "participant": null,
         "number": 1,
         "label": null
       },
@@ -123,28 +117,31 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN big_chance_opta ON match M FOR team US:\n  s : event(type = Shot, team = US) WHERE judged_big_chance(s) OR s.type = penalty\nRETURN clip(s.t - 5s, s.t + 2s);",
+    "pitchql": "PATTERN big_chance_opta ON match M FOR team US:\n  c : chance(team = US) WHERE judged_big_chance(c) OR c.is_penalty\nRETURN c, clip(c.t - 5s, c.t + 2s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "s",
-          "source": "event",
+          "name": "c",
+          "source": "derived",
           "match": {
-            "type": "Shot",
+            "kind": "chance",
             "team": "us"
           }
         }
       ],
       "conditions": [
-        "judged_big_chance(s) or s is a penalty"
+        "judged_big_chance(c): a coder judges the player should reasonably be expected to score, usually one-on-one or from very close range",
+        "or c is a penalty",
+        "c need not end in a shot"
       ],
-      "returns": "clip(s - 5s, s + 2s)"
+      "returns": "one per chance c: clip(c - 5s, c + 2s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
-      "Is the big chance attached to the shot, or to a chance with no shot (e.g. a missed tap-in)? Opta also counts big chances created by passes."
+      "When there is no shot, which moment is the chance attached to (e.g. the last touch before a missed tap-in)?",
+      "Opta also credits big chances created to the passer; should the passer be a participant?"
     ]
   },
   "evidence": {
@@ -154,7 +151,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with big_chance_xg. Opta's is a human judgement and isn't in any open dataset we use, so it can't be run. It's kept to show what an xG threshold is standing in for. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with big_chance_xg. Opta's is a human judgement and isn't in any open dataset we use, so it can't be run. It's kept to show what an xG threshold is standing in for. The Analyst's wording was checked on 2026-12-16; paraphrased, not quoted."
   },
   "review": {
     "status": "draft",

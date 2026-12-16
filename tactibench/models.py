@@ -226,6 +226,7 @@ class Verification(Strict):
     dataset: str
     matches: int = Field(ge=1)
     hits_found: int = Field(ge=0)
+    review_matches: list[str] = []
     hits_sampled: int = Field(ge=0)
     near_misses_sampled: int = Field(ge=0)
     sample_file: str

@@ -16,6 +16,7 @@ type Clip = {
 }
 
 type ClipFile = {
+  sample: string
   attribution: string
   definitions: Record<string, { title: string; text: string }>
   clips: Clip[]
@@ -31,9 +32,14 @@ const ANSWERS: { value: Answer; key: string; label: string }[] = [
   { value: 'unsure', key: 'u', label: 'Unsure' },
 ]
 
-function storedLabels(rater: string): Record<string, Answer> {
+function labelKey(sample: string, rater: string) {
+  return `tactibench.labels.${sample}.${rater}`
+}
+
+function storedLabels(sample: string, rater: string): Record<string, Answer> {
+  if (!sample) return {}
   try {
-    return JSON.parse(localStorage.getItem(`tactibench.labels.${rater}`) ?? '{}')
+    return JSON.parse(localStorage.getItem(labelKey(sample, rater)) ?? '{}')
   } catch {
     return {}
   }
@@ -43,7 +49,7 @@ export default function Verify() {
   const [data, setData] = useState<ClipFile | null>(null)
   const [error, setError] = useState('')
   const [rater, setRater] = useState(() => localStorage.getItem('tactibench.rater') ?? '')
-  const [labels, setLabels] = useState<Record<string, Answer>>(() => storedLabels(rater))
+  const [labels, setLabels] = useState<Record<string, Answer>>({})
   const [index, setIndex] = useState(0)
   const [frame, setFrame] = useState(0)
   const [playing, setPlaying] = useState(true)
@@ -56,10 +62,12 @@ export default function Verify() {
       .catch(() => setError('No clips yet. Run: python -m tactibench sample'))
   }, [])
 
+  const sample = data?.sample ?? ''
+
   useEffect(() => {
     localStorage.setItem('tactibench.rater', rater)
-    setLabels(storedLabels(rater))
-  }, [rater])
+    setLabels(storedLabels(sample, rater))
+  }, [rater, sample])
 
   const clip = data?.clips[index]
   const frames = clip?.ball.length ?? 0
@@ -82,7 +90,7 @@ export default function Verify() {
       if (!clip || !rater.trim() || !data) return
       const next = { ...labels, [clip.clip]: value }
       setLabels(next)
-      localStorage.setItem(`tactibench.labels.${rater}`, JSON.stringify(next))
+      localStorage.setItem(labelKey(data.sample, rater), JSON.stringify(next))
       const after = data.clips.findIndex((c, i) => i > index && !next[c.clip])
       const first = data.clips.findIndex((c) => !next[c.clip])
       const target = after >= 0 ? after : first
@@ -109,7 +117,7 @@ export default function Verify() {
 
   function exportLabels() {
     const blob = new Blob(
-      [JSON.stringify({ rater: rater.trim(), exported_at: new Date().toISOString(), labels }, null, 2)],
+      [JSON.stringify({ sample, rater: rater.trim(), exported_at: new Date().toISOString(), labels }, null, 2)],
       { type: 'application/json' },
     )
     const link = document.createElement('a')

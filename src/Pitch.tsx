@@ -1,9 +1,7 @@
 /**
  * Renders a sketch `Scene`.
  *
- * Geometry matches `tools/src/tactibench/svg.py` so what an author sees here is
- * what ships in the release. If you change one, change the other: the test
- * `test_svg.py` and this file are the two renderers of one scene format.
+ * Geometry comes from pitchGeometry.tsx, shared with the editor.
  */
 
 import type { Arrow, LoadedScene, PlayerMarker } from './corpus'

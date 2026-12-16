@@ -4,7 +4,7 @@
   "title": "Shot within 10 seconds of a regain",
   "family": "transition",
   "definition": {
-    "text": "We win the ball in open play and shoot within 10 seconds, in the same possession.",
+    "text": "We win the ball from the opponent in open play and one of our players shoots in that same possession within 10 seconds of our first controlled action. A regain is a new StatsBomb possession of ours that follows an opponent possession in the same period. It is timed from our first controlled action in it (completed pass, carry, shot, completed dribble, successful ball receipt, successful ball recovery or won interception), and none of our events up to and including that action may be a restart. The shot can be that first action. One hit per possession.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "regainer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player whose action starts the possession."
+        "description": "Player whose first controlled action starts the possession."
       },
       {
         "name": "shooter",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who shoots."
+        "description": "Player who shoots, in the same possession; can be the regainer."
       }
     ],
     "time_window": null,
@@ -39,15 +39,15 @@
   },
   "phrasings": [
     {
-      "text": "Win it and get a shot away quickly.",
+      "text": "When we win it back in open play, get a shot off in the same move within ten seconds of first having it under control.",
       "source_register": "coaching"
     },
     {
-      "text": "From winning the ball to a shot in a matter of seconds.",
+      "text": "They win it back, and within ten seconds of taking control, without losing the ball, there's a shot.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play regains followed by a shot within ten seconds.",
+      "text": "Open-play regains whose possession contains a shot within 10 s of the first controlled action; one per possession.",
       "source_register": "analyst"
     }
   ],
@@ -121,7 +121,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN regain_shot ON match M FOR team US:\n  r : regain(team = US, play = open_play);\n  s : event(type = Shot, team = US) AFTER r WITHIN max_time AND same_possession(r, s)\nRETURN clip(r.t - 2s, s.t + 2s);",
+    "pitchql": "PATTERN regain_shot ON match M FOR team US:\n  r : regain(team = US, play = open_play);   -- first controlled action of a possession after an OPP possession, same period\n  s : event(type = Shot, team = US) WHERE same_possession(r, s) AND 0 <= s.t - r.t <= max_time\nRETURN clip(r.t - 2s, s.t + 2s) ONCE PER possession;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -130,7 +130,8 @@
           "source": "derived",
           "match": {
             "kind": "regain",
-            "team": "us"
+            "team": "us",
+            "anchor": "first controlled action"
           }
         },
         {
@@ -143,10 +144,10 @@
         }
       ],
       "conditions": [
-        "s.t - r.t <= max_time",
-        "same_possession(r, s)"
+        "same_possession(r, s)",
+        "s is r or comes after it, and s.t - r.t <= max_time, same period"
       ],
-      "returns": "clip(r - 2s, s + 2s)"
+      "returns": "one hit per possession; clip(r - 2s, s + 2s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -161,11 +162,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Any shot type counts, including a direct free kick if StatsBomb keeps it in the same possession.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 79,
+      "count": 83,
       "unit": "possession",
       "results_file": "results/events/dev.json"
     }

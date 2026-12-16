@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "third_man",
-  "title": "Third-man combination",
+  "title": "Quick lay-off to a third player (third-man style)",
   "family": "passing_combination",
   "definition": {
-    "text": "A passes to B, B lays it off within 1.5 seconds to a third player C (not A), B's pass goes at least 5 units forward, and it ends at least 15 units beyond where A's pass started.",
+    "text": "A passes to B, and the next pass in that possession is B's pass to a third player C (not A). Both passes are completed and in the same period, and A's pass is not a set piece (corner, free kick, goal kick, kick-off or throw-in). B passes within 1.5 seconds of A's pass and carries the ball at most 2 units in between (total length of B's carries), B's pass goes at least 5 units forward from where B played it, and it ends at least 15 units further up than where A's pass started. The lay-off is quick, not proven first-time, and no off-ball run by C is checked. One hit per A's pass.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,19 +18,19 @@
         "name": "first",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who starts the move."
+        "description": "Player A: starts the move."
       },
       {
         "name": "layoff",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who lays it off first time."
+        "description": "Player B: receives from A and passes on within 1.5 seconds, carrying it at most 2 units."
       },
       {
         "name": "third",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who receives ahead of the play."
+        "description": "Player C: receives B's pass; anyone but A."
       }
     ],
     "time_window": null,
@@ -52,25 +52,31 @@
         "comparator": "gte",
         "value": 5,
         "unit": "sb_units"
+      },
+      {
+        "name": "max_layoff_carry",
+        "comparator": "lte",
+        "value": 2,
+        "unit": "sb_units"
       }
     ]
   },
   "phrasings": [
     {
-      "text": "Bounce it off the nine and find the runner.",
+      "text": "From open play, play it into a teammate who moves it on quickly to someone other than you: his pass inside a second and a half of yours, no more than two units of carrying, at least five units forward, both passes finding their man, and the ball ending at least fifteen units further up than where you passed from.",
       "source_register": "coaching"
     },
     {
-      "text": "Third-man run, and the lay-off picks him out perfectly.",
+      "text": "Quick lay-off to a third man from open play: the pass goes in, and inside a second and a half, with no more than two units of carrying, it's moved on at least five units forward to a different teammate, both passes finding their man and the ball ending fifteen units or more beyond where the move began.",
       "source_register": "broadcast"
     },
     {
-      "text": "Pass, first-time lay-off, and forward pass to a third player gaining at least fifteen units.",
+      "text": "Completed open-play pass A to B whose next pass is B's completed pass to a player other than A, within 1.5 s of A's pass, with B carrying at most 2 units, going at least 5 units forward and ending at least 15 units beyond A's pass origin; one per first pass.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "A into B, B first time on to C running past: the ball reaches C without A and C ever passing to each other. Frame: we attack left to right.",
+    "caption": "A plays into B, who moves it on quickly (within 1.5 s, barely carried) and forward to C further up. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "first",
@@ -98,8 +104,8 @@
         "marker_id": "third",
         "team": "us",
         "at": {
-          "x": 0.58,
-          "y": 0.32
+          "x": 0.7,
+          "y": 0.3
         },
         "participant": "third",
         "number": 8,
@@ -133,20 +139,6 @@
         "order": 1
       },
       {
-        "arrow_id": "run",
-        "kind": "movement",
-        "from": {
-          "x": 0.58,
-          "y": 0.32
-        },
-        "to": {
-          "x": 0.7,
-          "y": 0.3
-        },
-        "marker_id": "third",
-        "order": 2
-      },
-      {
         "arrow_id": "layoff_pass",
         "kind": "pass",
         "from": {
@@ -158,13 +150,13 @@
           "y": 0.3
         },
         "marker_id": "layoff",
-        "order": 3
+        "order": 2
       }
     ],
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN third_man ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete);\n  b : next pass(team = US, outcome = complete) AFTER a\n      WHERE b.player = a.recipient AND b.recipient NOT IN (a.player)\n      AND b.t - a.t <= max_layoff_time AND b.to.x >= b.from.x + min_forward\n      AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s);",
+    "pitchql": "PATTERN third_man ON match M FOR team US:\n  a : event(type = Pass, team = US, outcome = complete, play = open_play);\n  b : next pass AFTER a WHERE same_possession(a, b) AND b.period = a.period\n      AND b.team = US AND b.outcome = complete\n      AND b.player = a.recipient AND b.recipient IS NOT NULL AND b.recipient != a.player\n      AND b.t - a.t <= max_layoff_time AND carried(b.player, a.t, b.t) <= max_layoff_carry\n      AND b.to.x >= b.from.x + min_forward AND b.to.x >= a.from.x + min_gain\nRETURN clip(a.t - 2s, b.t + 3s) ONCE PER a;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -174,7 +166,14 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "complete"
+            "outcome": "complete",
+            "exclude_pass_type": [
+              "Corner",
+              "Free Kick",
+              "Goal Kick",
+              "Kick Off",
+              "Throw-in"
+            ]
           }
         },
         {
@@ -183,18 +182,21 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "complete"
+            "outcome": "complete",
+            "next_pass_after": "a"
           }
         }
       ],
       "conditions": [
+        "same_possession(a, b) and b.period == a.period",
         "b.player == a.recipient",
-        "b.recipient != a.player",
+        "b.recipient is not null and b.recipient != a.player",
         "b.t - a.t <= max_layoff_time",
+        "total length of b.player's carries between a.t and b.t <= max_layoff_carry",
         "b.to.x >= b.from.x + min_forward",
         "b.to.x >= a.from.x + min_gain"
       ],
-      "returns": "clip(a - 2s, b + 3s)"
+      "returns": "one hit per first pass a; clip(a - 2s, b + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -211,11 +213,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Named after the third-man combination, but the rule only sees a quick, barely carried lay-off by B: StatsBomb events cannot prove first-time contact, and nothing checks an off-ball run by C or a defender being bypassed.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 482,
+      "count": 409,
       "unit": "pass",
       "results_file": "results/events/dev.json"
     }

@@ -3,38 +3,38 @@
   "matches": 48,
   "patterns": {
     "press_backpass": {
-      "hits": 456,
-      "per_match": 9.5,
+      "hits": 418,
+      "per_match": 8.7,
       "unit": "pass"
     },
     "press_goalkeeper": {
-      "hits": 176,
-      "per_match": 3.7,
+      "hits": 165,
+      "per_match": 3.4,
       "unit": "possession"
     },
     "regain_shot": {
-      "hits": 79,
-      "per_match": 1.6,
+      "hits": 83,
+      "per_match": 1.7,
       "unit": "possession"
     },
     "regain_box_entry": {
-      "hits": 190,
+      "hits": 194,
       "per_match": 4.0,
       "unit": "possession"
     },
     "tactical_foul": {
-      "hits": 310,
-      "per_match": 6.5,
+      "hits": 273,
+      "per_match": 5.7,
       "unit": "turnover"
     },
     "wall_pass": {
-      "hits": 682,
-      "per_match": 14.2,
+      "hits": 364,
+      "per_match": 7.6,
       "unit": "pass"
     },
     "third_man": {
-      "hits": 482,
-      "per_match": 10.0,
+      "hits": 409,
+      "per_match": 8.5,
       "unit": "pass"
     },
     "short_goal_kick": {
@@ -73,5 +73,5 @@
       "unit": "dribble"
     }
   },
-  "run_at": "2026-12-15T18:54:44+00:00"
+  "run_at": "2026-12-16T16:07:37+00:00"
 }

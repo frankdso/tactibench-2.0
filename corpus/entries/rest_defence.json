@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "rest_defence",
-  "title": "Rest defence with a spare player",
+  "title": "Spare outfielder in our half while we attack (rest-defence headcount)",
   "family": "transition",
   "definition": {
-    "text": "While we have the ball in the opponent's half, we keep at least one more outfield player behind the halfway line than the opponent has there, with at least one opponent staying up, for at least 3 seconds.",
+    "text": "While we have the ball in play on or past the halfway line, at least one opponent outfield player is in our half and we have at least one more outfield player in our half than they do, and this holds for at least 3 seconds. Keepers are not counted; 'in our half' means short of the halfway line. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "rest_defenders",
         "team": "us",
         "cardinality": "2+",
-        "description": "Our players behind the ball in our half."
+        "description": "Our outfield players in our half."
       },
       {
         "name": "forwards",
         "team": "opponent",
         "cardinality": "1+",
-        "description": "Opponents left up in our half."
+        "description": "Opponent outfield players in our half."
       }
     ],
     "time_window": null,
@@ -45,20 +45,20 @@
   },
   "phrasings": [
     {
-      "text": "Always keep one more at the back than they leave up.",
+      "text": "When we've got it in their half and they've left anyone in ours, we have one more outfielder back in our half than they've left there, and we keep it that way for at least three seconds.",
       "source_register": "coaching"
     },
     {
-      "text": "Even as they push on, they've got the numbers covering behind.",
+      "text": "They're on the ball in the opposition half, but for three seconds and more they've had one more outfield player back in their own half than the opposition have left up there.",
       "source_register": "broadcast"
     },
     {
-      "text": "Possession windows in the opponent half with our defenders outnumbering their forwards by one or more.",
+      "text": "Possession spells of at least 3 s with the ball on or past halfway, in which at least one opponent outfielder is in our half and our outfielders in our half outnumber them by one or more.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Attacking, but with one more defender at home than they have forwards there. Frame: we attack left to right.",
+    "caption": "Attacking in their half, with one more of our outfielders behind halfway than they have in our half. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "cb1",
@@ -165,7 +165,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN rest_defence ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.x >= halfway\n      AND count(outfield(OPP) WHERE x < halfway) >= 1\n      AND count(outfield(US) WHERE x < halfway) >= count(outfield(OPP) WHERE x < halfway) + rest_margin\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql": "PATTERN rest_defence ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.in_play AND ball.x >= halfway\n      AND count(outfield(OPP) WHERE x < halfway) >= 1\n      AND count(outfield(US) WHERE x < halfway) >= count(outfield(OPP) WHERE x < halfway) + rest_margin\n      LASTING >= min_duration\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -180,11 +180,11 @@
       ],
       "conditions": [
         "ball.x >= halfway",
-        "count(opponents in our half) >= 1",
-        "count(ours in our half) >= count(opponents in our half) + rest_margin",
-        "duration >= min_duration"
+        "count(opponent outfield players with x < halfway) >= 1",
+        "count(our outfield players with x < halfway) >= count(opponent outfield players with x < halfway) + rest_margin",
+        "all of the above hold from first to last frame for >= min_duration"
       ],
-      "returns": "clip(w.start - 3s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -201,13 +201,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. Hits and near-misses (windows only a looser version of the rule finds) go into the seeded sample that two raters check on 2-D animations; that gives precision and agreement, not recall. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 155 hits and a looser version of it 45 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule is a headcount behind halfway. It can't see what coaches mean by rest defence beyond that: cover of the central lanes, spacing, marking jobs or who is ready to counterpress. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 417,
+      "matches": 3,
+      "hits_found": 155,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

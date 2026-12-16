@@ -3,7 +3,7 @@
   "kind": "academic",
   "title": "An integrated dataset of spatiotemporal and event data in elite soccer",
   "publisher": "Scientific Data 12",
-  "url": "https://github.com/spoho-datascience/idsse-data",
+  "url": "https://doi.org/10.1038/s41597-025-04505-y",
   "accessed": "2026-10-23",
-  "rights": "See dataset licence in the IDSSE repository. Not redistributed; acquisition script only."
+  "rights": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Raw files are not committed. public/verify/clips.json redistributes short clips of positions, changed by us: resampled to 5 Hz, rotated per team, rounded to 0.1 m; it carries this attribution."
 }

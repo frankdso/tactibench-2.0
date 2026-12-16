@@ -57,6 +57,8 @@ def progressive_wyscout(evs, own_half_gain=30, cross_half_gain=15, opp_half_gain
     for e in passes(evs):
         start, end = e["location"], e["pass"]["end_location"]
         gain = to_goal(*start) - to_goal(*end)
+        if end[0] <= start[0]:
+            continue  # Wyscout counts passes towards the opponent's goal only
         start_own, end_own = start[0] < 60, end[0] < 60
         if start_own and end_own:
             needed = own_half_gain
@@ -87,6 +89,8 @@ def cross_event_based(evs):
     # the wide attacking area from the entry's sketch: last third, outer 21% of the width
     found = set()
     for e in passes(evs):
+        if name(e, "pass", "type") in SET_PIECES:
+            continue
         (sx, sy), end = e["location"], e["pass"]["end_location"]
         if sx >= 80.4 and (sy <= 16.8 or sy >= 63.2) and in_penalty_area(*end[:2]):
             found.add(e["id"])
@@ -155,15 +159,23 @@ ON_BALL = {"Pass", "Carry", "Dribble", "Shot", "Ball Receipt*", "Ball Recovery",
 
 
 def possession_starts(evs):
-    """(possession, first on-ball event of the team in possession, all its events) for open-play regains."""
-    previous_team = None
+    """(possession, first controlled action of the team in possession, its on-ball events) for open-play regains.
+
+    A regain needs the other team to have had the previous possession in the same period, no restart
+    before the first controlled action, and a controlled action at all (a lost duel or a clearance isn't one).
+    """
+    previous = None
     for possession, group in sorted(by_possession(evs).items()):
         attacking = group[0]["possession_team"]["name"]
+        period = group[0]["period"]
         own = [e for e in group if team(e) == attacking and e["type"]["name"] in ON_BALL and "location" in e]
-        before, previous_team = previous_team, attacking
-        if not own or before in (None, attacking) or is_restart(own[0]):
+        before, previous = previous, (attacking, period)
+        if not own or before is None or before != (before[0], period) or before[0] == attacking:
             continue
-        yield possession, own[0], own
+        first = next((e for e in own if gains_control(e)), None)
+        if first is None or any(is_restart(e) for e in own[:own.index(first) + 1]):
+            continue
+        yield possession, first, own[own.index(first):]
 
 
 def high_turnover_opta(evs, max_distance_from_goal=40, goal_line=False):
@@ -199,9 +211,15 @@ def counterattack_fifa(evs, max_time_to_final_third=10, max_passes=4, attacking_
         for e in own:
             if e["period"] != first["period"] or clock(e) - start > max_time_to_final_third:
                 break
-            end = e.get("pass", {}).get("end_location") or e.get("carry", {}).get("end_location")
-            reached = e["location"][0] >= attacking_third_x or (end and end[0] >= attacking_third_x)
-            if e["type"]["name"] == "Pass":
+            kind = e["type"]["name"]
+            end = None
+            if kind == "Pass" and completed(e):
+                end = e["pass"]["end_location"]
+            elif kind == "Carry":
+                end = e["carry"]["end_location"]
+            # the ball has to get there under control: a completed pass, a carry, or a touch already in the third
+            reached = (gains_control(e) and e["location"][0] >= attacking_third_x) or bool(end and end[0] >= attacking_third_x)
+            if kind == "Pass":
                 passes_made += 1
             if reached:
                 if passes_made <= max_passes:
@@ -219,7 +237,7 @@ def turnovers(evs):
     for i in range(1, len(gains)):
         loser, winner = gains[i - 1][0], gains[i][0]
         _, period, t, restart = gains[i]
-        if loser == winner or restart:
+        if loser == winner or restart or gains[i - 1][1] != period:
             continue
         back = None
         for who, p, later, again_restart in gains[i + 1:]:
@@ -237,11 +255,16 @@ def counterpress_recovery_wyscout(evs, max_opponent_possession=5):
 
 
 def counterpress_flag(evs, window=5):
-    pressed = [(team(e), e["period"], clock(e)) for e in evs if e.get("counterpress")]
+    """Turnovers with a StatsBomb counterpress action. Each action belongs to the latest turnover before it."""
+    lost = sorted(((who, p, t) for who, p, t, _ in turnovers(evs)), key=lambda k: (k[1], k[2]))
     found = set()
-    for who, p, t, _ in turnovers(evs):
-        if any(w == who and q == p and t < s <= t + window for w, q, s in pressed):
-            found.add((who, p, t))
+    for e in evs:
+        if not e.get("counterpress"):
+            continue
+        who, p, s = team(e), e["period"], clock(e)
+        before = [k for k in lost if k[0] == who and k[1] == p and k[2] <= s]
+        if before and s - before[-1][2] <= window:
+            found.add(before[-1])
     return found
 
 
@@ -320,8 +343,9 @@ RUNS_QUERY = {"progressive_pass_opta", "progressive_pass_wyscout", "cross_wyscou
 
 
 def kappa(a, b, pool):
+    """Cohen's kappa over the pool. None when a reading is empty or takes the whole pool, where it says nothing."""
     n = len(pool)
-    if not n:
+    if not n or not a or not b or len(a) == n or len(b) == n:
         return None
     agree = (len(a & b) + n - len(a | b)) / n
     pa, pb = len(a) / n, len(b) / n

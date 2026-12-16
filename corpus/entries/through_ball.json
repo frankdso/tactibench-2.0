@@ -5,7 +5,7 @@
   "family": "passing_combination",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A forward pass of at least 10 units that starts in front of the deepest visible opposing outfield players and ends behind them, passing between two of them, at the moment of the pass as seen in the 360 freeze frame.",
+    "text": "A pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) that has a 360 freeze frame showing at least one opposing outfield player, goes at least 10 units forward (end x minus start x), starts short of the deepest visible opposing outfield player and ends beyond them (start x < deepest x < end x), and has at least two visible opposing outfield players with x strictly between its start and end, at least one on each side of the straight start-to-end path. A player exactly on the path counts on the lower-y side. Keepers are left out; the frame only shows players visible on the broadcast.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -28,19 +28,19 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player playing the ball through."
+        "description": "Player playing the pass."
       },
       {
         "name": "receiver",
         "team": "us",
-        "cardinality": "1",
-        "description": "Runner the ball is played into."
+        "cardinality": "0+",
+        "description": "Intended teammate; the rule doesn't check that anyone runs onto it."
       },
       {
         "name": "defenders",
         "team": "opponent",
         "cardinality": ">=2",
-        "description": "Deepest visible outfield opponents the pass goes between."
+        "description": "Visible outfield opponents between the pass's start and end x, at least one on each side of its path."
       }
     ],
     "thresholds": [
@@ -60,19 +60,19 @@
   },
   "phrasings": [
     {
-      "text": "A pass that cuts the last line of defence.",
+      "text": "A pass other than a corner, throw-in, goal kick or kick-off, completed or not, travelling at least 10 units forward, that starts short of the deepest outfield opponent visible in its 360 freeze frame and ends beyond them, with visible outfield opponents between its start and end x on both sides of the ball's straight path.",
       "source_register": "provider_spec"
     },
     {
-      "text": "Their back line is high, so slide it between the centre-backs for the striker to run onto.",
+      "text": "Play it at least ten units forward, from short of their deepest outfield player on the 360 picture to beyond him, so that of the outfield players it goes past, at least one is on each side of the ball's line. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't arrive.",
       "source_register": "coaching"
     },
     {
-      "text": "Threaded through, right between the two centre-halves, and he's away.",
+      "text": "From short of the deepest outfield defender you can see on the 360 picture to beyond him, ten yards or more forward, with opponents it goes past on both sides of the ball, from open play or a free kick, whether or not anyone gets on the end of it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Forward passes of ten units or more that start in front of the last visible defenders and finish behind them, between two of them.",
+      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with a 360 frame where end x - start x >= 10, start x < deepest visible outfield opponent's x < end x, and the visible outfield opponents with start x < x < end x include at least two, on both sides of the straight path.",
       "source_register": "analyst"
     }
   ],
@@ -190,7 +190,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN through_ball ON match M:\n  t : event(type = Pass, team = US)\n      WHERE t.end.x - t.start.x >= 10\n      AND   count(opponents(t.freeze_frame) WHERE x > t.start.x AND x < t.end.x\n                  AND between_lateral(t.path)) >= 2\nRETURN clip(t.t - 2s, t.t + 4s);",
+    "pitchql": "PATTERN through_ball ON match M:\n  t : event(type = Pass, team = US, pass_type NOT IN [Corner, ThrowIn, GoalKick, KickOff]);\n  d : players(freeze_frame(t), teammate = false, keeper = false)\n  WHERE count(d) >= 1\n    AND t.end.x - t.start.x >= 10\n    AND t.start.x < max(d.x) < t.end.x\n    AND count(d WHERE t.start.x < d.x < t.end.x) >= 2\n    AND exists(d WHERE t.start.x < d.x < t.end.x AND d.y > path_y(t, d.x))\n    AND exists(d WHERE t.start.x < d.x < t.end.x AND d.y <= path_y(t, d.x))\nRETURN event(t);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -199,31 +199,39 @@
           "source": "event",
           "match": {
             "type": "Pass",
-            "team": "us"
+            "team": "us",
+            "pass_type_not": [
+              "Corner",
+              "Throw-in",
+              "Goal Kick",
+              "Kick Off"
+            ]
           }
         },
         {
-          "name": "f",
+          "name": "d",
           "source": "derived",
           "match": {
-            "kind": "freeze_frame",
+            "kind": "freeze_frame_players",
             "of": "t",
-            "players": "visible opponents, outfield"
+            "teammate": false,
+            "keeper": false
           }
         }
       ],
       "conditions": [
+        "t has a freeze frame with at least one d; free kicks stay in; outcome is not checked",
         "t.end.x - t.start.x >= min_forward",
-        "t.start.x < deepest visible outfield opponent's x < t.end.x",
-        "count(opponents in f the ball goes past) >= defenders_split, with at least one on each side of the path"
+        "t.start.x < max(d.x) < t.end.x",
+        "among d with t.start.x < d.x < t.end.x: count >= defenders_split, with at least one above the straight start-end line at its x and at least one on or below it"
       ],
-      "returns": "clip(t - 2s, t + 4s)"
+      "returns": "event t (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "What does 'passes between them' mean when only one of the two defenders is visible in the freeze frame?",
-      "Is the 10-unit forward minimum right? It is proposed, not taken from the spec."
+      "What does 'cuts the last line' mean when only one of the defenders it passes is visible in the freeze frame?",
+      "Is the 10-unit forward minimum right? It is ours, not taken from the spec."
     ]
   },
   "evidence": {
@@ -255,7 +263,7 @@
         "results_file": "results/through_ball.euro2020.json"
       }
     ],
-    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule doesn't read technique. Uses the 360 freeze frames, which only show players visible on the broadcast. Run as written, the rule finds most flagged through balls but around 20 times as many passes as StatsBomb flags. Even with thresholds fitted on dev it stayed near F1 0.11, so 'cuts the last line of defence' is an annotator judgement (intent, a runner, space) that the freeze-frame geometry doesn't recover.",
+    "notes": "The target is pass.technique = Through Ball (data version 1.1.0); the rule doesn't read technique. It uses the 360 freeze frames, which only show players visible on the broadcast, and 57 of the 599 flags across the three splits have no frame, which caps recall. Run as written it finds far more passes than StatsBomb flags: 4,241 against 193 on dev (22 times), 1,396 against 61 on test (23 times), 4,380 against 345 on Euro 2020 (13 times), for F1 0.060, 0.067 and 0.097. An earlier attempt reported staying near F1 0.11 even with thresholds fitted on dev; no run artifact is kept. The gap suggests the label carries judgement (intent, a runner, space) that freeze-frame geometry doesn't recover, but that is not established.",
     "overlaps": [
       {
         "other": "through_ball_opta",

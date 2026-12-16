@@ -4,7 +4,7 @@
   "title": "Direct long ball from the back",
   "family": "passing_combination",
   "definition": {
-    "text": "An open-play pass from our defensive third (under 40 units) that ends in the attacking third (80 units or more), skipping midfield. Completion is not required.",
+    "text": "A pass that is not a set piece (corner, free kick, goal kick, kick-off or throw-in), starting in our defensive third (x under 40) and ending in the attacking third (x of 80 or more), so it goes over the middle third. Completion is not required and the rule does not check who it was aimed at.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Defender or keeper playing it long."
+        "description": "Player who plays the pass from our defensive third, in any position."
       },
       {
         "name": "target",
         "team": "us",
         "cardinality": "1",
-        "description": "Forward the ball is aimed at."
+        "description": "Teammate the pass is meant for; the rule does not check who, or whether it arrives."
       }
     ],
     "time_window": null,
@@ -45,15 +45,15 @@
   },
   "phrasings": [
     {
-      "text": "Miss out midfield and go long to the striker.",
+      "text": "From our own third, in open play, go long over midfield into their final third, whether or not it comes off.",
       "source_register": "coaching"
     },
     {
-      "text": "Straight from the back to the front man.",
+      "text": "Straight from the back in open play, over the midfield and into the final third, whether or not it finds anyone.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play passes from the defensive third into the attacking third.",
+      "text": "Passes other than set pieces that start at x below 40 and end at x of 80 or more, completed or not.",
       "source_register": "analyst"
     }
   ],
@@ -158,7 +158,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN long_ball_direct ON match M FOR team US:\n  p : event(type = Pass, team = US, play = open_play) WHERE p.from.x < max_start_x AND p.to.x >= min_end_x\nRETURN clip(p.t - 2s, p.t + 5s);",
+    "pitchql": "PATTERN long_ball_direct ON match M FOR team US:\n  p : event(type = Pass, team = US)\n      WHERE p.pass_type NOT IN (Corner, FreeKick, GoalKick, KickOff, ThrowIn)\n      AND p.from.x < max_start_x AND p.to.x >= min_end_x\nRETURN clip(p.t - 2s, p.t + 5s) ONCE PER p;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -168,15 +168,22 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "play": "open_play"
+            "exclude_pass_type": [
+              "Corner",
+              "Free Kick",
+              "Goal Kick",
+              "Kick Off",
+              "Throw-in"
+            ]
           }
         }
       ],
       "conditions": [
         "p.from.x < max_start_x",
-        "p.to.x >= min_end_x"
+        "p.to.x >= min_end_x",
+        "any outcome"
       ],
-      "returns": "clip(p - 2s, p + 5s)"
+      "returns": "one hit per pass p; clip(p - 2s, p + 5s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
@@ -191,7 +198,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage. No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Goal kicks and free kicks from deep are excluded as set pieces.",
     "hits": {
       "split": "dev",
       "matches": 48,

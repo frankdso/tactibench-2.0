@@ -7,17 +7,17 @@
       "pool": 49968,
       "counts": {
         "progressive_pass_opta": 3034,
-        "progressive_pass_wyscout": 8629
+        "progressive_pass_wyscout": 8060
       },
       "pairs": [
         {
           "first": "progressive_pass_opta",
           "second": "progressive_pass_wyscout",
-          "both": 2657,
-          "jaccard": 0.295,
-          "kappa": 0.402,
-          "share_of_first": 0.876,
-          "share_of_second": 0.308
+          "both": 2467,
+          "jaccard": 0.286,
+          "kappa": 0.391,
+          "share_of_first": 0.813,
+          "share_of_second": 0.306
         }
       ]
     },
@@ -27,7 +27,7 @@
       "counts": {
         "cross_sb": 1109,
         "cross_wyscout": 1911,
-        "cross_event_based": 1492
+        "cross_event_based": 975
       },
       "pairs": [
         {
@@ -42,20 +42,20 @@
         {
           "first": "cross_sb",
           "second": "cross_event_based",
-          "both": 751,
-          "jaccard": 0.406,
-          "kappa": 0.566,
-          "share_of_first": 0.677,
-          "share_of_second": 0.503
+          "both": 674,
+          "jaccard": 0.478,
+          "kappa": 0.639,
+          "share_of_first": 0.608,
+          "share_of_second": 0.691
         },
         {
           "first": "cross_wyscout",
           "second": "cross_event_based",
           "both": 975,
-          "jaccard": 0.402,
-          "kappa": 0.558,
+          "jaccard": 0.51,
+          "kappa": 0.667,
           "share_of_first": 0.51,
-          "share_of_second": 0.653
+          "share_of_second": 1.0
         }
       ]
     },
@@ -118,58 +118,58 @@
     },
     "high_regain": {
       "unit": "open-play possession starts",
-      "pool": 3151,
+      "pool": 3029,
       "counts": {
-        "high_turnover_opta": 126,
-        "high_turnover_opta (goal-line reading)": 243,
-        "high_recovery_wyscout": 139
+        "high_turnover_opta": 124,
+        "high_turnover_opta (goal-line reading)": 235,
+        "high_recovery_wyscout": 138
       },
       "pairs": [
         {
           "first": "high_turnover_opta",
           "second": "high_turnover_opta (goal-line reading)",
-          "both": 126,
-          "jaccard": 0.519,
-          "kappa": 0.665,
+          "both": 124,
+          "jaccard": 0.528,
+          "kappa": 0.673,
           "share_of_first": 1.0,
-          "share_of_second": 0.519
+          "share_of_second": 0.528
         },
         {
           "first": "high_turnover_opta",
           "second": "high_recovery_wyscout",
-          "both": 101,
-          "jaccard": 0.616,
-          "kappa": 0.752,
-          "share_of_first": 0.802,
-          "share_of_second": 0.727
+          "both": 100,
+          "jaccard": 0.617,
+          "kappa": 0.753,
+          "share_of_first": 0.806,
+          "share_of_second": 0.725
         },
         {
           "first": "high_turnover_opta (goal-line reading)",
           "second": "high_recovery_wyscout",
-          "both": 139,
-          "jaccard": 0.572,
-          "kappa": 0.712,
-          "share_of_first": 0.572,
+          "both": 138,
+          "jaccard": 0.587,
+          "kappa": 0.724,
+          "share_of_first": 0.587,
           "share_of_second": 1.0
         }
       ]
     },
     "recovery": {
       "unit": "open-play possession starts",
-      "pool": 3151,
+      "pool": 3029,
       "counts": {
-        "ball_recovery_opta": 1143,
-        "ball_recovery_wyscout": 3151
+        "ball_recovery_opta": 1309,
+        "ball_recovery_wyscout": 3029
       },
       "pairs": [
         {
           "first": "ball_recovery_opta",
           "second": "ball_recovery_wyscout",
-          "both": 1143,
-          "jaccard": 0.363,
-          "kappa": 0.0,
+          "both": 1309,
+          "jaccard": 0.432,
+          "kappa": null,
           "share_of_first": 1.0,
-          "share_of_second": 0.363
+          "share_of_second": 0.432
         }
       ]
     },
@@ -178,17 +178,17 @@
       "pool": 8091,
       "counts": {
         "counterattack_sb": 141,
-        "counterattack_fifa": 819
+        "counterattack_fifa": 693
       },
       "pairs": [
         {
           "first": "counterattack_sb",
           "second": "counterattack_fifa",
-          "both": 81,
-          "jaccard": 0.092,
-          "kappa": 0.143,
-          "share_of_first": 0.574,
-          "share_of_second": 0.099
+          "both": 72,
+          "jaccard": 0.094,
+          "kappa": 0.148,
+          "share_of_first": 0.511,
+          "share_of_second": 0.104
         }
       ]
     },
@@ -196,21 +196,21 @@
       "unit": "open-play turnovers",
       "pool": 5367,
       "counts": {
-        "counterpress": 2139,
+        "counterpress": 2137,
         "counterpress_recovery_wyscout": 828
       },
       "pairs": [
         {
           "first": "counterpress",
           "second": "counterpress_recovery_wyscout",
-          "both": 476,
-          "jaccard": 0.191,
-          "kappa": 0.127,
-          "share_of_first": 0.223,
-          "share_of_second": 0.575
+          "both": 473,
+          "jaccard": 0.19,
+          "kappa": 0.124,
+          "share_of_first": 0.221,
+          "share_of_second": 0.571
         }
       ]
     }
   },
-  "run_at": "2026-12-15T14:30:35+00:00"
+  "run_at": "2026-12-16T16:07:49+00:00"
 }

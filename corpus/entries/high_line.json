@@ -4,7 +4,7 @@
   "title": "High defensive line",
   "family": "other",
   "definition": {
-    "text": "While the opponent has the ball in their own half, our deepest outfield player stays at least 40 m from our goal line for at least 3 seconds.",
+    "text": "While the opponent has the ball in play on or past the halfway line (in their half), our deepest outfield player is at least 40 m from our goal line, with at least 8 of our outfield players in view, and this holds for at least 3 seconds. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,13 +18,13 @@
         "name": "last_defender",
         "team": "us",
         "cardinality": "1",
-        "description": "Our deepest outfield player."
+        "description": "Our deepest outfield player in view (keeper excluded); at least 8 of our outfielders must be in view."
       },
       {
         "name": "carrier",
         "team": "opponent",
         "cardinality": "1",
-        "description": "Opponent on the ball in their half."
+        "description": "The opponent team, on the ball on or past halfway; the rule doesn't identify a player."
       }
     ],
     "time_window": null,
@@ -40,20 +40,26 @@
         "comparator": "gte",
         "value": 3,
         "unit": "seconds"
+      },
+      {
+        "name": "min_visible",
+        "comparator": "gte",
+        "value": 8,
+        "unit": "count"
       }
     ]
   },
   "phrasings": [
     {
-      "text": "Back four up to forty metres when they're in their own half, squeeze the pitch.",
+      "text": "When they've got it in their own half, none of our outfielders is closer than forty metres to our goal, and we hold that for three seconds or more (counted when we can see at least eight of our outfielders).",
       "source_register": "coaching"
     },
     {
-      "text": "What a high line this is, the defenders are almost on the halfway line.",
+      "text": "What a high line: the opposition have it in their own half and not one of these outfield players is within forty metres of his own goal, held for three seconds now, with at least eight of them in the tracking picture.",
       "source_register": "broadcast"
     },
     {
-      "text": "Defensive line held at least 40 m from goal while the opponent is in its own half.",
+      "text": "High line: for at least 3 s while the opponent has the ball on or past halfway, our deepest outfielder stays 40 m or more from our goal line, with 8 or more of our outfielders in view.",
       "source_register": "analyst"
     }
   ],
@@ -187,7 +193,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN high_line ON match M FOR team US:\n  w : window(tracking) WHERE possession = OPP AND ball.in_play AND ball.x >= halfway\n      AND min_x(outfield(US)) >= min_line_height\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql": "PATTERN high_line ON match M FOR team US:\n  w : window(tracking) WHERE possession = OPP AND ball.in_play AND ball.x >= halfway\n      AND count(visible(outfield(US))) >= min_visible\n      AND min_x(outfield(US)) >= min_line_height\n      LASTING >= min_duration\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -201,11 +207,12 @@
         }
       ],
       "conditions": [
-        "ball in the opponent's half",
-        "x of our deepest outfield player >= min_line_height",
-        "both hold for >= min_duration"
+        "ball.x >= halfway",
+        "count(our outfield players in view) >= min_visible",
+        "x of our deepest outfield player in view >= min_line_height",
+        "all of the above hold from first to last frame for >= min_duration"
       ],
-      "returns": "clip(w.start - 3s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -220,13 +227,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 296 hits and a looser version of it 41 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The 8-in-view check guards against a missing defender making the line look higher than it is. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 722,
+      "matches": 3,
+      "hits_found": 296,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

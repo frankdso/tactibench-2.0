@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "pattern_id": "ball_recovery_opta",
-  "title": "Ball recovery (Opta)",
+  "title": "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
   "family": "other",
   "definition": {
-    "text": "A player wins a loose ball that neither team controls, or picks up a ball an opponent played straight to them, and so gains possession for their team. Tackles and interceptions are separate events, not recoveries.",
+    "text": "Opta's recovery: a player wins the ball where neither team has possession, or where an opponent played it directly to him. Read here as an open-play regain whose first controlled action is a successful StatsBomb Ball Recovery event. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. Counted once per possession.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -18,7 +18,7 @@
         "name": "player",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who picks up the ball."
+        "description": "Player whose successful Ball Recovery is our first controlled action."
       }
     ],
     "time_window": null,
@@ -26,20 +26,20 @@
   },
   "phrasings": [
     {
-      "text": "Pick up the second ball.",
+      "text": "In open play, our possession starts with you collecting a loose ball or a pass they've played straight to you.",
       "source_register": "coaching"
     },
     {
-      "text": "He mops up the loose ball.",
+      "text": "He gathers a loose ball, or a pass the opposition played straight to him, and in open play that starts their possession.",
       "source_register": "broadcast"
     },
     {
-      "text": "Possession gained from a loose ball or a pass played straight to the player.",
+      "text": "Open-play possession starts whose first controlled action is a successful StatsBomb Ball Recovery: a loose ball or an opponent's pass won by the player.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "A loose ball or a misplaced pass collected; winning it in a tackle is a different event. Frame: we attack left to right.",
+    "caption": "The opponent's pass goes straight to our player, whose recovery is our first controlled action in open play. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "player",
@@ -94,10 +94,18 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN ball_recovery_opta ON match M FOR team US:\n  r : event(team = US) WHERE (loose_ball_before(r) OR misplaced_pass_before(r)) AND gains_possession(r)\nRETURN clip(r.t - 3s, r.t + 3s);",
+    "pitchql": "PATTERN ball_recovery_opta ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND previous(p).period = p.period;\n  r : first event(team = US) IN p WHERE controlled(r)\n      AND NOT exists(restart(team = US) IN p UNTIL r)\n      AND r.type = Ball Recovery AND NOT r.recovery_failure\nRETURN p, clip(r.t - 3s, r.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
+        {
+          "name": "p",
+          "source": "derived",
+          "match": {
+            "kind": "possession",
+            "team": "us"
+          }
+        },
         {
           "name": "r",
           "source": "event",
@@ -107,15 +115,18 @@
         }
       ],
       "conditions": [
-        "loose_ball_before(r) or misplaced_pass_before(r)",
-        "gains_possession(r)"
+        "previous(p).team == opponent and previous(p).period == p.period",
+        "r = our first controlled action in p (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception)",
+        "no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) in p up to and including r",
+        "r.type == Ball Recovery and not r.recovery_failure"
       ],
-      "returns": "clip(r - 3s, r + 3s)"
+      "returns": "one per possession p: clip(r - 3s, r + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "Is a recovery after the opponent's shot is saved a loose ball?"
+      "Is a recovery after the opponent's shot is saved a loose ball?",
+      "Which StatsBomb event types does Opta's recovery correspond to? A regain StatsBomb records as a receipt or an interception is not counted here, even if Opta would call it a recovery."
     ]
   },
   "evidence": {
@@ -127,19 +138,19 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_wyscout. StatsBomb's Ball Recovery event is close to Opta's; Wyscout's recovery is broader and includes tackles and interceptions, so recovery counts from the two providers aren't comparable. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage: open-play possessions whose first on-ball event is a StatsBomb Ball Recovery.",
+    "notes": "Contested with ball_recovery_wyscout. The Analyst's Recovery definition (loose ball, or a ball an opponent played directly to the player) was checked on 2026-12-16; paraphrased, not quoted. On StatsBomb data this is a proxy: StatsBomb's Ball Recovery event type stands in for Opta's coding. Dev (WC 2022 group stage, 48 matches): 1309 of the 3029 open-play possession starts. The Wyscout reading takes every one of the 3029, so this set is a subset of it by construction and kappa is reported as null (undefined when one reading covers the whole pool); the Jaccard of 0.432 is just this share.",
     "overlaps": [
       {
         "other": "ball_recovery_wyscout",
         "split": "dev",
         "matches": 48,
         "unit": "open-play possession starts",
-        "count": 1143,
-        "other_count": 3151,
-        "pool": 3151,
-        "both": 1143,
-        "jaccard": 0.363,
-        "kappa": 0.0,
+        "count": 1309,
+        "other_count": 3029,
+        "pool": 3029,
+        "both": 1309,
+        "jaccard": 0.432,
+        "kappa": null,
         "results_file": "results/contested/dev.json"
       }
     ]

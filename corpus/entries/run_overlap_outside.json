@@ -4,7 +4,7 @@
   "title": "Overlap: running round the outside",
   "family": "spatial_run",
   "definition": {
-    "text": "A teammate runs from behind the ball carrier, past them on the touchline side, while the carrier still has the ball. The run is the pattern whether or not the ball is played to the runner.",
+    "text": "A teammate overtakes the ball carrier on the touchline side while that same carrier keeps the ball. At the start of the run the runner is at least 2 m behind the carrier (in x, our attacking direction); when he draws level he is wider than the carrier (farther from the middle of the pitch, on the same side); at the end he is at least 2 m ahead of the carrier. The run is the pattern whether or not the ball is played to the runner. Counted once per run.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,7 +18,7 @@
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Player on the ball in a wide area."
+        "description": "Player who has the ball for the whole run."
       },
       {
         "name": "overlapper",
@@ -45,20 +45,20 @@
   },
   "phrasings": [
     {
-      "text": "Go round him on the outside.",
+      "text": "Start at least two metres behind the man on the ball, go round his outside and finish at least two metres ahead of him, all while he keeps it.",
       "source_register": "coaching"
     },
     {
-      "text": "The full-back flies past on the overlap.",
+      "text": "He comes from at least two metres behind the ball-carrier, round the outside, and ends up two metres or more past him while his teammate still has it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Runs from behind the carrier that finish ahead of him on the touchline side.",
+      "text": "Runs that start at least 2 m behind the carrier, pass him on the touchline side and finish at least 2 m ahead, while the same carrier holds the ball.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Counts the run alone: behind, then past the carrier on the touchline side. Frame: we attack left to right.",
+    "caption": "Counts the run alone: from behind the carrier, round his touchline side, to ahead of him while he keeps the ball. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "carrier",
@@ -113,7 +113,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN run_overlap_outside ON match M FOR team US:\n  c : holder(team = US) WHERE wide(c);\n  r : teammate(c) WHERE outside_of(r, c)\n      AND x(r, start) <= x(c, start) - start_behind AND x(r, end) >= x(c, end) + finish_ahead\n      WHILE holds(c)\nRETURN clip(start - 2s, end + 3s);",
+    "pitchql": "PATTERN run_overlap_outside ON match M FOR team US:\n  c : holder(team = US);\n  r : teammate(c) DURING [start, end] WHILE holds(c)\n      WHERE x(r, start) <= x(c, start) - start_behind\n      AND wider(r, c) AT level(r, c)\n      AND x(r, end) >= x(c, end) + finish_ahead\nRETURN clip(start - 2s, end + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -135,17 +135,19 @@
         }
       ],
       "conditions": [
+        "c holds the ball at every frame from start to end",
         "x(r, start) <= x(c, start) - start_behind",
-        "x(r, end) >= x(c, end) + finish_ahead",
-        "outside_of(r, c)"
+        "at the frame where x(r) first reaches x(c), r is farther from the middle of the pitch than c, on the same side",
+        "x(r, end) >= x(c, end) + finish_ahead"
       ],
-      "returns": "clip(start - 2s, end + 3s)"
+      "returns": "one per run: clip(start - 2s, end + 3s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
     "open_questions": [
-      "Must the carrier be in a wide area, or can a central overlap count?",
-      "Is an underlap (passing on the inside) a different pattern or the same with the side flipped?"
+      "The rule doesn't require the carrier to be in a wide area; should a central overlap count?",
+      "Is an underlap (passing on the inside) a different pattern or the same with the side flipped?",
+      "How are the run's start and end frames chosen, and should there be a time limit on the run?"
     ]
   },
   "evidence": {

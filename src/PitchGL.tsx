@@ -1,10 +1,9 @@
 /**
  * Perspective view of a sketch scene.
  *
- * This is a presentation view, not the authoritative one. The release ships the
- * flat plan rendered by `tools/src/tactibench/svg.py`, and verification work is
- * done on 2-D animations, because spatial judgement is easier from directly
- * above. What perspective buys is honesty about one thing the flat view gets
+ * This is a presentation view, not the authoritative one: the flat plan view
+ * (Pitch.tsx) is, and verification work is done on 2-D animations, because
+ * spatial judgement is easier from directly above. What perspective buys is honesty about one thing the flat view gets
  * wrong: a pass is a ball travelling through the air, so it is drawn as an arc
  * rather than a line on the ground.
  */

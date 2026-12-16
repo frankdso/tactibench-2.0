@@ -4,7 +4,7 @@
   "title": "Counterpressing recovery (Wyscout)",
   "family": "pressing",
   "definition": {
-    "text": "A ball recovery by us that ends an opponent possession lasting less than 5 seconds, i.e. we win the ball straight back after losing it. Only the regain counts: pressure that does not win the ball is not a counterpressing recovery, which is where this parts company with the StatsBomb counterpress flag (a pressing action within 5 seconds of the turnover, successful or not) and with our tracking swarm rule.",
+    "text": "We lose the ball in open play and win it back less than 5 seconds after the opponent took control. Wyscout: any recovery that ends an opponent possession lasting less than 5 seconds. Read on StatsBomb events from controlled actions (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception): a turnover is an opponent's controlled action, not a set piece (corner, free kick, goal kick, kick-off, throw-in or penalty), whose previous controlled action in the same period was ours; the regain is our next controlled action in that period, which must not be a set piece and must come less than 5 s after the opponent's. Counted once per turnover. Only the regain counts: pressure that does not win the ball is not a counterpressing recovery, which is where this parts company with the StatsBomb counterpress flag (a pressing action within 5 seconds of the turnover, successful or not) and with our tracking swarm rule.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -23,13 +23,13 @@
         "name": "regainer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player whose action ends the opponent's possession."
+        "description": "Player whose controlled action wins the ball back."
       },
       {
         "name": "loser",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who lost the ball a moment earlier."
+        "description": "Player whose controlled action came last before the opponent took control."
       }
     ],
     "time_window": null,
@@ -44,20 +44,20 @@
   },
   "phrasings": [
     {
-      "text": "Lose it, win it back inside five seconds.",
+      "text": "Lose it in open play, then have it back under control inside five seconds of them getting it.",
       "source_register": "coaching"
     },
     {
-      "text": "They snatch it straight back almost the moment they gave it away.",
+      "text": "They give it away in open play and have it back under control less than five seconds after the opposition took it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Recoveries ending an opponent possession that lasted under five seconds.",
+      "text": "Open-play turnovers that we reverse with a controlled action, not a set piece, less than five seconds after the opponent's first controlled action.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "We lose it, the opponent has it for under 5 s, and we take it back. A press that doesn't regain is not counted. Frame: we attack left to right.",
+    "caption": "We lose it, the opponent controls it, and we take it back under control less than 5 s later. A press that doesn't regain is not counted. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "loser",
@@ -137,31 +137,39 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterpress_recovery_wyscout ON match M FOR team US:\n  p : possession(team = OPP) WHERE p.end_reason = recovery(US)\n      AND duration(p) < max_opponent_possession\nRETURN clip(p.start - 3s, p.end + 3s);",
+    "pitchql": "PATTERN counterpress_recovery_wyscout ON match M FOR team US:\n  l : event(team = OPP) WHERE controlled(l) AND NOT restart(l)\n      AND previous_controlled(l).team = US AND previous_controlled(l).period = l.period;\n  g : first event(team = US) AFTER l WHERE controlled(g) AND g.period = l.period\n      AND NOT restart(g) AND g.t - l.t < max_opponent_possession\nRETURN turnover(US, l.period, l.t), clip(l.t - 3s, g.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
         {
-          "name": "p",
-          "source": "derived",
+          "name": "l",
+          "source": "event",
           "match": {
-            "kind": "possession",
             "team": "opponent"
+          }
+        },
+        {
+          "name": "g",
+          "source": "event",
+          "match": {
+            "team": "us"
           }
         }
       ],
       "conditions": [
-        "p.ended_by == recovery by us",
-        "duration(p) < max_opponent_possession"
+        "l is a controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception) and not a set piece (corner, free kick, goal kick, kick-off, throw-in or penalty)",
+        "the controlled action before l is ours and in the same period",
+        "g = our first controlled action after l in the same period, and g is not a set piece",
+        "g.t - l.t < max_opponent_possession"
       ],
-      "returns": "clip(p.start - 3s, p.end + 3s)"
+      "returns": "one per turnover (us, l.period, l.t): clip(l - 3s, g + 3s)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "Is the 5 s measured from the start of the opponent's possession or from our last touch? The glossary gives the possession length only.",
-      "Wyscout's recovery excludes possessions that start after a foul or the ball going out; StatsBomb possessions don't map one-to-one, so the rule on StatsBomb data needs its own possession boundaries.",
-      "PitchQL has no possession(...) end_reason field yet."
+      "The rule measures the 5 s from the opponent's first controlled action to our next one. The glossary gives only the possession length; is that how Wyscout measures it?",
+      "Wyscout's possessions don't map one-to-one onto controlled actions in StatsBomb events; how much does that change the count?",
+      "PitchQL has no turnover(...) or previous_controlled(...) yet."
     ]
   },
   "evidence": {
@@ -174,7 +182,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage, counted per open-play turnover. StatsBomb's flag (any pressing action within 5 s) marks 2139 turnovers, Wyscout's regain-within-5-s marks 828, and only 476 are both.",
+    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Wyscout wording checked on 2026-12-16, paraphrased, not quoted. Dev (WC 2022 group stage, 48 matches, 5367 open-play turnovers): StatsBomb's flag marks 2137, this reading 828, and 473 are both.",
     "overlaps": [
       {
         "other": "counterpress",
@@ -182,11 +190,11 @@
         "matches": 48,
         "unit": "open-play turnovers",
         "count": 828,
-        "other_count": 2139,
+        "other_count": 2137,
         "pool": 5367,
-        "both": 476,
-        "jaccard": 0.191,
-        "kappa": 0.127,
+        "both": 473,
+        "jaccard": 0.19,
+        "kappa": 0.124,
         "results_file": "results/contested/dev.json"
       }
     ]

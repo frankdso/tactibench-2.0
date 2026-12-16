@@ -4,7 +4,7 @@
   "title": "Overlap: ball played to the overlapper",
   "family": "spatial_run",
   "definition": {
-    "text": "An overlap that only counts if the carrier then passes to the overlapping player ahead of them. A decoy overlap, where the carrier cuts inside, is not this pattern.",
+    "text": "An outside overlap as in run_overlap_outside (the runner goes from at least 2 m behind the carrier to at least 2 m ahead, wider than the carrier when level, while the carrier keeps the ball), after which that carrier passes to the overlapper: the pass is completed, the overlapper receives it ahead of the carrier (greater x), and it is played no more than 4 s after the run started. A decoy overlap, where the ball isn't played to the runner, is not this pattern. Counted once per run.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,17 +18,29 @@
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Player on the ball."
+        "description": "Player who has the ball during the run and makes the pass."
       },
       {
         "name": "overlapper",
         "team": "us",
         "cardinality": "1",
-        "description": "Player who ran round and receives."
+        "description": "Player who runs round the outside and receives ahead of the carrier."
       }
     ],
     "time_window": null,
     "thresholds": [
+      {
+        "name": "start_behind",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      },
+      {
+        "name": "finish_ahead",
+        "comparator": "gte",
+        "value": 2,
+        "unit": "metres"
+      },
       {
         "name": "max_pass_delay",
         "comparator": "lte",
@@ -39,20 +51,20 @@
   },
   "phrasings": [
     {
-      "text": "Overlap and get the ball round the outside.",
+      "text": "Go round the outside of the man on the ball, from at least two metres behind to at least two metres past him, and he plays it to you ahead of him within four seconds of you setting off.",
       "source_register": "coaching"
     },
     {
-      "text": "He finds the overlapping full-back racing down the line.",
+      "text": "He sets off from two metres or more behind the ball-carrier, overlaps him on the outside to finish at least two metres ahead, and inside four seconds of the run starting the same man finds him in front of him.",
       "source_register": "broadcast"
     },
     {
-      "text": "Overlapping runs that are followed by a pass from the carrier to the runner within four seconds.",
+      "text": "Outside overlaps (start at least 2 m behind the carrier, finish at least 2 m ahead, wider when level, carrier keeps the ball) followed by a completed pass from that carrier to the overlapper, received ahead of the carrier, within 4 s of the run starting.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Same run as the outside overlap, but it only counts when the next pass goes to the runner. Frame: we attack left to right.",
+    "caption": "Same run as the outside overlap, but it only counts when the carrier then completes a pass to the runner ahead of him, within 4 s of the run starting. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "carrier",
@@ -121,7 +133,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN run_overlap_advance_ball ON match M FOR team US:\n  o : run_overlap_outside(team = US);\n  p : event(type = Pass, team = US) AFTER o.start WITHIN max_pass_delay\n      WHERE p.from_player = o.carrier AND p.to_player = o.overlapper\nRETURN clip(o.start - 2s, p.t + 3s);",
+    "pitchql": "PATTERN run_overlap_advance_ball ON match M FOR team US:\n  o : run_overlap_outside(team = US, start_behind, finish_ahead);\n  p : event(type = Pass, team = US, outcome = complete) AFTER o.end\n      WHERE p.t - o.start <= max_pass_delay\n      AND p.from_player = o.carrier AND p.to_player = o.overlapper\n      AND p.to.x > x(o.carrier, p.end_t)\nRETURN o, clip(o.start - 2s, p.t + 3s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -138,16 +150,19 @@
           "source": "event",
           "match": {
             "type": "Pass",
-            "team": "us"
+            "team": "us",
+            "outcome": "complete"
           }
         }
       ],
       "conditions": [
-        "p.t - o.start <= max_pass_delay",
+        "o is a run_overlap_outside run with start_behind and finish_ahead as defined there",
+        "p.t >= o.end and p.t - o.start <= max_pass_delay",
         "p.from_player == o.carrier",
-        "p.to_player == o.overlapper"
+        "p.to_player == o.overlapper",
+        "p.to.x > x(o.carrier, p.end_t)"
       ],
-      "returns": "clip(o.start - 2s, p + 3s)"
+      "returns": "one per run o: clip(o.start - 2s, p + 3s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,

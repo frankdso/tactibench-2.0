@@ -4,7 +4,7 @@
   "title": "Long throw into the box",
   "family": "other",
   "definition": {
-    "text": "A throw-in of at least 20 units that lands in the opponent's penalty area.",
+    "text": "A throw-in of at least 20 units (StatsBomb pass length) whose end location is inside the opponent's penalty area (x of 102 or more, y from 18 to 62). Completion is not required and the rule does not check who it was aimed at.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -29,7 +29,7 @@
         "name": "target",
         "team": "us",
         "cardinality": "1+",
-        "description": "Players attacking it in the box."
+        "description": "Teammates the throw is aimed at; the rule does not check who, or whether anyone gets it."
       }
     ],
     "time_window": null,
@@ -44,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "Launch the throw into the box.",
+      "text": "Long throws: at least 20 units, and it has to come down in their box. Whether we win it doesn't matter.",
       "source_register": "coaching"
     },
     {
-      "text": "He's got a long throw, it's like a corner.",
+      "text": "He's launched that throw-in twenty units or more and it comes down in the penalty area, whoever gets to it.",
       "source_register": "broadcast"
     },
     {
@@ -57,7 +57,7 @@
     }
   ],
   "sketch": {
-    "caption": "A throw from near the corner flag launched into the six-yard area. Frame: we attack left to right.",
+    "caption": "A throw from near the corner flag launched into the penalty area. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "thrower",
@@ -135,7 +135,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN long_throw_into_box ON match M FOR team US:\n  t : event(type = Pass, team = US, pass_type = ThrowIn) WHERE t.length >= min_length\n      AND in(t.to, PenaltyArea(OPP))\nRETURN clip(t.t - 1s, t.t + 5s);",
+    "pitchql": "PATTERN long_throw_into_box ON match M FOR team US:\n  t : event(type = Pass, team = US, pass_type = ThrowIn) WHERE t.length >= min_length\n      AND in(t.to, PenaltyArea(OPP))   -- x >= 102, 18 <= y <= 62\nRETURN clip(t.t - 1s, t.t + 5s) ONCE PER t;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -151,9 +151,10 @@
       ],
       "conditions": [
         "t.length >= min_length",
-        "in(t.to, PenaltyArea(opponent))"
+        "in(t.to, PenaltyArea(opponent)), where PenaltyArea is x >= 102 and 18 <= y <= 62",
+        "any outcome"
       ],
-      "returns": "clip(t - 1s, t + 5s)"
+      "returns": "one hit per throw-in t; clip(t - 1s, t + 5s)"
     },
     "status": "executed",
     "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",

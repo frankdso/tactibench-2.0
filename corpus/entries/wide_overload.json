@@ -4,7 +4,7 @@
   "title": "Wide overload in the attacking half",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball in the opponent's half and it is at least 20 m from the middle of the pitch, we have at least two more outfield players than the opponent within 15 m of the ball, for at least 1 second.",
+    "text": "While we have the ball in play on or past the halfway line and the ball is at least 20 m from the middle of the pitch's width, our outfield players within 15 m of the ball outnumber the opponent's outfield players within 15 m of it by at least two, and this holds for at least 1 second. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -18,19 +18,19 @@
         "name": "carrier",
         "team": "us",
         "cardinality": "1",
-        "description": "Our player on the ball out wide."
+        "description": "Our team on the ball out wide; the rule follows the ball and doesn't identify a carrier."
       },
       {
         "name": "support",
         "team": "us",
         "cardinality": ">=2",
-        "description": "Our other players near the ball."
+        "description": "Our outfield players within 15 m of the ball (whoever has it included)."
       },
       {
         "name": "defender",
         "team": "opponent",
-        "cardinality": "1+",
-        "description": "Opponent outfield players near the ball."
+        "cardinality": "0+",
+        "description": "Opponent outfield players within 15 m of the ball; at least two fewer than ours."
       }
     ],
     "time_window": null,
@@ -63,15 +63,15 @@
   },
   "phrasings": [
     {
-      "text": "Get numbers to the ball side: if it's out wide, we want two spare bodies there.",
+      "text": "When we've got it in their half and the ball's twenty metres or more off the middle, get two more of our outfielders than theirs within fifteen metres of it, and keep it like that for at least a second.",
       "source_register": "coaching"
     },
     {
-      "text": "They've flooded that flank, four of them against two defenders.",
+      "text": "They've flooded that flank in the opposition half: with the ball twenty metres or more out from the middle, they've got two more outfield players than the defence within fifteen metres of it, and it's lasted a second or more.",
       "source_register": "broadcast"
     },
     {
-      "text": "Local numerical superiority of two or more players within 15 m of the ball in a wide attacking zone.",
+      "text": "In possession, with the ball on or past halfway and at least 20 m from the middle of the pitch's width, our outfielders within 15 m of the ball outnumber the opponent's by two or more for at least 1 s.",
       "source_register": "analyst"
     }
   ],
@@ -209,7 +209,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN wide_overload ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.in_play AND ball.x >= halfway\n      AND abs(ball.y - middle) >= wide_channel\n      AND count(outfield(US) WHERE dist(p, ball) <= overload_radius)\n        - count(outfield(OPP) WHERE dist(p, ball) <= overload_radius) >= overload_margin\n      LASTING >= min_duration\nRETURN clip(w.start - 3s, w.end + 3s);",
+    "pitchql": "PATTERN wide_overload ON match M FOR team US:\n  w : window(tracking) WHERE possession = US AND ball.in_play AND ball.x >= halfway\n      AND abs(ball.y - middle) >= wide_channel\n      AND count(outfield(US) WHERE dist(p, ball) <= overload_radius)\n        - count(outfield(OPP) WHERE dist(p, ball) <= overload_radius) >= overload_margin\n      LASTING >= min_duration\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -223,12 +223,12 @@
         }
       ],
       "conditions": [
-        "ball in the opponent's half",
+        "ball.x >= halfway",
         "abs(ball.y - middle) >= wide_channel",
-        "ours minus theirs within overload_radius of ball >= overload_margin",
-        "holds for >= min_duration"
+        "count(our outfield players within overload_radius of ball) - count(opponent outfield players within overload_radius of ball) >= overload_margin",
+        "all of the above hold from first to last frame for >= min_duration"
       ],
-      "returns": "clip(w.start - 3s, w.end + 3s)"
+      "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
     "status": "executed",
     "evaluator": "tactibench/tracking_detectors.py (handwritten reference rule on IDSSE tracking, not a PitchQL compiler)",
@@ -243,13 +243,18 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (7 Bundesliga matches, 25 Hz resampled to 5 Hz). Possession and ball in/out of play are IDSSE's own per-frame flags. The rule's hits are checked by two raters on 2-D animations of a seeded sample of hits and near-misses (windows only a looser version of the rule finds); this gives precision and agreement, not recall. The definition and its threshold values are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 12 hits and a looser version of it 65 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
-      "matches": 7,
-      "hits_found": 50,
+      "matches": 3,
+      "hits_found": 12,
+      "review_matches": [
+        "J03WMX",
+        "J03WN1",
+        "J03WR9"
+      ],
       "hits_sampled": 5,
-      "near_misses_sampled": 1,
+      "near_misses_sampled": 2,
       "sample_file": "results/tier_b/sample.json",
       "raters": [],
       "precision": null,

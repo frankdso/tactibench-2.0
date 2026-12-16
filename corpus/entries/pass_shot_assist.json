@@ -5,7 +5,7 @@
   "family": "passing_combination",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A completed pass whose recipient's next action is a shot that doesn't score, in the same possession, with no other player touching the ball in between.",
+    "text": "A completed pass of any type with a recorded recipient where, later in the same possession, the recipient takes a shot that doesn't score before any other player touches the ball. Touches are Pass, Carry, Dribble, Shot, Ball Receipt, Ball Recovery, Interception, Clearance, Miscontrol, Block, Goal Keeper and Shield events. The recipient may take any number of touches first (receiving, carrying, dribbling, even passing), and other event types by anyone, such as pressures, duels or fouls, don't break the link. The pass is what is returned.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -18,13 +18,13 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player making the final pass."
+        "description": "Player making the completed pass."
       },
       {
         "name": "shooter",
         "team": "us",
         "cardinality": "1",
-        "description": "Recipient who shoots."
+        "description": "The pass's recipient, who shoots without scoring."
       }
     ],
     "thresholds": [
@@ -48,15 +48,15 @@
       }
     },
     {
-      "text": "Find the free man in the box and let him get the shot off first time if he can.",
+      "text": "Find a teammate with a completed pass and he's the one who shoots, without scoring, before anyone else touches the ball and before we lose it. He can take as many touches of his own as he needs first.",
       "source_register": "coaching"
     },
     {
-      "text": "Good ball in, he gets a shot away, but it's straight at the keeper.",
+      "text": "He picks out his teammate, who gets a shot away, straight off or after working it himself, before anyone else gets a touch and without them losing the ball, but it doesn't go in.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes directly followed by a non-scoring shot from the receiver, with nobody else touching the ball.",
+      "text": "Completed passes with a recipient whose next non-goal shot comes later in the same possession with no Pass, Carry, Dribble, Shot, Ball Receipt, Ball Recovery, Interception, Clearance, Miscontrol, Block, Goal Keeper or Shield event by any other player in between.",
       "source_register": "analyst"
     }
   ],
@@ -152,7 +152,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN pass_shot_assist ON match M:\n  a : event(type = Pass, team = US, outcome = Complete);\n  s : event(type = Shot, team = US, player = a.recipient, outcome != Goal)\n      WHERE same_possession(a, s)\n      AND   touches_between(a, s, other_than = a.recipient) = 0\nRETURN clip(a.t - 3s, s.t + 2s);",
+    "pitchql": "PATTERN pass_shot_assist ON match M:\n  a : event(type = Pass, team = US, outcome = Complete) WHERE a.recipient IS NOT NULL;\n  s : first(event(type = Shot, player = a.recipient) AFTER a)\n      WHERE s.outcome != Goal\n      AND   same_possession(a, s)\n      AND   count(event(type IN Touches, player != a.recipient) BETWEEN a AND s) = 0\nRETURN event(a);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -162,7 +162,8 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "Complete"
+            "outcome": "Complete",
+            "has_recipient": true
           }
         },
         {
@@ -175,19 +176,39 @@
               "Goal"
             ]
           }
+        },
+        {
+          "name": "t",
+          "source": "event",
+          "match": {
+            "type": [
+              "Pass",
+              "Carry",
+              "Dribble",
+              "Shot",
+              "Ball Receipt*",
+              "Ball Recovery",
+              "Interception",
+              "Clearance",
+              "Miscontrol",
+              "Block",
+              "Goal Keeper",
+              "Shield"
+            ]
+          }
         }
       ],
       "conditions": [
-        "s.player == a.recipient",
+        "s.player == a.recipient and s is the recipient's first shot after a",
         "same_possession(a, s)",
-        "touches_between(a, s, excluding a.recipient) == max_other_touches"
+        "count(t between a and s with t.player != a.recipient) == max_other_touches; the recipient's own touches, passes included, are allowed, and events not in the touch list are ignored"
       ],
-      "returns": "clip(a - 3s, s + 2s)"
+      "returns": "event a (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
     "open_questions": [
-      "Do deflections off an opponent between pass and shot break the link in StatsBomb's labelling?"
+      "Does a deflection off an opponent between pass and shot break the link in StatsBomb's labelling? The rule ignores events outside its touch list, such as Pressure, Duel and Dribbled Past."
     ]
   },
   "evidence": {
@@ -219,7 +240,7 @@
         "results_file": "results/pass_shot_assist.euro2020.json"
       }
     ],
-    "notes": "Rebuild the flag from pass and shot events without reading it, and without the shot's key_pass_id, which links the two directly. Goal assists carry a separate flag (goal_assist) and are excluded here."
+    "notes": "Rebuild the flag from pass and shot events without reading it, and without the shot's key_pass_id, which links the two directly. Goal assists carry a separate flag (goal_assist) and are excluded here. The touch list and the allowance for any number of the recipient's own touches are ours; the cited phrasing is StatsBomb's broader wording and the other phrasings carry the full conditions. F1 is 0.999 on dev, 0.996 on test and 0.996 on Euro 2020."
   },
   "review": {
     "status": "draft",

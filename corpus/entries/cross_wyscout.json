@@ -4,7 +4,7 @@
   "title": "Cross (Wyscout)",
   "family": "passing_combination",
   "definition": {
-    "text": "An open-play ball played from an attacking flank towards a teammate in the area in front of the opponent's goal. The flanks are the outer thirds of a 68 m wide pitch (23 m each side). Corners and free kicks are excluded, and crosses are split into high (above waist height) and low.",
+    "text": "Wyscout's cross is an open-play ball from an attacking flank towards a teammate in the area in front of the opponent's goal, the flanks being the outer 23 m of a 68 m wide pitch, and Wyscout tags crosses as high, low or blocked (paraphrased from the glossary, not quoted). Our reading on StatsBomb events: a pass that isn't a corner, free kick, goal kick, kick-off or throw-in (standing in for open play), starts in the attacking half with the halfway line included (x at least 60 of 120, 52.5 m) within 23 m of either touchline (y at most 27.06 or at least 52.94 of 80), and ends inside StatsBomb's penalty area (x at least 102, y 18-62 in 120 x 80 units). Completion, height, the high/low/blocked split and whether a teammate is there are not checked.",
     "citations": [
       {
         "source_id": "wyscout_glossary",
@@ -23,12 +23,18 @@
       {
         "name": "target",
         "team": "us",
-        "cardinality": "1+",
-        "description": "Teammates in front of goal."
+        "cardinality": "0+",
+        "description": "Teammates in front of goal; the rule doesn't check them."
       }
     ],
     "time_window": null,
     "thresholds": [
+      {
+        "name": "min_start_x",
+        "comparator": "gte",
+        "value": 52.5,
+        "unit": "metres"
+      },
       {
         "name": "flank_width",
         "comparator": "lte",
@@ -39,20 +45,20 @@
   },
   "phrasings": [
     {
-      "text": "From the flank into the box, open play only.",
+      "text": "From their half, halfway line included, out in the 23-metre strip along either touchline, put it into the penalty area in open play: no corners, free kicks, goal kicks, kick-offs or throw-ins. It doesn't have to find anyone.",
       "source_register": "coaching"
     },
     {
-      "text": "He crosses from the left touchline into the area.",
+      "text": "He's in the opposition half, halfway line included, within 23 metres of the touchline on either side, and he plays it into the box, not from a set piece, whether or not a teammate gets on the end of it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play deliveries from the outer 23-metre channels into the area in front of goal.",
+      "text": "Passes that aren't corners, free kicks, goal kicks, kick-offs or throw-ins, starting at x >= 52.5 m within 23 m of either touchline and ending in StatsBomb's penalty area; outcome, height and recipient not checked.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Open play only, from the outer 23 m strip on either side; set-piece deliveries never count. Frame: we attack left to right.",
+    "caption": "From the outer 23 m strip on either side of the attacking half into the penalty area; set pieces never count. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "crosser",
@@ -151,30 +157,30 @@
       },
       {
         "zone_id": "penalty_area",
-        "label": "penalty area",
+        "label": "penalty area (StatsBomb box)",
         "polygon": [
           {
-            "x": 0.843,
-            "y": 0.2
+            "x": 0.85,
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.2
+            "y": 0.225
           },
           {
             "x": 1.0,
-            "y": 0.8
+            "y": 0.775
           },
           {
-            "x": 0.843,
-            "y": 0.8
+            "x": 0.85,
+            "y": 0.775
           }
         ]
       }
     ]
   },
   "query": {
-    "pitchql": "PATTERN cross_wyscout ON match M FOR team US:\n  c : event(type = Pass, team = US, play = open_play)\n      WHERE c.from.x > halfway AND (c.from.y <= flank_width OR c.from.y >= width - flank_width)\n      AND in_front_of_goal(c.to)\nRETURN clip(c.t - 3s, c.t + 4s);",
+    "pitchql": "PATTERN cross_wyscout ON match M FOR team US:\n  c : event(type = Pass, team = US, pass_type NOT IN [Corner, FreeKick, GoalKick, KickOff, ThrowIn])\n      WHERE c.from.x >= 52.5m\n      AND (c.from.y <= 23m OR c.from.y >= 68m - 23m)\n      AND in(c.to, PenaltyArea(OPP))\nRETURN event(c);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -184,22 +190,30 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "play": "open_play"
+            "pass_type_not": [
+              "Corner",
+              "Free Kick",
+              "Goal Kick",
+              "Kick Off",
+              "Throw-in"
+            ]
           }
         }
       ],
       "conditions": [
-        "c.from.x > halfway",
-        "c.from.y <= flank_width or c.from.y >= width - flank_width",
-        "in_front_of_goal(c.to)"
+        "c.pass_type not in [Corner, Free Kick, Goal Kick, Kick Off, Throw-in] (stands in for open play); outcome, height and recipient are not checked",
+        "c.from.x >= min_start_x (the attacking half, halfway line included)",
+        "c.from.y <= flank_width or c.from.y >= 68 - flank_width",
+        "c.to in StatsBomb's penalty area (x >= 102, 18 <= y <= 62 in 120 x 80 units)"
       ],
-      "returns": "clip(c - 3s, c + 4s)"
+      "returns": "event c (the pass)"
     },
     "status": "executed",
     "evaluator": "tactibench/contested.py (handwritten reading of the provider definition on StatsBomb events, not a PitchQL compiler)",
     "open_questions": [
-      "The glossary doesn't say where the flank starts lengthways; we assume the attacking half.",
-      "'The area in front of the opponent's goal' isn't bounded; the penalty area is our assumption."
+      "The glossary doesn't say where the flank starts lengthways; we assume the attacking half, halfway line included.",
+      "'The area in front of the opponent's goal' isn't bounded; the penalty area is our assumption.",
+      "Wyscout's 'towards a teammate' isn't checked; should the reading require a completed pass or a teammate near the end point?"
     ]
   },
   "evidence": {
@@ -212,7 +226,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with cross_sb, cross_opta, cross_event_based and cross_tracking_based. Wyscout's flank strip is wider than the area outside the penalty-box width (13.8 m each side), and it excludes set pieces, where StatsBomb flags crosses from corners too. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft. Run on the WC 2022 group stage with the attacking half as the start of the flank and the penalty area as 'in front of goal', both our assumptions.",
+    "notes": "Contested with cross_sb, cross_opta, cross_event_based and cross_tracking_based. Wyscout's flank strip is wider than the area outside the penalty-box width (13.8 m each side). Where the flank starts, the penalty area as 'in front of goal' and the set-piece exclusion as 'open play' are our assumptions. On dev (48 WC 2022 group matches) it finds 1,911 passes, 675 of them completed; 932 of StatsBomb's 1,109 crosses are among them, and so are all 975 cross_event_based hits, since that reading's zone lies inside this one. The glossary wording is paraphrased; re-read the source before the entry leaves draft.",
     "overlaps": [
       {
         "other": "cross_sb",
@@ -233,11 +247,11 @@
         "matches": 48,
         "unit": "passes",
         "count": 1911,
-        "other_count": 1492,
+        "other_count": 975,
         "pool": 49968,
         "both": 975,
-        "jaccard": 0.402,
-        "kappa": 0.558,
+        "jaccard": 0.51,
+        "kappa": 0.667,
         "results_file": "results/contested/dev.json"
       }
     ]
@@ -248,9 +262,9 @@
     "notes": null
   },
   "conflicts_with": [
+    "cross_event_based",
     "cross_opta",
     "cross_sb",
-    "cross_event_based",
     "cross_tracking_based"
   ],
   "related": []

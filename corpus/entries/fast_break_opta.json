@@ -4,7 +4,7 @@
   "title": "Fast break (Opta)",
   "family": "transition",
   "definition": {
-    "text": "A shot from a quick switch from defence to attack after we win the ball in our own half. Opta attaches it to the attempt, not the possession: a fast break that ends without a shot is not counted.",
+    "text": "A shot (attempt) of ours created after we quickly turn defence into attack, having won the ball in our own half (x < 60). Opta's fast break is a pattern-of-play label on attempts, not on possessions: a quick break that ends without a shot is not counted. Opta gives no time or pass limit for 'quickly', so that condition is still undefined here. Counted once per shot.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -39,20 +39,20 @@
   },
   "phrasings": [
     {
-      "text": "Win it in our half and finish the break with a shot.",
+      "text": "Win it in our own half, break quickly, and get a shot away.",
       "source_register": "coaching"
     },
     {
-      "text": "A lightning break ends with a shot on goal.",
+      "text": "Won in their own half, a lightning break, and it ends with an attempt at goal.",
       "source_register": "broadcast"
     },
     {
-      "text": "Attempts that follow a regain in the team's own half and a rapid transition.",
+      "text": "Attempts that follow a regain in the team's own half and a rapid transition from defence to attack.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Regain in our half, quick move, and the label goes on the shot; no shot, no fast break. Frame: we attack left to right.",
+    "caption": "Regain in our half, a long pass, the receiver carries on and shoots; the label goes on the shot, so no shot, no fast break. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "regainer",
@@ -69,8 +69,8 @@
         "marker_id": "shooter",
         "team": "us",
         "at": {
-          "x": 0.86,
-          "y": 0.45
+          "x": 0.72,
+          "y": 0.4
         },
         "participant": "shooter",
         "number": 9,
@@ -107,12 +107,12 @@
         "arrow_id": "run",
         "kind": "movement",
         "from": {
-          "x": 0.86,
-          "y": 0.45
+          "x": 0.72,
+          "y": 0.4
         },
         "to": {
-          "x": 0.88,
-          "y": 0.47
+          "x": 0.87,
+          "y": 0.46
         },
         "marker_id": "shooter",
         "order": 2
@@ -121,8 +121,8 @@
         "arrow_id": "shot",
         "kind": "pass",
         "from": {
-          "x": 0.88,
-          "y": 0.47
+          "x": 0.87,
+          "y": 0.46
         },
         "to": {
           "x": 1.0,
@@ -158,7 +158,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN fast_break_opta ON match M FOR team US:\n  r : regain(team = US) WHERE r.x < own_half_x;\n  s : event(type = Shot, team = US) AFTER r WHERE same_possession(r, s) AND quick(r, s)\nRETURN clip(r.t - 2s, s.t + 2s);",
+    "pitchql": "PATTERN fast_break_opta ON match M FOR team US:\n  r : regain(team = US) WHERE r.x < own_half_x;\n  s : event(type = Shot, team = US) AFTER r WHERE same_possession(r, s) AND quick(r, s)\nRETURN s, clip(r.t - 2s, s.t + 2s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -184,7 +184,7 @@
         "same_possession(r, s)",
         "quick(r, s)"
       ],
-      "returns": "clip(r - 2s, s + 2s)"
+      "returns": "one per shot s: clip(r - 2s, s + 2s)"
     },
     "status": "unresolved_syntax",
     "evaluator": null,
@@ -202,7 +202,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with counterattack_sb, counterattack_fifa and counterattack_wyscout. This is the only one of the four that needs a shot, so it is a subset by construction, and the only one that requires the regain in our own half. Opta gives no time limit for 'quick'. Paraphrased from the source; no wording is quoted. Re-read the source before the entry leaves draft."
+    "notes": "Contested with counterattack_sb, counterattack_fifa and counterattack_wyscout. Opta labels attempts and the others label possessions, so comparing them needs each shot mapped to its possession; it is not a subset of the others by construction. It is the only one of the four that requires the regain in our own half. The Analyst's wording (an attempt created after a team quickly turns defence into attack, winning the ball in its own half) was checked on 2026-12-16; paraphrased, not quoted."
   },
   "review": {
     "status": "draft",
