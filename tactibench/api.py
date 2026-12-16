@@ -6,10 +6,12 @@ python -m tactibench serve            -> http://localhost:8000/api
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .corpus import CORPUS, ROOT
-
+# Only the standard library here, so the same code runs as a Vercel function with nothing to install.
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = ROOT / "corpus"
 RESULTS = ROOT / "results"
 
 
@@ -106,9 +108,7 @@ def source(sid):
 
 
 def coverage(query):
-    from .coverage import JSON_FILE
-
-    matrix = read(JSON_FILE)
+    matrix = read(RESULTS / "coverage.json")
     rows = matrix["rows"]
     for key in ("tier", "family", "availability", "query_status", "evaluator", "conflict_group"):
         if key in query:

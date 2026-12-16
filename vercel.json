@@ -1,0 +1,9 @@
+{
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api/index" }],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{tactibench,corpus,results}/**",
+      "excludeFiles": "{node_modules,src,public,dist,tests,scripts,schema,release,data}/**"
+    }
+  }
+}
