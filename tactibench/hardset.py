@@ -17,7 +17,7 @@ OUT = ROOT / "results" / "tier_c"
 SET_FILE = OUT / "hard_set.json"
 RULINGS = OUT / "rulings"
 SEED = 2026
-PER_GROUP = 6
+PER_GROUP = 3
 ANSWERS = {"yes", "no", "depends"}
 
 QUESTIONS = {

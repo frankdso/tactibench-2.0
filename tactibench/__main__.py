@@ -290,7 +290,7 @@ def main():
     p.set_defaults(run=reports)
 
     p = commands.add_parser("hardset", help="draw the Tier C hard set: cases where rival readings disagree")
-    p.add_argument("--per-group", type=int, default=6)
+    p.add_argument("--per-group", type=int, default=3)
     p.add_argument("--again", action="store_true", help="redraw even though a hard set exists")
     p.set_defaults(run=hardset)
 

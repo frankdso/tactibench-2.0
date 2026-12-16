@@ -43,7 +43,7 @@
         ],
         [
           "Hard set",
-          "48 cases, 0 ruled on by 0 reviewers"
+          "24 cases, 0 ruled on by 0 reviewers"
         ]
       ]
     },
@@ -621,7 +621,7 @@
       "id": "hard_set",
       "title": "Tier C hard set",
       "paragraphs": [
-        "48 cases where rival readings disagree, drawn with seed 2026. 0 have at least one ruling."
+        "24 cases where rival readings disagree, drawn with seed 2026. 0 have at least one ruling."
       ],
       "table": {
         "columns": [
@@ -634,56 +634,56 @@
         "rows": [
           [
             "progressive pass",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "cross",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "cutback",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "through ball",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "high regain",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "recovery",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "counterattack",
-            6,
+            3,
             0,
             0,
             "–"
           ],
           [
             "counterpress",
-            6,
+            3,
             0,
             0,
             "–"
