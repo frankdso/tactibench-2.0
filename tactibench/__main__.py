@@ -58,6 +58,10 @@ def sample(args):
     from .tracking_detectors import RULES
     from .verify import OUT, build, record_sample
 
+    if args.refresh:
+        from .verify import refresh
+        print("definitions re-embedded; sample is now", refresh())
+        return 0
     if (OUT / "sample.json").exists() and not args.again:
         print("results/tier_b/sample.json already exists; the sample is drawn once. Use --again to redraw.")
         return 1
@@ -139,6 +143,7 @@ def main():
     p.add_argument("--hits", type=int, default=5, help="hits per pattern")
     p.add_argument("--near", type=int, default=2, help="near-misses per pattern")
     p.add_argument("--again", action="store_true", help="redraw even though a sample exists")
+    p.add_argument("--refresh", action="store_true", help="re-embed current definitions without redrawing")
     p.set_defaults(run=sample)
 
     p = commands.add_parser("agreement", help="score the Tier B labels in results/tier_b/labels/")

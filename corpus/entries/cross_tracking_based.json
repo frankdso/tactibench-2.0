@@ -19,6 +19,11 @@
         "source_id": "bischofberger_2024",
         "locator": "Context only: why event collections disagree; not a source for these thresholds",
         "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -172,7 +177,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Our authored reading, contested with cross_event_based and the provider crosses. Both this and cross_event_based ignore ball height; they differ in where the delivery may start and in using the ball's path and a 15 m lateral move here, the event's end point there. No provider flag applies. The 15 m threshold is an authored choice, not sourced. IDSSE ships no video, so verification would use 2-D top-view animations."
+    "notes": "Our authored reading, contested with cross_event_based and the provider crosses. Both this and cross_event_based ignore ball height; they differ in where the delivery may start and in using the ball's path and a 15 m lateral move here, the event's end point there. No provider flag applies. The 15 m threshold is an authored choice, not sourced. IDSSE ships no video, so verification would use 2-D top-view animations. How a delivery is segmented (which frames start and end it) is not defined yet."
   },
   "review": {
     "status": "draft",

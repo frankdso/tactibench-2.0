@@ -10,6 +10,11 @@
         "source_id": "tactibench_operational",
         "locator": "function false_nine_drop",
         "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -45,11 +50,11 @@
   },
   "phrasings": [
     {
-      "text": "Whoever's furthest forward, beyond seventy metres: drop at least ten metres inside four seconds and finish at seventy or deeper, while we keep the ball.",
+      "text": "Whoever's furthest forward, if you're more than seventy metres from our goal line: drop at least ten metres inside four seconds and finish at seventy or deeper, while we keep the ball.",
       "source_register": "coaching"
     },
     {
-      "text": "Their furthest man forward has come from beyond seventy metres out to back behind it, ten metres deeper, all inside four seconds with his side keeping the ball.",
+      "text": "Their furthest man forward was more than seventy metres from his own goal line, and inside four seconds he's dropped at least ten metres, to seventy metres or less, with his side keeping the ball.",
       "source_register": "broadcast"
     },
     {
@@ -58,7 +63,7 @@
     }
   ],
   "sketch": {
-    "caption": "Our most advanced outfielder drops from beyond 70 m to behind it, more than 10 m deeper. Frame: we attack left to right.",
+    "caption": "Our most advanced outfielder drops from beyond 70 m to 70 m or deeper, at least 10 m back. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "nine",
@@ -179,7 +184,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 41 hits and a looser version of it 29 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a drop by whoever is furthest forward. It can't see what makes it a false nine: that the player is the centre-forward, that a centre-back is pulled out or left with no one to mark, or that the player then links play. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 41 hits and a looser version of it 29 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a drop by whoever is furthest forward. It can't see what makes it a false nine: that the player is the centre-forward, that a centre-back is pulled out or left with no one to mark, or that the player then links play. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

@@ -5,6 +5,8 @@ its own goal is at x = 0, pitch is 105 x 68 metres, 5 frames a second.
 A rule returns windows as (first_frame, last_frame) index pairs.
 """
 
+import math
+
 import numpy as np
 
 from .tracking import HZ, LENGTH, WIDTH
@@ -14,14 +16,15 @@ HALFWAY = LENGTH / 2
 
 
 def frames(seconds):
-    return int(round(seconds * HZ))
+    """How many frames fit inside `seconds` (rounded down), so "within N s" never looks past N s."""
+    return int(seconds * HZ + 1e-9)
 
 
 def runs(mask, period, min_seconds=0):
     """Stretches where mask is true, never crossing a period change, lasting at least min_seconds
     from the first frame's time to the last frame's time."""
     out, start = [], None
-    need = frames(min_seconds) + 1
+    need = math.ceil(min_seconds * HZ - 1e-9) + 1
     for i, on in enumerate(mask):
         if on and start is not None and period[i] != period[start]:
             if i - start >= need:
@@ -104,7 +107,11 @@ def counterpress_swarm(v, swarm_window=3, swarm_radius=10, swarm_players=3):
         end = min(i + frames(swarm_window), len(count) - 1)
         while v.period[end] != v.period[i]:
             end -= 1
-        if count[i:end + 1].max() >= swarm_players:
+        # stop at the first frame the opponent no longer has it, so a later, separate loss can't count
+        kept = np.flatnonzero(v.holder[i:end + 1] != -1)
+        if kept.size:
+            end = i + kept[0] - 1
+        if end >= i and count[i:end + 1].max() >= swarm_players:
             found.append((i, end))
     return merge(found, v)
 
@@ -193,7 +200,7 @@ def run_in_behind(v, run_time=2, beyond_margin=2, min_speed=6):
             continue
         for j in range(i + 1, i + lag + 1):
             beyond = xs[j] >= line[j] + beyond_margin
-            if np.any(onside_then & beyond & np.any(fast[i:j + 1], axis=0)):
+            if np.any(onside_then & beyond & np.any(fast[i + 1:j + 1], axis=0)):
                 found.append((i, j))
                 break
     return merge(found, v)
@@ -223,7 +230,7 @@ def round_the_carrier(v, carrier_wide, overlap_time, min_speed, overlap_margin, 
                 beside = (runner_out < ball_out - 1) & (runner_out > 0)
             else:
                 beside = runner_out > ball_out + 1
-            if np.any(started_behind & ahead & beside & np.any(fast[i:j + 1], axis=0)):
+            if np.any(started_behind & ahead & beside & np.any(fast[i + 1:j + 1], axis=0)):
                 found.append((i, j))
                 break
     return merge(found, v)
@@ -254,7 +261,7 @@ def check_to_ball(v, front_players=3, drop_distance=5, drop_time=2, min_speed=3,
             if np.all(np.isnan(later)):
                 continue
             j = i + 1 + int(np.nanargmin(later))
-            if xs[i, k] - xs[j, k] >= drop_distance and fast[i:j + 1, k].any():
+            if xs[i, k] - xs[j, k] >= drop_distance and fast[i + 1:j + 1, k].any():
                 found.append((i, j))
                 break
     return merge(found, v)
@@ -291,11 +298,14 @@ def diagonal_run(v, start_wide=15, run_time=3, min_forward=5, min_inward=8, min_
         wide = np.abs(out_then) >= start_wide
         if not wide.any():
             continue
+        side = np.sign(out_then)
         for j in range(i + 1, i + lag + 1):
-            out_now = (ys[j] - MIDDLE) * np.sign(out_then)
-            inward = (np.abs(out_then) - out_now >= min_inward) & (out_now >= 0)
+            out_now = (ys[j] - MIDDLE) * side
+            # never on the far side of the middle at any frame of the run so far
+            stayed = np.all((ys[i:j + 1] - MIDDLE) * side >= 0, axis=0)
+            inward = (np.abs(out_then) - out_now >= min_inward) & stayed
             forward = xs[j] - xs[i] >= min_forward
-            if np.any(wide & inward & forward & np.any(fast[i:j + 1], axis=0)):
+            if np.any(wide & inward & forward & np.any(fast[i + 1:j + 1], axis=0)):
                 found.append((i, j))
                 break
     return merge(found, v)

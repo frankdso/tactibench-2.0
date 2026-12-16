@@ -6,18 +6,18 @@
       "unit": "passes",
       "pool": 49968,
       "counts": {
-        "progressive_pass_opta": 3034,
+        "progressive_pass_opta": 2783,
         "progressive_pass_wyscout": 8060
       },
       "pairs": [
         {
           "first": "progressive_pass_opta",
           "second": "progressive_pass_wyscout",
-          "both": 2467,
-          "jaccard": 0.286,
-          "kappa": 0.391,
-          "share_of_first": 0.813,
-          "share_of_second": 0.306
+          "both": 2244,
+          "jaccard": 0.261,
+          "kappa": 0.361,
+          "share_of_first": 0.806,
+          "share_of_second": 0.278
         }
       ]
     },
@@ -79,7 +79,7 @@
       ]
     },
     "through_ball": {
-      "unit": "passes with a 360 frame showing 8+ outfield defenders",
+      "unit": "passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders",
       "pool": 22694,
       "counts": {
         "through_ball": 123,
@@ -167,7 +167,7 @@
           "second": "ball_recovery_wyscout",
           "both": 1309,
           "jaccard": 0.432,
-          "kappa": null,
+          "kappa": 0.0,
           "share_of_first": 1.0,
           "share_of_second": 0.432
         }
@@ -178,17 +178,17 @@
       "pool": 8091,
       "counts": {
         "counterattack_sb": 141,
-        "counterattack_fifa": 693
+        "counterattack_fifa": 545
       },
       "pairs": [
         {
           "first": "counterattack_sb",
           "second": "counterattack_fifa",
-          "both": 72,
-          "jaccard": 0.094,
-          "kappa": 0.148,
-          "share_of_first": 0.511,
-          "share_of_second": 0.104
+          "both": 66,
+          "jaccard": 0.106,
+          "kappa": 0.169,
+          "share_of_first": 0.468,
+          "share_of_second": 0.121
         }
       ]
     },
@@ -212,5 +212,5 @@
       ]
     }
   },
-  "run_at": "2026-12-16T16:07:49+00:00"
+  "run_at": "2026-12-16T16:46:16+00:00"
 }

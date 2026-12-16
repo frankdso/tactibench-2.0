@@ -44,15 +44,15 @@
   },
   "phrasings": [
     {
-      "text": "Lose it in open play, then have it back under control inside five seconds of them getting it.",
+      "text": "Lose it in open play, then win it back with a controlled action that isn't a set piece, in the same period and less than five seconds after they first had it under control.",
       "source_register": "coaching"
     },
     {
-      "text": "They give it away in open play and have it back under control less than five seconds after the opposition took it.",
+      "text": "They give it away in open play and, in the same period and not from a set piece, have it back under control less than five seconds after the opposition took it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play turnovers that we reverse with a controlled action, not a set piece, less than five seconds after the opponent's first controlled action.",
+      "text": "Open-play turnovers where our next controlled action in the same period is not a set piece and comes less than five seconds after the opponent's first controlled action.",
       "source_register": "analyst"
     }
   ],
@@ -182,7 +182,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Wyscout wording checked on 2026-12-16, paraphrased, not quoted. Dev (WC 2022 group stage, 48 matches, 5367 open-play turnovers): StatsBomb's flag marks 2137, this reading 828, and 473 are both.",
+    "notes": "Contested with the StatsBomb counterpress flag and the tracking swarm rule. All three share a short window after losing the ball but count different things: Wyscout counts regains, StatsBomb counts pressing actions, our swarm rule counts players near the ball. Wyscout wording checked on 2026-12-16, paraphrased, not quoted. How well this control-event timing matches Wyscout's own possession durations is untested. Dev (WC 2022 group stage, 48 matches, 5,367 open-play turnovers): StatsBomb's flag marks 2137, this reading 828, and 473 are both.",
     "overlaps": [
       {
         "other": "counterpress",

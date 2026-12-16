@@ -4,7 +4,7 @@
   "title": "Into the box within 10 seconds of a regain",
   "family": "transition",
   "definition": {
-    "text": "We win the ball from the opponent in open play and, within 10 seconds of our first controlled action and in the same possession, the ball is in the opponent's penalty area (x of 102 or more, y from 18 to 62): one of our on-ball events takes place there, or a completed pass or a carry of ours ends there. A regain is a new StatsBomb possession of ours that follows an opponent possession in the same period. It is timed from our first controlled action in it (completed pass, carry, shot, completed dribble, successful ball receipt, successful ball recovery or won interception), and none of our events up to and including that action may be a restart. The first action itself counts. One hit per possession.",
+    "text": "We win the ball from the opponent in open play and, in the same possession, the ball gets into the opponent's penalty area (x of 102 or more, y from 18 to 62) within 10 seconds of our first controlled action: one of our on-ball events, whatever its outcome, is located there and starts within those 10 seconds, or a completed pass or a carry of ours ends there and arrives within them (arrival is its start time plus StatsBomb's duration). A regain is a new StatsBomb possession of ours that follows an opponent possession in the same period. It is timed from our first controlled action in it (completed pass, carry, shot, completed dribble, successful ball receipt, successful ball recovery or won interception), and none of our events up to and including that action may be a restart. The first action itself counts. One hit per possession.",
     "citations": [
       {
         "source_id": "tactibench_operational",
@@ -39,15 +39,15 @@
   },
   "phrasings": [
     {
-      "text": "Win it back in open play and, in the same move, have the ball in their box within ten seconds of first controlling it: a touch in there, or a completed pass or a carry that ends in there.",
+      "text": "Win it back in open play and, in the same possession, get the ball into their box within ten seconds of first controlling it: any on-ball action of ours in there, whatever its outcome, or a completed pass or a carry that ends in there and gets there within the ten seconds.",
       "source_register": "coaching"
     },
     {
-      "text": "They win it back and within ten seconds of taking control, without losing it, they're in the penalty area, either on the ball in there or with a completed pass or a run with the ball that ends inside.",
+      "text": "They win it back and, in the same possession, within ten seconds of taking control they're into the penalty area: an on-ball action in there, successful or not, or a completed pass or a run with the ball that ends inside and gets there within the ten seconds.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play regains where, within 10 s of the first controlled action and in the same possession, one of the team's on-ball events is in the penalty area or a completed pass or carry ends there; one per possession.",
+      "text": "Open-play regains where, in the same possession, within 10 s of the first controlled action one of the team's on-ball events (any outcome) starts in the penalty area, or a completed pass or carry ends there and arrives within the 10 s (start plus duration); one per possession.",
       "source_register": "analyst"
     }
   ],
@@ -144,7 +144,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN regain_box_entry ON match M FOR team US:\n  r : regain(team = US, play = open_play);   -- first controlled action of a possession after an OPP possession, same period\n  e : event(on_ball, team = US) WHERE same_possession(r, e) AND 0 <= e.t - r.t <= max_time\n      AND (in(e.at, PenaltyArea(OPP))\n           OR (e.type = Pass AND e.outcome = complete AND in(e.to, PenaltyArea(OPP)))\n           OR (e.type = Carry AND in(e.to, PenaltyArea(OPP))))\nRETURN clip(r.t - 2s, e.t + 3s) ONCE PER possession;",
+    "pitchql": "PATTERN regain_box_entry ON match M FOR team US:\n  r : regain(team = US, play = open_play);   -- first controlled action of a possession after an OPP possession, same period\n  e : event(on_ball, team = US) WHERE same_possession(r, e) AND 0 <= e.t - r.t <= max_time\n      AND (in(e.at, PenaltyArea(OPP))\n           OR (e.type = Pass AND e.outcome = complete AND in(e.to, PenaltyArea(OPP)) AND e.t + e.duration - r.t <= max_time)\n           OR (e.type = Carry AND in(e.to, PenaltyArea(OPP)) AND e.t + e.duration - r.t <= max_time))\nRETURN clip(r.t - 2s, e.t + 3s) ONCE PER possession;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -169,7 +169,7 @@
       "conditions": [
         "same_possession(r, e)",
         "e is r or comes after it, and e.t - r.t <= max_time, same period",
-        "e.at in PenaltyArea(opponent), or e is a completed pass or a carry with e.to in PenaltyArea(opponent); PenaltyArea is x >= 102 and 18 <= y <= 62"
+        "e.at in PenaltyArea(opponent) (any outcome), or e is a completed pass or a carry with e.to in PenaltyArea(opponent) and e.t + e.duration - r.t <= max_time; PenaltyArea is x >= 102 and 18 <= y <= 62"
       ],
       "returns": "one hit per possession; clip(r - 2s, e + 3s)"
     },
@@ -186,11 +186,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. On-ball events are pass, carry, dribble, shot, ball receipt, ball recovery, interception, clearance, keeper action, duel, 50/50, miscontrol, dispossessed and shield, whatever their outcome. So a failed ball receipt in the box counts: on dev, 33 of the 194 hits first reach the box that way, after an incomplete pass.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. On-ball events are pass, carry, dribble, shot, ball receipt, ball recovery, interception, clearance, keeper action, duel, 50/50, miscontrol, dispossessed and shield, whatever their outcome. So a failed ball receipt in the box counts: on dev, 33 of the 151 hits first reach the box that way, after an incomplete pass. Start time plus StatsBomb's duration only approximates when a pass or carry gets to its end, and a carry that enters the box early but ends late is not counted.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 194,
+      "count": 151,
       "unit": "possession",
       "results_file": "results/events/dev.json"
     }

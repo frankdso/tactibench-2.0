@@ -39,11 +39,11 @@
   },
   "phrasings": [
     {
-      "text": "When we win it back in open play, get a shot off in the same move within ten seconds of first having it under control.",
+      "text": "When we win it back in open play, get a shot off in the same possession within ten seconds of first having it under control.",
       "source_register": "coaching"
     },
     {
-      "text": "They win it back, and within ten seconds of taking control, without losing the ball, there's a shot.",
+      "text": "They win it back, and within ten seconds of taking control, in the same possession, there's a shot.",
       "source_register": "broadcast"
     },
     {

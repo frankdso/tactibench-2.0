@@ -14,6 +14,11 @@
         "source_id": "tactibench_operational",
         "locator": "function left_press_trap",
         "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -78,15 +83,15 @@
   },
   "phrasings": [
     {
-      "text": "The opponent has the ball within 35 m of its own goal line in the third of the width on our left; before the ball goes dead and within eight seconds we regain it in their half, one of our outfielders having been within 3 m of the ball beforehand and at least three of our outfielders being ahead of the ball at the regain.",
+      "text": "The opponent has the ball within 35 m of its own goal line in the third of the width on our left; before the ball goes dead and within eight seconds we regain it with the ball on or past halfway, one of our outfielders having been within 3 m of the ball at some point before the regain and at least three of our outfielders being ahead of the ball at the regain.",
       "source_register": "academic"
     },
     {
-      "text": "When they play out inside their own 35 metres on our left side, get one of us within three metres of the ball and win it back inside eight seconds, before it goes dead, in their half with three of us already beyond the ball.",
+      "text": "When they've got it inside their own 35 metres on our left side, get one of our outfielders within three metres of the ball and win it back inside eight seconds, before it goes dead, on or past halfway with at least three of us already beyond the ball.",
       "source_register": "coaching"
     },
     {
-      "text": "They've tried to play out from inside their own 35 metres down that left side, someone's closed to within three metres of the ball, and inside eight seconds, without a stoppage, it's won back in their half with three shirts ahead of the ball.",
+      "text": "They've had it inside their own 35 metres down our left, one of the pressing side's outfielders has closed to within three metres of the ball, and inside eight seconds, without a stoppage, it's won back on or past halfway with at least three outfielders ahead of the ball.",
       "source_register": "broadcast"
     }
   ],
@@ -350,7 +355,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 64 hits and a looser version of it 5 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The idea comes from the lab programme's worked example (Section 5), which also has the press force a back-pass; this rule doesn't check for one. The 35 m, 3 m and left-third boundary are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 64 hits and a looser version of it 5 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The idea comes from the lab programme's worked example (Section 5), which also has the press force a back-pass; this rule doesn't check for one. The 35 m, 3 m and left-third boundary are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

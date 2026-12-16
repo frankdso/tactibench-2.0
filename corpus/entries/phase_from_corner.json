@@ -41,7 +41,7 @@
       }
     },
     {
-      "text": "If the first pass or shot we make in a possession is a corner, played in or hit straight at goal, the whole possession is a corner phase until the ball changes hands.",
+      "text": "If the first pass or shot we make in a possession is a corner, played in or hit straight at goal, the whole of that possession, as the data splits possessions, counts as coming from the corner.",
       "source_register": "coaching"
     },
     {

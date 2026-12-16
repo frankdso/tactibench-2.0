@@ -10,6 +10,11 @@
         "source_id": "tactibench_operational",
         "locator": "entry run_overlap_advance_ball (operational choice, no external threshold)",
         "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",

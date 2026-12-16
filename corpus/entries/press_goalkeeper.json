@@ -4,7 +4,7 @@
   "title": "Pressing the goalkeeper",
   "family": "pressing",
   "definition": {
-    "text": "The opponent's goalkeeper (StatsBomb position Goalkeeper) completes a ball receipt, and within 2 seconds, before the keeper passes, clears, shoots or is dispossessed, one of our players makes a StatsBomb Pressure event on the keeper (linked to one of the keeper's events) within 10 units of where the keeper received the ball. Counted once per opponent possession. Open play is not checked.",
+    "text": "The opponent's goalkeeper (StatsBomb position Goalkeeper) completes a ball receipt in a possession StatsBomb gives to the keeper's team, and within 2 seconds, in the same period, before the keeper passes, clears, shoots, miscontrols or is dispossessed, one of our players makes a StatsBomb Pressure event on the keeper (linked to one of the keeper's events, looked up among all the match's events) within 10 units of where the keeper received the ball. Counted once per opponent possession. Open play is not checked.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -50,20 +50,20 @@
   },
   "phrasings": [
     {
-      "text": "When their keeper takes a pass, get a press on him within two seconds, from within 10 units of where he took it, before he has moved it on or lost it. Once per possession is enough to count.",
+      "text": "When their keeper takes a pass while they're in possession, get a press on him within two seconds, from within 10 units of where he took it, before he's passed, cleared, shot, miscontrolled or been dispossessed. Once per possession is enough to count.",
       "source_register": "coaching"
     },
     {
-      "text": "The keeper takes the pass and he's closed down inside two seconds, from within ten units, before he can get rid of it or lose it: another possession where they've pressed the goalkeeper.",
+      "text": "The keeper takes the pass with his side in possession and he's closed down inside two seconds, from within ten units of where he took it, before he's passed, cleared, shot, miscontrolled or been dispossessed: another possession where they've pressed the goalkeeper.",
       "source_register": "broadcast"
     },
     {
-      "text": "Opponent possessions in which the keeper completes a ball receipt and, within 2 s and before he passes, clears, shoots or is dispossessed, gets a Pressure linked to him within 10 units of the receipt.",
+      "text": "Opponent possessions in which the keeper completes a ball receipt and, within 2 s and before he passes, clears, shoots, miscontrols or is dispossessed, gets a Pressure linked to him within 10 units of the receipt.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The keeper gets it at their feet and our striker goes straight at them. Frame: we attack left to right.",
+    "caption": "The keeper gets it at their feet and one of ours goes straight at them. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "keeper",
@@ -129,7 +129,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN press_goalkeeper ON match M FOR team US:\n  k : event(type = BallReceipt, team = OPP, position = Goalkeeper, outcome = complete);\n  x : first event(player = k.player, type IN (Pass, Clearance, Shot, Dispossessed)) AFTER k;\n  r : event(type = Pressure, team = US) AFTER k WITHIN max_delay\n      WHERE r.on = k.player AND r BEFORE x AND dist(r.at, mirror(k.at)) <= pressure_radius\nRETURN clip(k.t - 3s, r.t + 3s) ONCE PER possession;",
+    "pitchql": "PATTERN press_goalkeeper ON match M FOR team US:\n  k : event(type = BallReceipt, team = OPP, position = Goalkeeper, outcome = complete) WHERE k.possession_team = OPP;\n  x : first event(player = k.player, type IN (Pass, Clearance, Shot, Dispossessed, Miscontrol)) AFTER k;\n  r : event(type = Pressure, team = US) AFTER k WITHIN max_delay\n      WHERE r.on = k.player AND r BEFORE x AND dist(r.at, mirror(k.at)) <= pressure_radius\nRETURN clip(k.t - 3s, r.t + 3s) ONCE PER possession;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -153,9 +153,10 @@
         }
       ],
       "conditions": [
+        "k.possession_team is the keeper's team (the opponent)",
         "r comes after k and r.t - k.t <= max_delay, same period",
         "r is linked (related_events) to an event of k.player",
-        "no Pass, Clearance, Shot or Dispossessed by k.player between k and r",
+        "no Pass, Clearance, Shot, Dispossessed or Miscontrol by k.player between k and r",
         "dist(r, mirror(k)) <= pressure_radius"
       ],
       "returns": "one hit per opponent possession; clip(k - 3s, r + 3s)"
@@ -173,11 +174,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Only ball receipts (passes to the keeper) start a check; keeper carries, catches and collections do not. The receipt is not required to be in open play.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Only ball receipts (passes to the keeper) start a check; keeper carries, catches and collections do not. The receipt is not required to be in open play. The Pressure is linked to one of the keeper's events, which need not be the receipt itself.",
     "hits": {
       "split": "dev",
       "matches": 48,
-      "count": 165,
+      "count": 158,
       "unit": "possession",
       "results_file": "results/events/dev.json"
     }

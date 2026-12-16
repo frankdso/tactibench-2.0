@@ -4,7 +4,7 @@
   "title": "Fast break (Opta)",
   "family": "transition",
   "definition": {
-    "text": "A shot (attempt) of ours created after we quickly turn defence into attack, having won the ball in our own half (x < 60). Opta's fast break is a pattern-of-play label on attempts, not on possessions: a quick break that ends without a shot is not counted. Opta gives no time or pass limit for 'quickly', so that condition is still undefined here. Counted once per shot.",
+    "text": "A shot (attempt) of ours created after we quickly turn defence into attack, having won the ball in our own half (x < 60); we read 'created after' as a shot in the same possession as the regain. Opta's fast break is a pattern-of-play label on attempts, not on possessions: a quick break that ends without a shot is not counted. Opta gives no time or pass limit for 'quickly', so that condition is still undefined here. Counted once per shot.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -43,11 +43,11 @@
       "source_register": "coaching"
     },
     {
-      "text": "Won in their own half, a lightning break, and it ends with an attempt at goal.",
+      "text": "Won in their own half, a quick break, and in that same possession it ends with an attempt at goal.",
       "source_register": "broadcast"
     },
     {
-      "text": "Attempts that follow a regain in the team's own half and a rapid transition from defence to attack.",
+      "text": "Attempts in the same possession as a regain in the team's own half, after a rapid transition from defence to attack.",
       "source_register": "analyst"
     }
   ],

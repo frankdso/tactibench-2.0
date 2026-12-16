@@ -91,6 +91,15 @@ def check(corpus=CORPUS):
         if entry.evidence.tier == "A" and entry.query.status != "executed":
             report.warn(where, "tier A but the query hasn't been run against the flag yet")
 
+    # the labelling page must show raters the definitions as they are now
+    clips = ROOT / "public" / "verify" / "clips.json"
+    if corpus == CORPUS and clips.exists():
+        shown = json.loads(clips.read_text()).get("definitions", {})
+        for pid, d in shown.items():
+            entry = report.entries.get(pid)
+            if entry and (d["title"], d["text"]) != (entry.title, entry.definition.text):
+                report.error("public/verify/clips.json", f"shows an out-of-date definition of {pid}; redraw the sample")
+
     for sid in report.sources:
         if sid not in cited:
             report.warn(f"sources/{sid}.json", "not cited by any entry")

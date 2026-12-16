@@ -4,12 +4,12 @@
   "title": "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
   "family": "other",
   "definition": {
-    "text": "Opta's recovery: a player wins the ball where neither team has possession, or where an opponent played it directly to him. Read here as an open-play regain whose first controlled action is a successful StatsBomb Ball Recovery event. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. Counted once per possession.",
+    "text": "Opta's recovery: a player wins the ball where neither team has possession, or where an opponent played it directly to him. Read here as an open-play regain whose first controlled action is a successful StatsBomb Ball Recovery event; whether the ball was loose or came straight from an opponent is not checked. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. Counted once per possession.",
     "citations": [
       {
         "source_id": "opta_analyst",
-        "locator": "Recovery",
-        "quote": null
+        "locator": "Opta Analyst, Opta football stats definitions: Recovery (accessed 2026-12-16)",
+        "quote": "where neither team has possession or where the ball has been played directly to him by an opponent"
       }
     ],
     "coordinate_convention": "statsbomb_120x80",
@@ -26,20 +26,20 @@
   },
   "phrasings": [
     {
-      "text": "In open play, our possession starts with you collecting a loose ball or a pass they've played straight to you.",
+      "text": "Our possession follows theirs in the same period, no set piece of ours comes first, and the first thing we do with the ball under control is a ball recovery that StatsBomb logs as successful (its Ball Recovery event).",
       "source_register": "coaching"
     },
     {
-      "text": "He gathers a loose ball, or a pass the opposition played straight to him, and in open play that starts their possession.",
+      "text": "They win it back in open play, straight after the opposition's possession and in the same period, and the first controlled action of their spell is one StatsBomb logs as a successful ball recovery.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play possession starts whose first controlled action is a successful StatsBomb Ball Recovery: a loose ball or an opponent's pass won by the player.",
+      "text": "Open-play possession starts (previous possession the opponent's, same period, no set piece of ours up to the first controlled action) whose first controlled action is a successful StatsBomb Ball Recovery event.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "The opponent's pass goes straight to our player, whose recovery is our first controlled action in open play. Frame: we attack left to right.",
+    "caption": "Example: the opponent's pass goes straight to our player, whose successful Ball Recovery is our first controlled action in open play; the rule doesn't check where the ball came from. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "player",
@@ -138,7 +138,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_wyscout. The Analyst's Recovery definition (loose ball, or a ball an opponent played directly to the player) was checked on 2026-12-16; paraphrased, not quoted. On StatsBomb data this is a proxy: StatsBomb's Ball Recovery event type stands in for Opta's coding. Dev (WC 2022 group stage, 48 matches): 1309 of the 3029 open-play possession starts. The Wyscout reading takes every one of the 3029, so this set is a subset of it by construction and kappa is reported as null (undefined when one reading covers the whole pool); the Jaccard of 0.432 is just this share.",
+    "notes": "Contested with ball_recovery_wyscout. The definition quotes Opta Analyst's 'Recovery' entry, fetched on 2026-12-16. An independent re-audit could not find this wording and pointed to Stats Perform's broader \"first controlled action after an open-play change of possession\"; we re-fetched The Analyst page on 2026-12-16 and its Recovery entry does contain the quoted wording. Our proxy implements neither reading fully: it only takes successful StatsBomb Ball Recovery events. On StatsBomb data this is a proxy: the successful StatsBomb Ball Recovery event stands in for Opta's coding, and whether the ball was loose or played to the player by an opponent is not checked. Dev (WC 2022 group stage, 48 matches): 1,309 of the 3,029 open-play possession starts. The Wyscout reading takes every one of the 3,029, so this set is a subset of it by construction. Kappa is 0: when one reading takes the whole pool, observed agreement equals chance agreement, so kappa is defined but says nothing about the other reading. The Jaccard of 0.432 is just this set's share of the pool.",
     "overlaps": [
       {
         "other": "ball_recovery_wyscout",
@@ -150,7 +150,7 @@
         "pool": 3029,
         "both": 1309,
         "jaccard": 0.432,
-        "kappa": null,
+        "kappa": 0.0,
         "results_file": "results/contested/dev.json"
       }
     ]

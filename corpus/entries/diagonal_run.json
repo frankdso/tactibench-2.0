@@ -4,11 +4,16 @@
   "title": "Diagonal run from wide towards the middle",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball no more than 10 m inside our own half (ball x at least 42.5 m at the start) and keep it in play for the next 3 seconds, one of our outfield players who starts at least 15 m from the middle of the pitch's width is, within those 3 seconds, at least 5 m further forward and at least 8 m closer to the middle, without crossing to the other side of it, having reached at least 5 m/s at some point. The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball no more than 10 m inside our own half (ball x at least 42.5 m at the start) and keep it in play for the next 3 seconds, one of our outfield players who starts at least 15 m from the middle of the pitch's width is, within those 3 seconds, at least 5 m further forward and at least 8 m closer to the middle, without being on the other side of the middle on any frame from the start to then (on the middle line is allowed), having reached at least 5 m/s at some point after the start (speed is taken between consecutive frames, so movement before the start doesn't count). The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function diagonal_run",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -63,15 +68,15 @@
   },
   "phrasings": [
     {
-      "text": "When we've got it no deeper than ten metres into our half, if you're fifteen metres or more off the middle, come in on the diagonal: inside three seconds, five metres forward and eight metres in, not across the middle, at five metres a second or more, while we keep the ball.",
+      "text": "When we've got it no deeper than ten metres into our half, if you're fifteen metres or more off the middle, come in on the diagonal: inside three seconds, at least five metres forward and eight metres in, never going over to the far side of the middle, at five metres a second or more, while we keep the ball.",
       "source_register": "coaching"
     },
     {
-      "text": "He's started wide, fifteen metres plus from the middle, and inside three seconds he's five metres further up and eight metres further in without crossing the middle, at five metres a second or more, while his side keep the ball, no deeper than ten metres into their own half.",
+      "text": "He's started wide, fifteen metres plus from the middle, and inside three seconds he's at least five metres further up and eight metres further in, never once over on the far side of the middle, at five metres a second or more, while his side keep the ball, no deeper than ten metres into their own half.",
       "source_register": "broadcast"
     },
     {
-      "text": "Runs by an outfielder starting at least 15 m from the middle that gain at least 5 m forward and 8 m inward within 3 s without crossing the middle, reaching 5 m/s, while we keep the ball for those 3 s with it no more than 10 m inside our half at the start.",
+      "text": "Runs by an outfielder starting at least 15 m from the middle that gain at least 5 m forward and 8 m inward within 3 s without being on the far side of the middle at any frame, reaching 5 m/s, while we keep the ball for those 3 s with it no more than 10 m inside our half at the start.",
       "source_register": "analyst"
     }
   ],
@@ -142,7 +147,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN diagonal_run ON match M FOR team US:\n  r : player(outfield(US)) AT t0 WHERE abs(y(r) - middle) >= start_wide\n      AND ball.x >= halfway - 10m AND possession = US DURING [t0, t0 + run_time];\n  side : sign(y(r, t0) - middle);\n  e : r AT t WITHIN run_time AFTER t0 WHERE x(r, t) - x(r, t0) >= min_forward\n      AND abs(y(r, t0) - middle) - side * (y(r, t) - middle) >= min_inward\n      AND side * (y(r, t) - middle) >= 0\n      AND max(speed(r) DURING [t0, t]) >= min_speed;\n  w : window(t0, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
+    "pitchql": "PATTERN diagonal_run ON match M FOR team US:\n  r : player(outfield(US)) AT t0 WHERE abs(y(r) - middle) >= start_wide\n      AND ball.x >= halfway - 10m AND possession = US DURING [t0, t0 + run_time];\n  side : sign(y(r, t0) - middle);\n  e : r AT t WITHIN run_time AFTER t0 WHERE x(r, t) - x(r, t0) >= min_forward\n      AND abs(y(r, t0) - middle) - side * (y(r, t) - middle) >= min_inward\n      AND side * (y(r, f) - middle) >= 0 FOR EVERY frame f IN [t0, t]\n      AND max(speed(r) DURING (t0, t]) >= min_speed;\n  w : window(t0, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -169,8 +174,8 @@
         "0 < end - start <= run_time",
         "x(r, end) - x(r, start) >= min_forward",
         "abs(y(r, start) - middle) - side * (y(r, end) - middle) >= min_inward, with side the runner's starting side",
-        "runner has not crossed the middle at end: side * (y(r, end) - middle) >= 0",
-        "runner's speed reaches min_speed on some frame from start to end",
+        "runner is never on the far side of the middle: side * (y(r, f) - middle) >= 0 on every frame f from start to end",
+        "runner's speed reaches min_speed on some frame after start, up to end (frame-to-frame speed, so movement before start doesn't count)",
         "end is the first frame where all of these hold"
       ],
       "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
@@ -188,7 +193,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 120 hits and a looser version of it 74 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule doesn't check the run's path between the start and end frames, only the two positions, or what role the runner has. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 120 hits and a looser version of it 74 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Apart from keeping the runner on his starting side of the middle on every frame, the rule uses only the start and end positions, not the shape of the run, and doesn't check what role the runner has. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

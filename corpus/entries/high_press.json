@@ -4,11 +4,16 @@
   "title": "High press on the opponent's build-up",
   "family": "pressing",
   "definition": {
-    "text": "While the opponent has the ball in play within 35 m of their own goal line, at least five of our outfield players are on or past the halfway line and at least two of our outfield players are within 10 m of the ball, and all of this holds for at least 2 seconds. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While the opponent has the ball in play within 35 m of their own goal line, at least five of our outfield players are on or past the halfway line and at least two of our outfield players are within 10 m of the ball, and all of this holds for at least 2 seconds, measured from its first to its last frame. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function high_press",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -69,11 +74,11 @@
   },
   "phrasings": [
     {
-      "text": "When they've got it inside their last 35 metres, we go: at least two of us within ten metres of the ball, at least five of us on or over halfway, and we keep that up for two seconds or more.",
+      "text": "When they've got it inside their last 35 metres, we go: at least two of our outfielders within ten metres of the ball, at least five on or over halfway, and we keep that up for two seconds or more.",
       "source_register": "coaching"
     },
     {
-      "text": "They're pressing high here: the defenders have it inside their own 35 metres, there are five or more in the opposition half, two or more within ten metres of the ball, and they've held that for at least two seconds.",
+      "text": "They're pressing high here: the opposition have it inside their own 35 metres, five or more outfielders are on or over halfway, two or more are within ten metres of the ball, and they've held that for at least two seconds.",
       "source_register": "broadcast"
     },
     {
@@ -132,8 +137,8 @@
         "marker_id": "presser_1",
         "team": "us",
         "at": {
-          "x": 0.8,
-          "y": 0.6
+          "x": 0.83,
+          "y": 0.62
         },
         "participant": "presser",
         "number": 9,
@@ -143,8 +148,8 @@
         "marker_id": "presser_2",
         "team": "us",
         "at": {
-          "x": 0.85,
-          "y": 0.5
+          "x": 0.86,
+          "y": 0.53
         },
         "participant": "presser",
         "number": 10,
@@ -200,12 +205,12 @@
         "arrow_id": "press_1",
         "kind": "movement",
         "from": {
-          "x": 0.8,
-          "y": 0.6
+          "x": 0.83,
+          "y": 0.62
         },
         "to": {
           "x": 0.86,
-          "y": 0.59
+          "y": 0.61
         },
         "marker_id": "presser_1",
         "order": 1
@@ -214,12 +219,12 @@
         "arrow_id": "press_2",
         "kind": "movement",
         "from": {
-          "x": 0.85,
-          "y": 0.5
+          "x": 0.86,
+          "y": 0.53
         },
         "to": {
           "x": 0.87,
-          "y": 0.55
+          "y": 0.57
         },
         "marker_id": "presser_2",
         "order": 1
@@ -285,7 +290,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 119 hits and a looser version of it 134 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Being within 10 m of the ball stands in for pressing; the rule doesn't see tackles, pressure on the carrier or cut passing lanes. The definition and its thresholds are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 119 hits and a looser version of it 134 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Being within 10 m of the ball stands in for pressing; the rule doesn't see tackles, pressure on the carrier or cut passing lanes. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

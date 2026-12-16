@@ -5,7 +5,7 @@
   "family": "passing_combination",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "A pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) that has a 360 freeze frame showing at least one opposing outfield player, goes at least 10 units forward (end x minus start x), starts short of the deepest visible opposing outfield player and ends beyond them (start x < deepest x < end x), and has at least two visible opposing outfield players with x strictly between its start and end, at least one on each side of the straight start-to-end path. A player exactly on the path counts on the lower-y side. Keepers are left out; the frame only shows players visible on the broadcast.",
+    "text": "A pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) that has a 360 freeze frame showing at least one opposing outfield player, goes at least 10 units forward (end x minus start x), starts short of the deepest visible opposing outfield player and ends beyond them (start x < deepest x < end x), and has at least two visible opposing outfield players with x strictly between its start and end, at least one on each side of the straight start-to-end path. A player exactly on the path counts on the lower-y side (the passer's left, attacking towards x 120). Keepers are left out; the frame only shows players visible on the broadcast.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -60,19 +60,19 @@
   },
   "phrasings": [
     {
-      "text": "A pass other than a corner, throw-in, goal kick or kick-off, completed or not, travelling at least 10 units forward, that starts short of the deepest outfield opponent visible in its 360 freeze frame and ends beyond them, with visible outfield opponents between its start and end x on both sides of the ball's straight path.",
+      "text": "A pass other than a corner, throw-in, goal kick or kick-off, completed or not, travelling at least 10 units forward, that starts short of the deepest outfield opponent visible in its 360 freeze frame and ends beyond them, with at least two visible outfield opponents between its start and end x, at least one on each side of the ball's straight path (one exactly on the path counts as on its lower-y side).",
       "source_register": "provider_spec"
     },
     {
-      "text": "Play it at least ten units forward, from short of their deepest outfield player on the 360 picture to beyond him, so that of the outfield players it goes past, at least one is on each side of the ball's line. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't arrive.",
+      "text": "Play it at least ten units forward, from short of their deepest outfield player on the 360 picture to beyond him, so that of the outfield players it goes past, at least one is on each side of the ball's line; one standing right on the line counts as on its left as you look towards their goal. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't arrive.",
       "source_register": "coaching"
     },
     {
-      "text": "From short of the deepest outfield defender you can see on the 360 picture to beyond him, ten yards or more forward, with opponents it goes past on both sides of the ball, from open play or a free kick, whether or not anyone gets on the end of it.",
+      "text": "From short of the deepest outfield defender you can see on the 360 picture to beyond him, ten units or more forward, with at least one of the opponents it goes past on each side of the ball (right on its line counts as its left), from open play or a free kick, whether or not anyone gets on the end of it.",
       "source_register": "broadcast"
     },
     {
-      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with a 360 frame where end x - start x >= 10, start x < deepest visible outfield opponent's x < end x, and the visible outfield opponents with start x < x < end x include at least two, on both sides of the straight path.",
+      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with a 360 frame where end x - start x >= 10, start x < deepest visible outfield opponent's x < end x, and the visible outfield opponents with start x < x < end x number at least two, with at least one above the straight path's y at their x and at least one on or below it.",
       "source_register": "analyst"
     }
   ],
@@ -269,7 +269,7 @@
         "other": "through_ball_opta",
         "split": "dev",
         "matches": 48,
-        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "unit": "passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders",
         "count": 123,
         "other_count": 3709,
         "pool": 22694,
@@ -282,7 +282,7 @@
         "other": "through_pass_wyscout",
         "split": "dev",
         "matches": 48,
-        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "unit": "passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders",
         "count": 123,
         "other_count": 3185,
         "pool": 22694,

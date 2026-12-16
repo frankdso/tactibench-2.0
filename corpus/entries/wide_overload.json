@@ -4,11 +4,16 @@
   "title": "Wide overload in the attacking half",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball in play on or past the halfway line and the ball is at least 20 m from the middle of the pitch's width, our outfield players within 15 m of the ball outnumber the opponent's outfield players within 15 m of it by at least two, and this holds for at least 1 second. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball in play on or past the halfway line and the ball is at least 20 m from the middle of the pitch's width, our outfield players within 15 m of the ball outnumber the opponent's outfield players within 15 m of it by at least two, and this holds for at least 1 second, measured from its first to its last frame. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function wide_overload",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -63,11 +68,11 @@
   },
   "phrasings": [
     {
-      "text": "When we've got it in their half and the ball's twenty metres or more off the middle, get two more of our outfielders than theirs within fifteen metres of it, and keep it like that for at least a second.",
+      "text": "When we've got it on or past halfway and the ball's twenty metres or more off the middle, have at least two more of our outfielders than theirs within fifteen metres of it, and keep it like that for at least a second.",
       "source_register": "coaching"
     },
     {
-      "text": "They've flooded that flank in the opposition half: with the ball twenty metres or more out from the middle, they've got two more outfield players than the defence within fifteen metres of it, and it's lasted a second or more.",
+      "text": "They've flooded that flank: on the ball on or past halfway and twenty metres or more out from the middle, they've got at least two more outfield players than the opposition within fifteen metres of it, and it's lasted a second or more.",
       "source_register": "broadcast"
     },
     {
@@ -243,7 +248,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 12 hits and a looser version of it 65 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The definition and its thresholds are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 12 hits and a looser version of it 65 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Counts are of players in view, so missing tracking can understate either side's numbers near the ball. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

@@ -4,7 +4,7 @@
   "title": "Progressive pass (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "Opta Analyst: \"A completed pass in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the goal.\" Our reading on StatsBomb events: a completed pass of any type that starts at x 40 or more (outside the passer's defensive third) and ends no more than 75% as far from the centre of the opponent's goal as it started, with distances in metres after scaling StatsBomb's 120 x 80 pitch to 105 x 68. Only the start is checked against the two-thirds line. Set pieces and crosses are not excluded.",
+    "text": "Opta Analyst: \"A completed pass in the attacking two-thirds of the pitch that moves the ball at least 25% closer to the goal.\" Our reading on StatsBomb events: a completed pass of any type except a throw-in that starts at x 40 or more (outside the passer's defensive third) and ends no more than 75% as far from the centre of the opponent's goal as it started, with distances in metres after scaling StatsBomb's 120 x 80 pitch to 105 x 68. Only the start is checked against the two-thirds line. Throw-ins are excluded, since Opta keeps them apart from passes; other set pieces and crosses are not.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -45,15 +45,15 @@
   },
   "phrasings": [
     {
-      "text": "Once you're out of our defensive third, any completed pass that leaves the ball no more than three-quarters as far from the middle of their goal as where you played it counts, crosses and set pieces included.",
+      "text": "Once you're out of our defensive third, any completed pass that leaves the ball no more than three-quarters as far from the middle of their goal as where you played it counts, crosses and set pieces other than throw-ins included.",
       "source_register": "coaching"
     },
     {
-      "text": "From outside his own defensive third he completes a pass that cuts the distance to the centre of goal by a quarter or more, and that counts even if it's a cross or a set piece.",
+      "text": "From outside his own defensive third he completes a pass that cuts the distance to the centre of goal by a quarter or more, and that counts even if it's a cross or a set piece, though never a throw-in.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes of any type starting at x >= 40 of 120 whose distance from the end to the goal centre (in metres, after rescaling to 105 x 68) is at most 75% of the start's.",
+      "text": "Completed passes other than throw-ins, starting at x >= 40 of 120, whose distance from the end to the goal centre (in metres, after rescaling to 105 x 68) is at most 75% of the start's.",
       "source_register": "analyst"
     }
   ],
@@ -136,7 +136,7 @@
     ]
   },
   "query": {
-    "pitchql": "PATTERN progressive_pass_opta ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete) WHERE p.from.x >= 40\n      AND dist_m(p.to, goal_centre(OPP)) <= (1 - 0.25) * dist_m(p.from, goal_centre(OPP))\nRETURN event(p);",
+    "pitchql": "PATTERN progressive_pass_opta ON match M FOR team US:\n  p : event(type = Pass, team = US, outcome = complete, pass_type != ThrowIn) WHERE p.from.x >= 40\n      AND dist_m(p.to, goal_centre(OPP)) <= (1 - 0.25) * dist_m(p.from, goal_centre(OPP))\nRETURN event(p);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -146,14 +146,17 @@
           "match": {
             "type": "Pass",
             "team": "us",
-            "outcome": "complete"
+            "outcome": "complete",
+            "pass_type_not": [
+              "Throw-in"
+            ]
           }
         }
       ],
       "conditions": [
         "p.from.x >= min_start_x (only the start is checked)",
         "dist(p.to, goal centre) <= (1 - min_progress) * dist(p.from, goal centre), in metres after scaling 120 x 80 to 105 x 68",
-        "pass type is not filtered: set pieces and crosses count"
+        "p.pass_type != Throw-in; other set pieces and crosses count"
       ],
       "returns": "event p (the pass)"
     },
@@ -162,7 +165,7 @@
     "open_questions": [
       "Is distance measured to the goal centre or to the goal line? This reading uses the centre.",
       "Does 'in the attacking two-thirds' apply to the start only, as here, or to the end too (the end is always closer)?",
-      "Opta's entry doesn't mention crosses; should crosses be excluded, as Opta separates them elsewhere?"
+      "Opta's entry doesn't mention crosses; should crosses be excluded too, as Opta separates them elsewhere? Throw-ins already are."
     ]
   },
   "evidence": {
@@ -174,19 +177,19 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with progressive_pass_wyscout. Opta's threshold is a fraction of the distance; Wyscout's is a fixed distance that changes by half, and Wyscout measures to the next touch rather than the pass end. Measuring to the goal centre in rescaled metres is our choice. The rule doesn't exclude crosses: 277 of its 3,034 dev hits carry StatsBomb's cross label. On dev (48 WC 2022 group matches) it finds 3,034 of 49,968 passes; the Wyscout reading finds 8,060 and 2,467 are shared. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
+    "notes": "Contested with progressive_pass_wyscout. Opta's threshold is a fraction of the distance; Wyscout's is a fixed distance that changes by half, and Wyscout measures to the next touch rather than the pass end. Measuring to the goal centre in rescaled metres is our choice. Throw-ins are excluded; crosses are not: 276 of its 2,783 dev hits carry StatsBomb's cross label. On dev (48 WC 2022 group matches) it finds 2,783 of 49,968 passes; the Wyscout reading finds 8,060 and 2,244 are shared. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
     "overlaps": [
       {
         "other": "progressive_pass_wyscout",
         "split": "dev",
         "matches": 48,
         "unit": "passes",
-        "count": 3034,
+        "count": 2783,
         "other_count": 8060,
         "pool": 49968,
-        "both": 2467,
-        "jaccard": 0.286,
-        "kappa": 0.391,
+        "both": 2244,
+        "jaccard": 0.261,
+        "kappa": 0.361,
         "results_file": "results/contested/dev.json"
       }
     ]

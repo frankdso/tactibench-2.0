@@ -4,7 +4,7 @@
   "title": "Big chance (Opta)",
   "family": "other",
   "definition": {
-    "text": "A situation where a player should reasonably be expected to score, usually one-on-one or from very close range. Penalties always count. It is a coder's judgement with no numeric threshold, and it is attached to the chance, so a big chance can exist without a shot (for example a missed tap-in). Counted once per chance.",
+    "text": "A situation where a player should reasonably be expected to score, usually one-on-one or from very close range, when the ball has a clear path to goal and there is low to moderate pressure on the shooter. Penalties always count. It is a coder's judgement with no numeric threshold, and it is attached to the chance, so a big chance can exist without a shot (for example a missed tap-in). Counted once per chance.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -26,15 +26,15 @@
   },
   "phrasings": [
     {
-      "text": "Any moment you'd be expected to score from, usually one-on-one or right in front of goal, and every penalty, shot or no shot.",
+      "text": "Any moment you'd be expected to score from, usually one-on-one or right in front of goal with a clear path and not much pressure on you, and every penalty, shot or no shot.",
       "source_register": "coaching"
     },
     {
-      "text": "A big chance: the kind he should score, one-on-one or from point-blank range, and penalties always count, even if no shot comes.",
+      "text": "A big chance: the kind he should score, one-on-one or from point-blank range with a clear sight of goal and little pressure on him, and penalties always count, even if no shot comes.",
       "source_register": "broadcast"
     },
     {
-      "text": "Situations in which a player should reasonably be expected to score, typically one-on-one or from very close range, with all penalties included; no shot is required.",
+      "text": "Situations in which a player should reasonably be expected to score, typically one-on-one or from very close range with a clear path to goal and low to moderate pressure on the shooter, with all penalties included; no shot is required.",
       "source_register": "analyst"
     }
   ],
@@ -131,7 +131,7 @@
         }
       ],
       "conditions": [
-        "judged_big_chance(c): a coder judges the player should reasonably be expected to score, usually one-on-one or from very close range",
+        "judged_big_chance(c): a coder judges the player should reasonably be expected to score, usually one-on-one or from very close range, with a clear path to goal and low to moderate pressure on the shooter",
         "or c is a penalty",
         "c need not end in a shot"
       ],

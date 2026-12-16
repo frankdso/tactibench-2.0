@@ -18,7 +18,7 @@
         "name": "passer",
         "team": "us",
         "cardinality": "1",
-        "description": "Player changing the point of attack."
+        "description": "Player making the pass."
       },
       {
         "name": "receiver",
@@ -48,7 +48,7 @@
       }
     },
     {
-      "text": "Change the point of attack with one pass that moves the ball at least 40 units across the pitch, half its width, from where it's struck to where it ends; long or short, high or low, completed or not.",
+      "text": "Move it across in one pass: at least 40 units of the pitch's width, half of it, from where it's struck to where it ends; long or short, high or low, completed or not.",
       "source_register": "coaching"
     },
     {

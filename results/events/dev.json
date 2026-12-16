@@ -8,8 +8,8 @@
       "unit": "pass"
     },
     "press_goalkeeper": {
-      "hits": 165,
-      "per_match": 3.4,
+      "hits": 158,
+      "per_match": 3.3,
       "unit": "possession"
     },
     "regain_shot": {
@@ -18,8 +18,8 @@
       "unit": "possession"
     },
     "regain_box_entry": {
-      "hits": 194,
-      "per_match": 4.0,
+      "hits": 151,
+      "per_match": 3.1,
       "unit": "possession"
     },
     "tactical_foul": {
@@ -73,5 +73,5 @@
       "unit": "dribble"
     }
   },
-  "run_at": "2026-12-16T16:07:37+00:00"
+  "run_at": "2026-12-16T16:45:50+00:00"
 }

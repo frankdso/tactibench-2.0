@@ -82,3 +82,5 @@ def test_verdict_keeps_unsure_apart_from_no():
     assert verdict(["yes", "no"]) == "rejected"
     assert verdict(["yes", "unsure"]) == "unclear"
     assert verdict([]) == "unclear"
+    assert verdict(["yes"]) == "unclear"  # one rater alone decides nothing
+    assert verdict(["no"]) == "unclear"

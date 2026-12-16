@@ -198,7 +198,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with progressive_pass_opta. The 30/15/10 m thresholds are given on Wyscout's glossary page; applying them to StatsBomb needs a 120 x 80 to 105 x 68 rescale, which distorts distances because the aspect ratios differ. The pass end standing in for the next touch and the goal-centre distance are our choices. On dev (48 WC 2022 group matches) it finds 8,060 of 49,968 passes, 2.66 times Opta's 3,034; 2,467 are shared. The glossary wording is paraphrased; re-read the source before the entry leaves draft.",
+    "notes": "Contested with progressive_pass_opta. The 30/15/10 m thresholds are given on Wyscout's glossary page; applying them to StatsBomb needs a 120 x 80 to 105 x 68 rescale, which distorts distances because the aspect ratios differ. The pass end standing in for the next touch and the goal-centre distance are our choices. On dev (48 WC 2022 group matches) it finds 8,060 of 49,968 passes, 2.90 times Opta's 2,783; 2,244 are shared. The glossary wording is paraphrased; re-read the source before the entry leaves draft.",
     "overlaps": [
       {
         "other": "progressive_pass_opta",
@@ -206,11 +206,11 @@
         "matches": 48,
         "unit": "passes",
         "count": 8060,
-        "other_count": 3034,
+        "other_count": 2783,
         "pool": 49968,
-        "both": 2467,
-        "jaccard": 0.286,
-        "kappa": 0.391,
+        "both": 2244,
+        "jaccard": 0.261,
+        "kappa": 0.361,
         "results_file": "results/contested/dev.json"
       }
     ]

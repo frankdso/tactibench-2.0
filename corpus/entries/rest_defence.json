@@ -4,11 +4,16 @@
   "title": "Spare outfielder in our half while we attack (rest-defence headcount)",
   "family": "transition",
   "definition": {
-    "text": "While we have the ball in play on or past the halfway line, at least one opponent outfield player is in our half and we have at least one more outfield player in our half than they do, and this holds for at least 3 seconds. Keepers are not counted; 'in our half' means short of the halfway line. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball in play on or past the halfway line, at least one opponent outfield player is in our half and we have at least one more outfield player in our half than they do, and this holds for at least 3 seconds, measured from its first to its last frame. Keepers are not counted; 'in our half' means short of the halfway line. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function rest_defence",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -45,11 +50,11 @@
   },
   "phrasings": [
     {
-      "text": "When we've got it in their half and they've left anyone in ours, we have one more outfielder back in our half than they've left there, and we keep it that way for at least three seconds.",
+      "text": "When we've got it on or past halfway and they've left at least one outfielder in our half, we have at least one more outfielder back in our half than they've left there, and we keep it that way for at least three seconds.",
       "source_register": "coaching"
     },
     {
-      "text": "They're on the ball in the opposition half, but for three seconds and more they've had one more outfield player back in their own half than the opposition have left up there.",
+      "text": "They're on the ball on or past halfway, the opposition have left one or more outfielders up there, and for three seconds and more they've kept at least one more outfield player back in their own half than that.",
       "source_register": "broadcast"
     },
     {
@@ -201,7 +206,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 155 hits and a looser version of it 45 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule is a headcount behind halfway. It can't see what coaches mean by rest defence beyond that: cover of the central lanes, spacing, marking jobs or who is ready to counterpress. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 155 hits and a looser version of it 45 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule is a headcount behind halfway. It can't see what coaches mean by rest defence beyond that: cover of the central lanes, spacing, marking jobs or who is ready to counterpress. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

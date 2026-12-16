@@ -15,9 +15,9 @@ CLIPS = ROOT / "public" / "verify" / "clips.json"
 SEED = 2026
 PAD = 3  # seconds shown before and after a window
 LONGEST = 15  # seconds of window shown at most
-# Clips are drawn only from these three matches. The thresholds were set on the other four
-# (all Fortuna Düsseldorf home games), so the review is on matches the rules weren't tuned on,
-# and two of the three don't involve Düsseldorf.
+# Clips are drawn only from these three matches, a designated review subset chosen so two of the
+# three don't involve Düsseldorf. It is not a clean held-out split: no tuning log was kept, and these
+# matches were also in an earlier (unlabelled, discarded) sample.
 ATTRIBUTION = ("Positions from the IDSSE dataset: Bassek, Rein, Weber & Memmert (2025), An integrated dataset of "
                "spatiotemporal and event data in elite soccer, Scientific Data 12:195, "
                "https://doi.org/10.1038/s41597-025-04505-y. Licence CC BY 4.0 "
@@ -78,9 +78,12 @@ def sample(patterns, hits_each=5, near_each=2, seed=SEED):
     return counts, chosen
 
 
-def sample_id(chosen):
-    """A short fingerprint of the drawn windows, so labels can't be scored against a different sample."""
-    key = json.dumps([[w["clip"], w["pattern"], w["match"], w["side"], w["start"], w["end"]] for w in chosen])
+def sample_id(chosen, rubric, clips):
+    """A short fingerprint of everything a rater sees and what is scored: the windows with their class,
+    the definitions shown, and the positions played back. Change any of it and the id changes."""
+    key = json.dumps({"windows": [[w["clip"], w["pattern"], w["kind"], w["match"], w["side"], w["start"], w["end"]]
+                                  for w in chosen],
+                      "rubric": rubric, "clips": clips}, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
@@ -119,7 +122,9 @@ def definitions(patterns):
 
 def build(patterns, **options):
     counts, chosen = sample(patterns, **options)
-    sid = sample_id(chosen)
+    rubric = definitions(patterns)
+    clips = [clip(w) for w in chosen]
+    sid = sample_id(chosen, rubric, clips)
     teams = {}
     for w in chosen:
         teams[w["team"]] = teams.get(w["team"], 0) + 1
@@ -132,10 +137,24 @@ def build(patterns, **options):
     CLIPS.write_text(json.dumps({
         "sample": sid,
         "attribution": ATTRIBUTION,
-        "definitions": definitions(patterns),
-        "clips": [clip(w) for w in chosen],
+        "definitions": rubric,
+        "clips": clips,
     }, separators=(",", ":")))
     return counts, chosen
+
+
+def refresh():
+    """Re-embed the current definitions without redrawing: same windows and positions, new rubric and id.
+    Only for before anyone has labelled; labels made against the old id will be refused."""
+    sample = json.loads((OUT / "sample.json").read_text())
+    shown = json.loads(CLIPS.read_text())
+    rubric = definitions(list(shown["definitions"]))
+    sid = sample_id(sample["windows"], rubric, shown["clips"])
+    sample["sample"] = shown["sample"] = sid
+    shown["definitions"] = rubric
+    (OUT / "sample.json").write_text(json.dumps(sample, indent=2) + "\n")
+    CLIPS.write_text(json.dumps(shown, separators=(",", ":")))
+    return sid
 
 
 # --- scoring the labels ------------------------------------------------------
@@ -153,13 +172,13 @@ def kappa(a, b):
     return round((seen - chance) / (1 - chance), 3) if chance < 1 else None
 
 
-def verdict(answers):
-    """All raters yes -> confirmed; any rater no -> rejected; otherwise (unsure or unanswered) -> unclear."""
-    if any(a == "no" for a in answers):
-        return "rejected"
-    if answers and all(a == "yes" for a in answers):
-        return "confirmed"
-    return "unclear"
+def verdict(answers, min_votes=2):
+    """A clip is decided only when at least min_votes raters gave it a yes or a no.
+    All of those yes -> confirmed; any no -> rejected; otherwise (too few votes, or an unsure) -> unclear."""
+    votes = [a for a in answers if a in ("yes", "no")]
+    if len(votes) < min_votes or "unsure" in answers:
+        return "unclear"
+    return "rejected" if "no" in votes else "confirmed"
 
 
 def mean_kappa(raters, names, clips):
@@ -191,12 +210,13 @@ def score(min_raters=2):
         row = {}
         for kind in ("hit", "near_miss"):
             ids = [c for c in clips if windows[c]["kind"] == kind]
-            verdicts = [verdict([raters[r].get(c) for r in names if raters[r].get(c)]) for c in ids]
+            verdicts = [verdict([raters[r].get(c) for r in names if raters[r].get(c)], min_raters) for c in ids]
             row[kind] = {"windows": len(ids), **{v: verdicts.count(v) for v in ("confirmed", "rejected", "unclear")},
                          "answered_by_all": sum(all(raters[r].get(c) for r in names) for c in ids) if names else 0}
         decided = row["hit"]["confirmed"] + row["hit"]["rejected"]
-        # precision over the hits the raters could decide; unclear ones are reported, not counted as wrong
-        row["precision"] = round(row["hit"]["confirmed"] / decided, 3) if decided and len(names) >= min_raters else None
+        # precision over the hits at least min_raters people decided; the rest are reported as unclear
+        row["precision"] = round(row["hit"]["confirmed"] / decided, 3) if decided else None
+        row["decided_hits"] = decided
         row["kappa"], row["rated_by_a_pair"] = mean_kappa(raters, names, clips) if len(names) >= 2 else (None, 0)
         report["patterns"][pattern] = row
     report["kappa"] = mean_kappa(raters, names, list(windows))[0] if len(names) >= 2 else None

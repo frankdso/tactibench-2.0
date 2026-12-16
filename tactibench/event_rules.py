@@ -19,6 +19,9 @@ EVALUATOR = "tactibench/event_rules.py (handwritten reference rule on StatsBomb 
 SET_PIECES = {"Corner", "Free Kick", "Goal Kick", "Kick Off", "Throw-in"}
 
 
+RELEASES = {"Pass", "Clearance", "Shot", "Dispossessed", "Miscontrol"}
+
+
 def flip(location):
     return 120 - location[0], 80 - location[1]
 
@@ -39,7 +42,12 @@ def to_goal(x, y):
     return hypot(120 - x, 40 - y)
 
 
-def pressed_after(evs, i, max_delay, spot, radius, target, until=None):
+def released_by(who):
+    """True once `who` has let the ball go: passed, cleared, shot or been dispossessed."""
+    return lambda later: player(later) == who and later["type"]["name"] in RELEASES
+
+
+def pressed_after(evs, i, max_delay, spot, radius, target, by_id, until=None):
     """Did the other team press player `target` within radius of spot (acting team's frame), within max_delay?
 
     StatsBomb links each Pressure to the events of the player being pressed, so the pressure must be on
@@ -47,7 +55,6 @@ def pressed_after(evs, i, max_delay, spot, radius, target, until=None):
     """
     e = evs[i]
     spot = flip(spot)
-    by_id = {x["id"]: x for x in evs[i + 1:i + 60]}
     for later in evs[i + 1:]:
         if later["period"] != e["period"] or clock(later) - clock(e) > max_delay:
             return False
@@ -64,56 +71,68 @@ def pressed_after(evs, i, max_delay, spot, radius, target, until=None):
 # --- pressing ----------------------------------------------------------------
 
 def press_backpass(evs, min_backward=5, own_half_x=60, max_delay=3, pressure_radius=8):
+    by_id = {x["id"]: x for x in evs}
     found = set()
     for i, e in enumerate(evs):
         if e["type"]["name"] != "Pass" or not completed(e) or name(e, "pass", "type") in SET_PIECES:
             continue
         (sx, _), end = e["location"], e["pass"]["end_location"]
         if (sx < own_half_x and end[0] <= sx - min_backward
-                and pressed_after(evs, i, max_delay, end, pressure_radius, recipient(e))):
+                and pressed_after(evs, i, max_delay, end, pressure_radius, recipient(e), by_id,
+                                  until=released_by(recipient(e)))):
             found.add(e["id"])
     return found
 
 
 def press_goalkeeper(evs, max_delay=2, pressure_radius=10):
+    by_id = {x["id"]: x for x in evs}
     found = set()
     for i, e in enumerate(evs):
         if name(e, "position") != "Goalkeeper" or e["type"]["name"] != "Ball Receipt*":
             continue
-        if name(e, "ball_receipt", "outcome") is not None or e["possession"] in found:
+        # a completed receipt by the keeper of the team in possession
+        if name(e, "ball_receipt", "outcome") is not None or team(e) != e["possession_team"]["name"]:
             continue
-        keeper = player(e)
-
-        def released(later, keeper=keeper):
-            return player(later) == keeper and later["type"]["name"] in ("Pass", "Clearance", "Shot", "Dispossessed")
-        if pressed_after(evs, i, max_delay, e["location"], pressure_radius, keeper, until=released):
+        if e["possession"] in found:
+            continue
+        if pressed_after(evs, i, max_delay, e["location"], pressure_radius, player(e), by_id,
+                         until=released_by(player(e))):
             found.add(e["possession"])
     return found
 
 
 # --- transitions -------------------------------------------------------------
 
+def arrival(e):
+    """When a pass or carry gets to its end point: its start time plus StatsBomb's duration."""
+    return clock(e) + (e.get("duration") or 0)
+
+
 def after_regain(evs, max_time, test):
     found = set()
     for possession, first, own in possession_starts(evs):
+        deadline = clock(first) + max_time
         for e in own:
-            if e["period"] != first["period"] or clock(e) - clock(first) > max_time:
+            if e["period"] != first["period"] or clock(e) > deadline:
                 break
-            if test(e):
+            if test(e, deadline):
                 found.add(possession)
                 break
     return found
 
 
 def regain_shot(evs, max_time=10):
-    return after_regain(evs, max_time, lambda e: e["type"]["name"] == "Shot")
+    return after_regain(evs, max_time, lambda e, deadline: e["type"]["name"] == "Shot")
 
 
 def regain_box_entry(evs, max_time=10):
-    def enters(e):
+    def enters(e, deadline):
+        if in_penalty_area(*e["location"][:2]):
+            return True
         end = e.get("pass", {}).get("end_location") if completed(e) else None
         end = end or e.get("carry", {}).get("end_location")
-        return in_penalty_area(*e["location"][:2]) or bool(end and in_penalty_area(*end[:2]))
+        # a pass or carry only counts if it gets there in time, not just starts in time
+        return bool(end and in_penalty_area(*end[:2]) and arrival(e) <= deadline)
     return after_regain(evs, max_time, enters)
 
 

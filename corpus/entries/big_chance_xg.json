@@ -4,7 +4,7 @@
   "title": "Big chance by xG threshold",
   "family": "other",
   "definition": {
-    "text": "A shot of ours whose StatsBomb expected-goals value (shot.statsbomb_xg) is at least 0.3. The threshold replaces a coder's judgement with a model's estimate, so a chance with no shot is never a big chance, and a penalty counts only because StatsBomb's model gives it 0.78. Counted once per shot.",
+    "text": "A shot of ours whose StatsBomb expected-goals value (shot.statsbomb_xg) is at least 0.3. The threshold replaces a coder's judgement with a model's estimate, so a chance with no shot is never a big chance, and a penalty counts only because StatsBomb's model gives every penalty 0.7835. Shoot-out kicks (period 5) are Shot events in the data, so they count too, at the same 0.7835. Counted once per shot.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -140,8 +140,8 @@
     "evaluator": null,
     "open_questions": [
       "Is 0.3 the right cut-off, and should it be calibrated against Opta big-chance counts where both exist?",
-      "Should penalties (0.78 xG in StatsBomb's model) be kept in or reported separately?",
-      "Shoot-out kicks are Shot events too; should period 5 be excluded?"
+      "Should penalties (0.7835 xG in StatsBomb's model) be kept in or reported separately?",
+      "Shoot-out kicks are Shot events too (period 5, each at 0.7835) and the definition includes them; should period 5 be excluded?"
     ]
   },
   "evidence": {
@@ -153,7 +153,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with big_chance_opta. The 0.3 cut-off is our choice and we have no source for it. It reads StatsBomb's own xG model, so it inherits that model's choices, including a fixed value for every penalty."
+    "notes": "Contested with big_chance_opta. The 0.3 cut-off is our choice and we have no source for it. It reads StatsBomb's own xG model, so it inherits that model's choices, including a fixed 0.7835 for every penalty, shoot-out kicks included."
   },
   "review": {
     "status": "draft",

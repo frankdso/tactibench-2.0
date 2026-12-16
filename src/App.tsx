@@ -218,10 +218,12 @@ function Evidence({ entry }: { entry: LoadedEntry }) {
     >
       <p className="prose">{TIER_LIMITS[evidence.tier]}</p>
       <ul className="facts">
-        <li className="fact">
-          <span className="fact-label">Can be checked on </span>
-          <span className="fact-value">{mode}</span>
-        </li>
+        {evidence.verification && (
+          <li className="fact">
+            <span className="fact-label">Review clips </span>
+            <span className="fact-value">{mode} on /verify.html</span>
+          </li>
+        )}
         {evidence.verification && (
           <li className="fact">
             <span className="fact-label">Human review </span>

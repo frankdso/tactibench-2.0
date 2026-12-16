@@ -4,7 +4,7 @@
   "title": "Progressive carry",
   "family": "other",
   "definition": {
-    "text": "A carry that ends in the opponent's half (end x of 60 or more) and whose end is at least 10 units closer to the centre of the opponent's goal (120, 40) than its start, using straight-line (Euclidean) distance in StatsBomb units. A mostly sideways carry can qualify if it cuts that distance enough.",
+    "text": "A carry that ends on or past halfway (end x of 60 or more) and whose end is at least 10 units closer to the centre of the opponent's goal (120, 40) than its start, using straight-line (Euclidean) distance in StatsBomb units. A mostly sideways carry can qualify if it cuts that distance enough.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -44,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "Run with it so you finish in their half and at least 10 units nearer the middle of their goal, in a straight line, than where you started.",
+      "text": "Run with it so you finish on or past halfway and at least 10 units nearer the middle of their goal, in a straight line, than where you started.",
       "source_register": "coaching"
     },
     {
-      "text": "He runs with it, finishing in their half and ten units or more closer to the centre of goal, as the crow flies, than where he picked it up.",
+      "text": "He runs with it, finishing on or past halfway and ten units or more closer to the centre of goal, as the crow flies, than where he picked it up.",
       "source_register": "broadcast"
     },
     {

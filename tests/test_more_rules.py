@@ -97,3 +97,18 @@ def test_offside_trap_catches_the_runner():
     assert offside_trap(scene(n, us, opp, ball, [-1] * n), min_visible=2)
     opp[:, 0, 0] = 40.0  # stays ahead of the line the whole time
     assert not offside_trap(scene(n, us, opp, ball, [-1] * n), min_visible=2)
+
+
+def test_box_entry_counts_when_the_ball_arrives_not_when_it_starts():
+    def ev(pid, team, possession, t, start, end, duration=0.5):
+        return {"id": pid, "type": {"name": "Pass"}, "player": {"id": pid}, "team": {"name": team},
+                "possession_team": {"name": team}, "possession": possession, "period": 1,
+                "timestamp": t, "location": start, "duration": duration,
+                "pass": {"end_location": end, "recipient": {"id": 9}}}
+    from tactibench.event_rules import regain_box_entry
+    theirs = ev("b1", "B", 1, "00:00:00.000", [60, 40], [70, 40])
+    regain = ev("a1", "A", 2, "00:00:01.000", [40, 40], [50, 40])
+    on_time = ev("a2", "A", 2, "00:00:09.000", [90, 40], [110, 40], duration=1.0)
+    late = ev("a2", "A", 2, "00:00:09.000", [90, 40], [110, 40], duration=2.5)
+    assert regain_box_entry([theirs, regain, on_time]) == {2}
+    assert regain_box_entry([theirs, regain, late]) == set()

@@ -4,7 +4,7 @@
   "title": "Through ball (Opta)",
   "family": "passing_combination",
   "definition": {
-    "text": "Opta Analyst: \"A pass splitting the defence for a teammate to run on to.\" Opta gives no geometry. Our reading on StatsBomb 360 data: a pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) whose freeze frame shows at least 8 opposing outfield players, that goes at least 10 units forward (end x minus start x), with at least one visible opposing outfield player on each side of the straight start-to-end path among those whose x is strictly between the start and end. The 10-unit gate and the 8-player frame filter are ours. There is no limit on how far from the path those opponents are, no check on the deepest defender, and no check that a teammate runs onto it.",
+    "text": "Opta Analyst: \"A pass splitting the defence for a teammate to run on to.\" Opta gives no geometry. Our reading on StatsBomb 360 data: a pass of any type except corner, throw-in, goal kick and kick-off (free kicks count; completed or not) whose freeze frame shows at least 8 opposing outfield players, that goes at least 10 units forward (end x minus start x), with at least one visible opposing outfield player on each side of the straight start-to-end path among those whose x is strictly between the start and end; one exactly on the path counts on the lower-y side (the passer's left, attacking towards x 120). The 10-unit gate and the 8-player frame filter are ours. There is no limit on how far from the path those opponents are, no check on the deepest defender, and no check that a teammate runs onto it.",
     "citations": [
       {
         "source_id": "opta_analyst",
@@ -51,15 +51,15 @@
   },
   "phrasings": [
     {
-      "text": "With at least eight of their outfield players on the 360 picture, play it ten units or more forward so that, among the outfield players it goes past, there's at least one on each side of its line. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't be completed.",
+      "text": "With at least eight of their outfield players on the 360 picture, play it ten units or more forward so that, among the outfield players it goes past, there's at least one on each side of its line; one standing right on the line counts as on its left as you look towards their goal. Free kicks count; corners, throw-ins, goal kicks and kick-offs don't, and it needn't be completed.",
       "source_register": "coaching"
     },
     {
-      "text": "On a frame showing at least eight of their outfielders, he splits them: ten yards or more forward, with opponents it goes past on both sides of the ball, from open play or a free kick, whether or not it reaches anyone.",
+      "text": "On a frame showing at least eight of their outfielders, he splits them: ten units or more forward, with at least one of the opponents it goes past on each side of the ball (right on its line counts as its left), from open play or a free kick, whether or not it reaches anyone.",
       "source_register": "broadcast"
     },
     {
-      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with at least 8 visible outfield opponents in the 360 frame, end x - start x >= 10, and visible outfield opponents with start x < x < end x on both sides of the straight path; no deepest-line, runner or completion check.",
+      "text": "Passes other than corners, throw-ins, goal kicks and kick-offs with at least 8 visible outfield opponents in the 360 frame, end x - start x >= 10, and, among visible outfield opponents with start x < x < end x, at least one above the straight path's y at their x and at least one on or below it; no deepest-line, runner or completion check.",
       "source_register": "analyst"
     }
   ],
@@ -273,13 +273,13 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's wording is about splitting the defence for a runner; this reading only checks that opponents the ball goes past are on both sides of its path. The pool is passes whose 360 frame shows at least 8 outfield opponents (with fewer, the deepest visible one is often a midfielder); it keeps free kicks and drops other restarts. On dev (48 WC 2022 group matches) 3,709 of 22,694 such passes qualify (16.3%), against StatsBomb's 123 through balls in the same pool (0.54%); 99 are shared. The 360 rule for StatsBomb's flag (through_ball) gets F1 0.060 on dev, 0.067 on test and 0.097 on Euro 2020. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
+    "notes": "Contested with through_ball (StatsBomb technique flag) and through_pass_wyscout. Opta's wording is about splitting the defence for a runner; this reading only checks that opponents the ball goes past are on both sides of its path. The pool is passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders (with fewer, the deepest visible one is often a midfielder). On dev (48 WC 2022 group matches) 3,709 of 22,694 such passes qualify (16.3%), against StatsBomb's 123 through balls in the same pool (0.54%); 99 are shared. The 360 rule for StatsBomb's flag (through_ball) gets F1 0.060 on dev, 0.067 on test and 0.097 on Euro 2020. Opta wording taken from Opta Analyst's definitions page (theanalyst.com/articles/opta-football-stats-definitions), fetched 2026-12-16.",
     "overlaps": [
       {
         "other": "through_ball",
         "split": "dev",
         "matches": 48,
-        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "unit": "passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders",
         "count": 3709,
         "other_count": 123,
         "pool": 22694,
@@ -292,7 +292,7 @@
         "other": "through_pass_wyscout",
         "split": "dev",
         "matches": 48,
-        "unit": "passes with a 360 frame showing 8+ outfield defenders",
+        "unit": "passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders",
         "count": 3709,
         "other_count": 3185,
         "pool": 22694,

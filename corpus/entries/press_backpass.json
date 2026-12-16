@@ -4,7 +4,7 @@
   "title": "Press triggered by a back pass",
   "family": "pressing",
   "definition": {
-    "text": "The opponent completes a pass that is not a set piece (corner, free kick, goal kick, kick-off or throw-in), starting in its own half (x under 60 in its own frame) and ending at least 5 units further back in x. Within 3 seconds of that pass, one of our players makes a StatsBomb Pressure event on the player who received it (the Pressure is linked to one of that player's events) within 8 units of where the pass ended. One hit per back pass.",
+    "text": "The opponent completes a pass that is not a set piece (corner, free kick, goal kick, kick-off or throw-in), starting in its own half (x under 60 in its own frame) and ending at least 5 units further back in x. Within 3 seconds of that pass, in the same period, and before the receiver releases the ball (a pass, clearance, shot, dispossession or miscontrol by that player), one of our players makes a StatsBomb Pressure event on the player who received it (the Pressure is linked to one of that player's events, looked up among all the match's events), located within 8 units of where the pass ended. One hit per back pass.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -68,15 +68,15 @@
   },
   "phrasings": [
     {
-      "text": "When they play a completed pass backwards in their own half, not from a set piece, going back at least 5 units, get onto whoever receives it within three seconds, pressing him within 8 units of where the ball arrived.",
+      "text": "When they play a completed pass backwards in their own half, not from a set piece, going back at least 5 units, get onto whoever receives it within three seconds, before he's passed, cleared, shot, miscontrolled or been dispossessed, with the press made within 8 units of where the pass ended.",
       "source_register": "coaching"
     },
     {
-      "text": "The back pass in their own half is the cue: it goes back five units or more from open play, and within three seconds the man who took it is being pressed, from no more than eight units away.",
+      "text": "The back pass in their own half is the cue: a completed pass, not from a set piece, that goes back five units or more, and within three seconds, before he's passed, cleared, shot, miscontrolled or been dispossessed, the man who took it is being pressed, with the press made within eight units of where the pass ended.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed open-play opponent passes starting in their own half and ending at least 5 units further back, followed within 3 s by our Pressure on the receiver within 8 units of the pass end; one per pass.",
+      "text": "Completed opponent passes, other than set pieces, starting in their own half and ending at least 5 units further back, followed within 3 s, before the receiver passes, clears, shoots, miscontrols or is dispossessed, by our Pressure linked to the receiver within 8 units of the pass end; one per pass.",
       "source_register": "analyst"
     }
   ],
@@ -161,7 +161,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN press_backpass ON match M FOR team US:\n  p : event(type = Pass, team = OPP, outcome = complete, play = open_play)\n      WHERE p.from.x < own_half_x AND p.to.x <= p.from.x - min_backward;   -- p in OPP's own frame\n  r : event(type = Pressure, team = US) AFTER p WITHIN max_delay\n      WHERE r.on = p.recipient AND dist(r.at, mirror(p.to)) <= pressure_radius\nRETURN clip(p.t - 2s, r.t + 3s) ONCE PER p;",
+    "pitchql": "PATTERN press_backpass ON match M FOR team US:\n  p : event(type = Pass, team = OPP, outcome = complete, play = open_play)\n      WHERE p.from.x < own_half_x AND p.to.x <= p.from.x - min_backward;   -- p in OPP's own frame\n  x : first event(player = p.recipient, type IN (Pass, Clearance, Shot, Dispossessed, Miscontrol)) AFTER p;\n  r : event(type = Pressure, team = US) AFTER p WITHIN max_delay\n      WHERE r.on = p.recipient AND r BEFORE x AND dist(r.at, mirror(p.to)) <= pressure_radius\nRETURN clip(p.t - 2s, r.t + 3s) ONCE PER p;",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -195,6 +195,7 @@
         "p.to.x <= p.from.x - min_backward",
         "r comes after p and r.t - p.t <= max_delay, same period",
         "r is linked (related_events) to an event of p.recipient",
+        "no Pass, Clearance, Shot, Dispossessed or Miscontrol by p.recipient between p and r",
         "dist(r, mirror(p.to)) <= pressure_radius"
       ],
       "returns": "one hit per back pass p; clip(p - 2s, r + 3s)"
@@ -214,7 +215,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Backward means in x only. The pressure must be linked by StatsBomb to the receiver (searched among the next 59 events), but it is not required to come after the ball arrives.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. Backward means in x only. The pressure must be linked by StatsBomb to one of the receiver's events, but that event need not be the receipt, and the pressure is not required to come after the ball arrives.",
     "hits": {
       "split": "dev",
       "matches": 48,

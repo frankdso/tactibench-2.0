@@ -4,11 +4,16 @@
   "title": "Front-three player comes short",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball and keep it in play for the next 2 seconds, one of our three most advanced outfield players at the start, who is at least 10 m further forward than the ball, comes at least 5 m back towards our own goal line within those 2 seconds (measured to the deepest point they reach in that time), having reached at least 3 m/s at some point from the start to that point. The window runs from the start to that deepest point. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball and keep it in play for the next 2 seconds, one of our three most advanced outfield players at the start, who is at least 10 m further forward than the ball, comes at least 5 m back towards our own goal line within those 2 seconds (measured to the deepest point they reach in that time), having reached at least 3 m/s at some point after the start, up to that point (speed is taken between consecutive frames, so movement before the start doesn't count). The window runs from the start to that deepest point. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function check_to_ball",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -63,11 +68,11 @@
   },
   "phrasings": [
     {
-      "text": "If you're one of our front three and ten metres or more ahead of the ball, come short: at least five metres back towards our goal inside two seconds, at three metres a second or quicker, while we keep it.",
+      "text": "If you're one of our three furthest-forward outfielders and ten metres or more ahead of the ball, come short: at least five metres back towards our goal inside two seconds, at three metres a second or quicker, while we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "He's one of the three furthest forward, ten metres beyond the ball, and inside two seconds he's come five metres back towards his own goal at three metres a second or more, with his side keeping the ball.",
+      "text": "He's one of their three furthest-forward outfielders, ten metres or more beyond the ball, and inside two seconds he's come at least five metres back towards his own goal, hitting three metres a second or more, with his side keeping the ball.",
       "source_register": "broadcast"
     },
     {
@@ -142,7 +147,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN check_to_ball ON match M FOR team US:\n  f : player(outfield(US)) AT t0 WHERE rank_x(f) <= front_players AND x(f) - ball.x >= ball_gap\n      AND possession = US DURING [t0, t0 + drop_time];\n  j : frame WITHIN drop_time AFTER t0 WHERE x(f) is lowest;\n  w : window(t0, j) WHERE x(f, t0) - x(f, j) >= drop_distance AND max(speed(f) DURING [t0, j]) >= min_speed\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
+    "pitchql": "PATTERN check_to_ball ON match M FOR team US:\n  f : player(outfield(US)) AT t0 WHERE rank_x(f) <= front_players AND x(f) - ball.x >= ball_gap\n      AND possession = US DURING [t0, t0 + drop_time];\n  j : frame WITHIN drop_time AFTER t0 WHERE x(f) is lowest;\n  w : window(t0, j) WHERE x(f, t0) - x(f, j) >= drop_distance AND max(speed(f) DURING (t0, j]) >= min_speed\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -168,7 +173,7 @@
         "x(f) - ball.x at start >= ball_gap",
         "end = the frame within drop_time after start where f is deepest; end - start <= drop_time",
         "x(f, start) - x(f, end) >= drop_distance",
-        "f's speed reaches min_speed on some frame from start to end"
+        "f's speed reaches min_speed on some frame after start, up to end (frame-to-frame speed, so movement before start doesn't count)"
       ],
       "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
     },
@@ -185,7 +190,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 273 hits and a looser version of it 97 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule only sees one of the front three moving back towards our goal; it doesn't check that they move towards the ball, get free of a marker, or receive a pass. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 273 hits and a looser version of it 97 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule only sees one of the front three moving back towards our goal; it doesn't check that they move towards the ball, get free of a marker, or receive a pass. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

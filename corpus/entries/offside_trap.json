@@ -4,11 +4,16 @@
   "title": "Back line steps up past an opponent (offside-trap shape)",
   "family": "other",
   "definition": {
-    "text": "While the opponent has the ball, and keeps it in play for the next 1.5 seconds (8 frames, which is 1.6 s at 5 Hz), our deepest outfield player's position moves at least 4 m up the pitch within that time (measured only when at least 8 of our outfield players are in view), and an opponent outfield player who was level with or on the halfway side of that line at the start is now nearer our goal than the line, inside our half. The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While the opponent has the ball, and keeps it in play for the next 1.5 seconds (at 5 Hz the last frame inside 1.5 s is 1.4 s after the start), our deepest outfield player's position moves at least 4 m up the pitch within those 1.5 seconds (measured only when at least 8 of our outfield players are in view), and an opponent outfield player who was level with or on the halfway side of that line at the start is now nearer our goal than the line, inside our half. The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function offside_trap",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -51,11 +56,11 @@
   },
   "phrasings": [
     {
-      "text": "When they've got it, our last outfielder steps up four metres inside a second and a half, and one of theirs who was level with him or further up ends up nearer our goal than him, still in our half. We only count it when we can see eight of our outfielders.",
+      "text": "When they've got it and keep it, our last outfielder steps up at least four metres inside a second and a half, and one of their outfielders who was level with him or further up ends up nearer our goal than him, still in our half. We only count it when we can see eight or more of our outfielders.",
       "source_register": "coaching"
     },
     {
-      "text": "The defence pushes out while the opposition keep the ball: their last outfield player is four metres higher inside a second and a half, and a forward who was level with him or further out is now caught between him and goal, in this half. That's with at least eight of the defending outfielders in the tracking picture.",
+      "text": "The defence pushes out while the opposition keep the ball: their deepest outfield player is at least four metres higher inside a second and a half, and an opposition outfielder who was level with him or further out is now nearer goal than him, in this half. That's with at least eight of the defending outfielders in the tracking picture.",
       "source_register": "broadcast"
     },
     {
@@ -64,7 +69,7 @@
     }
   ],
   "sketch": {
-    "caption": "Our back line steps up about 4 m together while they have the ball, leaving their striker nearer our goal than the line, in our half. Frame: we attack left to right.",
+    "caption": "Our back line steps up just over 4 m while they have the ball, leaving their striker nearer our goal than the line, in our half. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "d1",
@@ -271,7 +276,7 @@
       ],
       "conditions": [
         "the opponent has the ball, in play and in one period, from w.start to w.start + step_time",
-        "end - start <= step_time (step_time is rounded to 8 frames, 1.6 s)",
+        "0 < end - start <= step_time (at 5 Hz the last frame inside 1.5 s is 7 frames, 1.4 s, after start)",
         "count(our outfield players in view) >= min_visible at start and at end",
         "line(end) - line(start) >= step_distance, where line = x of our deepest outfield player in view",
         "x(o, start) >= line(start)",
@@ -296,11 +301,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 69 hits and a looser version of it 37 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a step-up that leaves an opponent behind our deepest outfielder; it doesn't see a pass, an offside call, whether the opponent is involved in play, or where our keeper is, and the deepest player at the end may not be the one at the start. step_time is 1.5 s, but the code turns it into 8 frames, so the rule looks up to 1.6 s ahead. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 55 hits and a looser version of it 40 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule sees a step-up that leaves an opponent behind our deepest outfielder; it doesn't see a pass, an offside call, whether the opponent is involved in play, where our keeper is, or whether the back line moves together, and the deepest player at the end may not be the one at the start. At 5 Hz the last frame inside 1.5 s is 1.4 s after the start, so that is as far ahead as the rule looks. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,
-      "hits_found": 69,
+      "hits_found": 55,
       "review_matches": [
         "J03WMX",
         "J03WN1",

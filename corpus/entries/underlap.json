@@ -4,11 +4,16 @@
   "title": "Underlapping run past the ball on the inside",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball in play on or past the halfway line, at least 15 m from the middle of the pitch's width, one of our outfield players who is more than 2 m behind the ball goes past it on the inside: within 4 seconds, with us keeping the ball throughout, they are more than 2 m ahead of the ball and more than 1 m closer to the middle of the pitch than the ball, while still on the side of the middle the ball started on, having reached at least 4 m/s at some point. The halfway and 15 m conditions are checked on the start frame only. The window runs from the start to the first frame the runner is past. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball in play on or past the halfway line, at least 15 m from the middle of the pitch's width, one of our outfield players who is more than 2 m behind the ball goes past it on the inside: within 4 seconds, with us keeping the ball throughout, they are more than 2 m ahead of the ball and more than 1 m closer to the middle of the pitch than the ball, while still strictly on the side of the middle the ball started on (checked on that frame), having reached at least 4 m/s at some point after the start (speed is taken between consecutive frames, so movement before the start doesn't count). The halfway and 15 m conditions are checked on the start frame only. The window runs from the start to the first frame the runner is past. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function underlap",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -57,15 +62,15 @@
   },
   "phrasings": [
     {
-      "text": "Ball's in their half, fifteen metres or more off the middle: if you're more than two metres behind it, go past it on the inside, so inside four seconds you're over two metres ahead of it and more than a metre nearer the middle without crossing the middle, at four metres a second or more, while we keep it.",
+      "text": "Ball's on or past halfway, fifteen metres or more off the middle: if you're more than two metres behind it, go past it on the inside, so inside four seconds you're over two metres ahead of it and more than a metre nearer the middle but still on this side of it, at four metres a second or more, while we keep it.",
       "source_register": "coaching"
     },
     {
-      "text": "He's underlapped: the ball's out wide in the opposition half, fifteen metres plus from the middle, and from more than two metres behind it he's run inside it, more than a metre nearer the middle but on the same side, to be over two metres ahead inside four seconds at four metres a second or quicker, and they've kept the ball.",
+      "text": "He's underlapped: the ball's out wide, on or past halfway and fifteen metres plus from the middle, and he's gone from more than two metres behind it to over two metres ahead inside four seconds, finishing more than a metre nearer the middle than the ball but still on the same side, at four metres a second or quicker, and they've kept the ball.",
       "source_register": "broadcast"
     },
     {
-      "text": "Underlap: with the ball on or past halfway at least 15 m from the middle at the start, an outfielder more than 2 m behind the ball gets more than 2 m ahead of it within 4 s, more than 1 m nearer the middle than the ball but not past the middle, reaching 4 m/s, with possession kept throughout.",
+      "text": "Underlap: with the ball on or past halfway at least 15 m from the middle at the start, an outfielder more than 2 m behind the ball gets more than 2 m ahead of it within 4 s, more than 1 m nearer the middle than the ball while still on the ball's starting side (not on the middle or across it), reaching 4 m/s, with possession kept throughout.",
       "source_register": "analyst"
     }
   ],
@@ -136,7 +141,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN underlap ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  side : sign(ball.y(s) - middle);\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t WITHIN overlap_time AFTER s WHERE possession = US DURING [s.t, t]\n      AND x(o, t) > ball.x(t) + overlap_margin\n      AND 0 < side * (y(o, t) - middle) < side * (ball.y(t) - middle) - 1m\n      AND max(speed(o) DURING [s.t, t]) >= min_speed;\n  w : window(s.t, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
+    "pitchql": "PATTERN underlap ON match M FOR team US:\n  s : frame(tracking) WHERE possession = US AND ball.x >= halfway AND abs(ball.y - middle) >= carrier_wide;\n  side : sign(ball.y(s) - middle);\n  o : player(outfield(US)) AT s WHERE x < ball.x - overlap_margin;\n  e : o AT t WITHIN overlap_time AFTER s WHERE possession = US DURING [s.t, t]\n      AND x(o, t) > ball.x(t) + overlap_margin\n      AND 0 < side * (y(o, t) - middle) < side * (ball.y(t) - middle) - 1m\n      AND max(speed(o) DURING (s.t, t]) >= min_speed;\n  w : window(s.t, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -171,7 +176,7 @@
         "0 < e.t - s.t <= overlap_time",
         "runner x > ball x + overlap_margin at e",
         "runner more than 1 m nearer the middle than the ball at e, and still on the ball's starting side of the middle",
-        "runner's speed reaches min_speed on some frame from s to e",
+        "runner's speed reaches min_speed on some frame after s, up to e (frame-to-frame speed, so movement before s doesn't count)",
         "e is the first frame where all of these hold"
       ],
       "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
@@ -189,7 +194,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 87 hits and a looser version of it 30 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule follows the ball, not a named carrier, and only the runner's position at the end, so it doesn't check that the run goes round the carrier or what roles the players have. The 1 m sideways margin is fixed in the code. The definition and its thresholds are ours.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 87 hits and a looser version of it 30 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The rule follows the ball, not a named carrier, and only the runner's position at the end, so it doesn't check that the run goes round the carrier or what roles the players have. The 1 m sideways margin is fixed in the code. The same-side check is made on the end frame only, so the path in between is not checked. The definition and its thresholds are ours.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

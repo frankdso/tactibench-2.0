@@ -5,7 +5,7 @@
   "family": "transition",
   "definition": {
     "coordinate_convention": "statsbomb_120x80",
-    "text": "StatsBomb marks a possession From Counter when it started with an open-play turnover outside the counter-attacking team's final third, was at least 75% direct towards goal by its possession-chain metrics, and travelled at least 18 yards towards goal. The rule rebuilds this per possession from events. Take the possession team's first on-ball action that has a location. Skip the possession if that action is a restart (a corner, free-kick, goal-kick, kick-off or throw-in pass, or a corner, free-kick, penalty or kick-off shot) or a goalkeeper action, or if the previous possession ended with a referee drop ball or with an action by this team's own goalkeeper. The first action must be at x below 80. Over all of the team's passes (completed or not) and carries in the possession, the summed forward x gain must be at least 75% of their summed length, and the furthest end x of those passes and carries must be at least 18 units beyond the first action's x. The possession is what is returned.",
+    "text": "StatsBomb marks a possession From Counter when it started with an open-play turnover outside the counter-attacking team's final third, was at least 75% direct towards goal by its possession-chain metrics, and travelled at least 18 yards towards goal (read here as 18 StatsBomb units). The rule rebuilds this per possession from events. Take the possession team's first on-ball action that has a location; it need not be a controlled one (a lost duel, a miscontrol or an incomplete pass can be it), and the rule doesn't check that the other team had the previous possession. Skip the possession if that action is a restart (a corner, free-kick, goal-kick, kick-off or throw-in pass, or a corner, free-kick, penalty or kick-off shot) or a goalkeeper action, or if the previous possession ended with a referee drop ball or with an action by this team's own goalkeeper. The first action must be at x below 80. Over all of the team's passes (completed or not) and carries in the possession, the summed forward x gain must be at least 75% of their summed length, and the furthest end x of those passes and carries must be at least 18 units beyond the first action's x. The possession is what is returned.",
     "citations": [
       {
         "source_id": "statsbomb_spec",
@@ -60,11 +60,11 @@
       }
     },
     {
-      "text": "Our first touch of the possession comes short of their final third and isn't a restart or a keeper's action, and the possession doesn't start straight after a drop ball or after our keeper had it. From there we go direct: at least three-quarters of all the distance our passes, finished or not, and carries cover is forward, and the furthest one ends at least 18 units further up than that first touch.",
+      "text": "Our first on-ball action of the possession, controlled or not, comes short of their final third and isn't a restart or a keeper's action, and the possession doesn't start straight after a drop ball or after our keeper had it; who had the possession before doesn't matter. From there we go direct: at least three-quarters of all the distance our passes, finished or not, and carries cover is forward, and the furthest one ends at least 18 units further up than that first action.",
       "source_register": "coaching"
     },
     {
-      "text": "They pick it up short of the final third, not from a restart, not from their keeper and not straight after a drop ball, and from there it's at least 75 per cent straight at goal across every pass, completed or not, and every carry, with the ball getting at least 18 yards further forward than where they first had it.",
+      "text": "Their first action on the ball in the possession, won or not, is short of the final third, isn't a restart or a keeper's action, and doesn't come straight after a drop ball or after their own keeper had it; from there at least 75 per cent of the ground covered by every pass, completed or not, and every carry is forward, and the ball gets at least 18 units further forward than where that first action was.",
       "source_register": "broadcast"
     },
     {
@@ -73,7 +73,7 @@
     }
   ],
   "sketch": {
-    "caption": "The team's first touch of the possession is short of x 80; its passes and carries then go mostly forward and get at least 18 units further up. Frame: we attack left to right.",
+    "caption": "The team's first on-ball action of the possession is short of x 80; its passes and carries then go mostly forward and get at least 18 units further up. Frame: we attack left to right.",
     "markers": [
       {
         "marker_id": "starter",
@@ -84,7 +84,7 @@
         },
         "number": 6,
         "participant": "starter",
-        "label": "first touch"
+        "label": "first action"
       },
       {
         "marker_id": "ball",
@@ -214,7 +214,7 @@
     "zones": [
       {
         "zone_id": "regain_zone",
-        "label": "first touch before x 80",
+        "label": "first action before x 80",
         "polygon": [
           {
             "x": 0,
@@ -334,7 +334,7 @@
         "results_file": "results/counterattack_sb.euro2020.json"
       }
     ],
-    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18-yard and final-third cut-offs come from the spec; how directness (summed forward x over summed length of passes and carries) and the advance (furthest end x minus start x) are measured is ours. Known gaps: the rule starts from the team's first on-ball action and never checks that the other team had the previous possession (2 of the 372 dev detections follow a possession by the same team; 4 fall outside the Tier C open-play start pool). The cited phrasing quotes only the directness part of StatsBomb's wording; the other phrasings carry the full conditions. Use 1.1.0 matches only; the v1.1 update notes changes to the counterattack logic. F1 is 0.409 on dev (372 found, 141 flags), 0.441 on test and 0.488 on Euro 2020. An earlier attempt reported a dev ceiling near F1 0.46 whatever the directness measure; no run artifact is kept.",
+    "notes": "The target is play_pattern = From Counter, set on every event of the possession; the rule must not read play_pattern. The 75%, 18 (yards in the spec, units here) and final-third cut-offs come from the spec; how directness (summed forward x over summed length of passes and carries) and the advance (furthest end x minus start x) are measured is ours. Known gaps: the rule starts from the team's first on-ball action, which may be uncontrolled, and never checks that the other team had the previous possession (2 of the 372 dev detections follow a possession by the same team; 4 fall outside the Tier C open-play start pool). The cited phrasing quotes only the directness part of StatsBomb's wording; the other phrasings carry the full conditions. Use 1.1.0 matches only; the v1.1 update notes changes to the counterattack logic. F1 is 0.409 on dev (372 found, 141 flags), 0.441 on test and 0.488 on Euro 2020. An earlier attempt reported a dev ceiling near F1 0.46 whatever the directness measure; no run artifact is kept.",
     "overlaps": [
       {
         "other": "counterattack_fifa",
@@ -342,11 +342,11 @@
         "matches": 48,
         "unit": "possessions",
         "count": 141,
-        "other_count": 693,
+        "other_count": 545,
         "pool": 8091,
-        "both": 72,
-        "jaccard": 0.094,
-        "kappa": 0.148,
+        "both": 66,
+        "jaccard": 0.106,
+        "kappa": 0.169,
         "results_file": "results/contested/dev.json"
       }
     ]

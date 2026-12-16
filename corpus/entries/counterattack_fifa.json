@@ -4,7 +4,7 @@
   "title": "Counter-attack (FIFA description, 10 s / four-pass reading)",
   "family": "transition",
   "definition": {
-    "text": "After an open-play regain outside the attacking third, we get the ball into the attacking third under control within 10 seconds, using at most four passes. FIFA describes the counter-attack as winning the ball and attacking at once, at pace and with as few touches as possible, into space in front of or behind the defence, in four phases (regain, move the ball forward quickly, movement off the ball, a quality final ball), but gives no numbers: the 10 s, the four passes and the attacking-third target are our reading. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. The regain must be at x < 80. The ball reaches the attacking third with a completed pass or a carry ending at x ≥ 80, or a controlled action of ours located there. The first such action must start at most 10 s after the regain, in the same period, and our passes from the regain up to and including it, completed or not, must number at most four. Counted once per possession.",
+    "text": "After an open-play regain outside the attacking third, we get the ball into the attacking third under control within 10 seconds, using at most four passes. FIFA describes the counter-attack as winning the ball and attacking at once, at pace and with as few touches as possible, into space in front of or behind the defence, in four phases (regain, move the ball forward quickly, movement off the ball, a quality final ball), but gives no numbers: the 10 s, the four passes and the attacking-third target are our reading. A regain is a StatsBomb possession of ours that follows the other team's possession in the same period. It is placed at our first controlled action (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception), and no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) may come before or at that action. The regain must be at x < 80. Only our actions that start at most 10 s after the regain, in the same period, are looked at. The ball reaches the attacking third with a completed pass or a carry ending at x ≥ 80 that arrives (its start time plus StatsBomb's recorded duration) at most 10 s after the regain, or with a controlled action of ours located at x ≥ 80. Our passes from the regain up to and including the first action that does so, completed or not, must number at most four. Counted once per possession.",
     "citations": [
       {
         "source_id": "fifa_counter_attack",
@@ -56,15 +56,15 @@
   },
   "phrasings": [
     {
-      "text": "Win it back in open play outside their third, then have it under control in their third within ten seconds, four passes at most.",
+      "text": "Win it back in open play outside their third, then get it into their third under control, a completed pass or carry arriving there or a controlled touch there, within ten seconds and with four passes at most.",
       "source_register": "coaching"
     },
     {
-      "text": "They win it in open play away from goal, and inside ten seconds, with no more than four passes, they're in control in the final third.",
+      "text": "They win it in open play outside the final third, and inside ten seconds, with no more than four passes, they've got it into the final third under control.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play regains outside the final third where the ball reaches the final third under control within 10 seconds, using four passes or fewer.",
+      "text": "Open-play regains outside the final third where the ball first reaches the final third under control (a completed pass or carry arriving there, or a controlled action there) within 10 seconds of the regain, with four passes or fewer up to that point.",
       "source_register": "analyst"
     }
   ],
@@ -188,7 +188,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN counterattack_fifa ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND previous(p).period = p.period;\n  r : first event(team = US) IN p WHERE controlled(r)\n      AND NOT exists(restart(team = US) IN p UNTIL r)\n      AND r.x < attacking_third_x;\n  f : first event(team = US) IN p FROM r WHERE reaches_third(f, attacking_third_x)\n      AND f.period = r.period AND f.t - r.t <= max_time_to_final_third\nHAVING count(event(type = Pass, team = US) IN p FROM r TO f) <= max_passes\nRETURN p, clip(r.t - 2s, f.t + 5s);",
+    "pitchql": "PATTERN counterattack_fifa ON match M FOR team US:\n  p : possession(team = US) WHERE previous(p).team = OPP AND previous(p).period = p.period;\n  r : first event(team = US) IN p WHERE controlled(r)\n      AND NOT exists(restart(team = US) IN p UNTIL r)\n      AND r.x < attacking_third_x;\n  f : first event(team = US) IN p FROM r\n      WHERE f.period = r.period AND f.t - r.t <= max_time_to_final_third\n      AND ( (controlled(f) AND f.x >= attacking_third_x)\n         OR (f.type IN [Pass(complete), Carry] AND f.end.x >= attacking_third_x\n             AND f.t + f.duration - r.t <= max_time_to_final_third) )\nHAVING count(event(type = Pass, team = US) IN p FROM r TO f) <= max_passes\nRETURN p, clip(r.t - 2s, f.t + 5s);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -220,8 +220,8 @@
         "r = our first controlled action in p (completed pass, carry, shot, completed dribble or receipt, successful ball recovery, won interception)",
         "no set piece of ours (corner, free kick, goal kick, kick-off, throw-in or penalty) in p up to and including r",
         "r.x < attacking_third_x",
-        "f = our first action from r on that is a completed pass or carry ending at x >= attacking_third_x, or a controlled action located at x >= attacking_third_x",
-        "f.period == r.period and f.t - r.t <= max_time_to_final_third",
+        "f = our first action from r on, starting in the same period with f.t - r.t <= max_time_to_final_third, that is a controlled action located at x >= attacking_third_x, or a completed pass or carry ending at x >= attacking_third_x that arrives in time: f.t + f.duration - r.t <= max_time_to_final_third",
+        "actions starting later than max_time_to_final_third after r, or in another period, are not looked at",
         "count(our passes from r to f inclusive, completed or not) <= max_passes"
       ],
       "returns": "one per possession p: clip(r - 2s, f + 5s)"
@@ -242,19 +242,19 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "One of four counter-attack definitions. StatsBomb's 'From Counter' play pattern and Opta's fast break are provider labels, Wyscout's is a tag, and FIFA's is a coaching description we had to put numbers on; the 10 s, four passes and attacking-third target are our choice, not FIFA's. FIFA also asks for speed, movement off the ball and play into space; the rule checks none of these. FIFA page checked on 2026-12-16, paraphrased, not quoted. Dev (WC 2022 group stage, 48 matches, 8091 possessions): 693 hits against StatsBomb's 141 'From Counter' possessions, 72 in both (51% of StatsBomb's).",
+    "notes": "One of four counter-attack definitions. StatsBomb's 'From Counter' play pattern and Opta's fast break are provider labels, Wyscout's is a tag, and FIFA's is a coaching description we had to put numbers on; the 10 s, four passes and attacking-third target are our choice, not FIFA's. FIFA also asks for speed, movement off the ball and play into space; the rule checks none of these. FIFA page checked on 2026-12-16, paraphrased, not quoted. A pass or carry counts by when it arrives (start time plus StatsBomb's duration), so a carry that enters the third before its end is judged at its end. Dev (WC 2022 group stage, 48 matches, 8,091 possessions): 545 hits against StatsBomb's 141 'From Counter' possessions, 66 in both (47% of StatsBomb's).",
     "overlaps": [
       {
         "other": "counterattack_sb",
         "split": "dev",
         "matches": 48,
         "unit": "possessions",
-        "count": 693,
+        "count": 545,
         "other_count": 141,
         "pool": 8091,
-        "both": 72,
-        "jaccard": 0.094,
-        "kappa": 0.148,
+        "both": 66,
+        "jaccard": 0.106,
+        "kappa": 0.169,
         "results_file": "results/contested/dev.json"
       }
     ]

@@ -10,6 +10,11 @@
         "source_id": "tactibench_operational",
         "locator": "entry line_break_defenders_passed (operational choice, no external threshold)",
         "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
+        "quote": null
       }
     ],
     "coordinate_convention": "metres_105x68",
@@ -39,11 +44,11 @@
   },
   "phrasings": [
     {
-      "text": "A pass that finds our man and leaves at least three of their outfield players, goal-side when we played it, behind the ball when it's received.",
+      "text": "A pass that finds our man and leaves at least three of their outfield players, goal-side when we played it, no longer goal-side of the ball when it's received.",
       "source_register": "coaching"
     },
     {
-      "text": "One completed pass, and at least three outfield players who were goal-side are now on the wrong side of the ball.",
+      "text": "One completed pass, and by the time it's received at least three outfield players who were goal-side when it was played no longer are.",
       "source_register": "broadcast"
     },
     {
@@ -172,7 +177,8 @@
     "evaluator": null,
     "open_questions": [
       "Use the positions at reception, or where the opponents are once they have reacted (e.g. 1 s later)?",
-      "Should the goalkeeper be counted? The rule leaves him out."
+      "Should the goalkeeper be counted? The rule leaves him out.",
+      "The query needs event times and player positions aligned at both the pass and the reception; IDSSE's events and positions are synchronised, but the alignment step isn't written yet."
     ]
   },
   "evidence": {

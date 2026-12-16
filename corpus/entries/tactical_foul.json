@@ -50,15 +50,15 @@
   },
   "phrasings": [
     {
-      "text": "Every time we lose it in open play and give away a foul within five seconds, before we've got it back, outside our own defensive third and with no advantage played.",
+      "text": "Every time we lose it in open play and give away a foul within five seconds, before we've had it back under control in open play, at least 40 units from our own goal line, with no advantage played.",
       "source_register": "coaching"
     },
     {
-      "text": "They've just lost it, and within five seconds, still without the ball and outside their own defensive third, they give away a foul the referee doesn't play advantage on.",
+      "text": "They've just lost it in open play, and within five seconds, before they've had it back under control, at least forty units from their own goal line, they give away a foul the referee doesn't play advantage on.",
       "source_register": "broadcast"
     },
     {
-      "text": "Open-play turnovers where the losing team commits a foul, no advantage played, within 5 s and before it regains control, at least 40 units from its own goal line; one per turnover.",
+      "text": "Open-play turnovers where the losing team commits a foul, no advantage played, within 5 s and before its next controlled action that isn't a restart, at least 40 units from its own goal line; one per turnover.",
       "source_register": "analyst"
     }
   ],
@@ -164,7 +164,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. The rule sees timing and place, not intent: it cannot tell a cynical foul that stops a counter from any other foul in those 5 seconds, and it does not check who was fouled. If our next controlled action is a restart, or there is none in the period, only the 5-second limit applies.",
+    "notes": "Tier B on events: the rule runs on StatsBomb's WC 2022 group stage (dev, 48 matches). No provider labels this pattern, so there is nothing to score against, and its hits have not been reviewed by people yet; StatsBomb has no continuous tracking, so review would need 360 frames or broadcast video. The definition and its thresholds are ours. The rule sees timing and place, not intent: it cannot tell a foul that stops a counter from any other foul in those 5 seconds, and it does not check who was fouled or whether the ball went dead between the loss and the foul. If our next controlled action is a restart, or there is none in the period, only the 5-second limit applies.",
     "hits": {
       "split": "dev",
       "matches": 48,

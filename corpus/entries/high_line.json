@@ -4,11 +4,16 @@
   "title": "High defensive line",
   "family": "other",
   "definition": {
-    "text": "While the opponent has the ball in play on or past the halfway line (in their half), our deepest outfield player is at least 40 m from our goal line, with at least 8 of our outfield players in view, and this holds for at least 3 seconds. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While the opponent has the ball in play on or past the halfway line (in their half), our deepest outfield player is at least 40 m from our goal line, with at least 8 of our outfield players in view, and this holds for at least 3 seconds, measured from its first to its last frame. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function high_line",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -51,20 +56,20 @@
   },
   "phrasings": [
     {
-      "text": "When they've got it in their own half, none of our outfielders is closer than forty metres to our goal, and we hold that for three seconds or more (counted when we can see at least eight of our outfielders).",
+      "text": "When they've got it in their half or on halfway, none of our outfielders in view is closer than forty metres to our goal line, with at least eight of them in view, and we hold that for three seconds or more.",
       "source_register": "coaching"
     },
     {
-      "text": "What a high line: the opposition have it in their own half and not one of these outfield players is within forty metres of his own goal, held for three seconds now, with at least eight of them in the tracking picture.",
+      "text": "What a high line: the opposition have it in their own half or on halfway, and not one of these outfield players in the tracking picture is closer than forty metres to his own goal line, with at least eight of them in it, held for three seconds or more.",
       "source_register": "broadcast"
     },
     {
-      "text": "High line: for at least 3 s while the opponent has the ball on or past halfway, our deepest outfielder stays 40 m or more from our goal line, with 8 or more of our outfielders in view.",
+      "text": "High line: for at least 3 s while the opponent has the ball on or past halfway, our deepest outfielder in view stays 40 m or more from our goal line, with 8 or more of our outfielders in view.",
       "source_register": "analyst"
     }
   ],
   "sketch": {
-    "caption": "Our back four holds 40 m or more from goal while they have it in their own half. We attack left to right.",
+    "caption": "Our deepest outfielder holds 40 m or more from our goal line while they have it on or past halfway. We attack left to right.",
     "markers": [
       {
         "marker_id": "gk",
@@ -227,7 +232,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 296 hits and a looser version of it 41 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The 8-in-view check guards against a missing defender making the line look higher than it is. The definition and its thresholds are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 296 hits and a looser version of it 41 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. The 8-in-view check reduces, but doesn't remove, the chance that a missing defender makes the line look higher than it is: the deepest outfielder can be one of the two not in view. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,

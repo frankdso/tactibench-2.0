@@ -48,15 +48,15 @@
       }
     },
     {
-      "text": "Find a teammate with a completed pass and he's the one who shoots, without scoring, before anyone else touches the ball and before we lose it. He can take as many touches of his own as he needs first.",
+      "text": "Find a teammate with a completed pass, and the first shot he takes after it doesn't score; it has to come before anyone else touches the ball and in the same possession as the data records it. He can take as many touches of his own as he needs first.",
       "source_register": "coaching"
     },
     {
-      "text": "He picks out his teammate, who gets a shot away, straight off or after working it himself, before anyone else gets a touch and without them losing the ball, but it doesn't go in.",
+      "text": "He picks out a teammate with a completed pass, and that teammate's next shot, straight off or after working it himself, comes before anyone else gets a touch and within the same recorded possession, but doesn't go in.",
       "source_register": "broadcast"
     },
     {
-      "text": "Completed passes with a recipient whose next non-goal shot comes later in the same possession with no Pass, Carry, Dribble, Shot, Ball Receipt, Ball Recovery, Interception, Clearance, Miscontrol, Block, Goal Keeper or Shield event by any other player in between.",
+      "text": "Completed passes with a recipient whose first Shot after the pass is not a goal and comes later in the same possession, with no Pass, Carry, Dribble, Shot, Ball Receipt, Ball Recovery, Interception, Clearance, Miscontrol, Block, Goal Keeper or Shield event by any other player in between.",
       "source_register": "analyst"
     }
   ],

@@ -4,11 +4,16 @@
   "title": "Run in behind the defensive line",
   "family": "spatial_run",
   "definition": {
-    "text": "While we have the ball no more than 10 m inside our own half (ball x at least 42.5 m) and keep it in play for the next 2 seconds, one of our outfield players who is level with or behind the opponent's offside line (their second-deepest player, keeper included; undefined with fewer than two opponents in view) is, within those 2 seconds, at least 2 m beyond the line as it is on that frame, having reached at least 6 m/s at some point from the start to that frame. The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
+    "text": "While we have the ball no more than 10 m inside our own half (ball x at least 42.5 m) and keep it in play for the next 2 seconds, one of our outfield players who is level with or behind the opponent's offside line (their second-deepest player, keeper included; undefined with fewer than two opponents in view) is, within those 2 seconds, at least 2 m beyond the line as it is on that frame, having reached at least 6 m/s at some point after the start, up to that frame (speed is taken between consecutive frames, so movement before the start doesn't count). The window runs from the start to the first frame this happens. Each qualifying stretch is returned as a window of frames; windows no more than 10 s apart in the same period, with the ball in play between them, are merged into one.",
     "citations": [
       {
         "source_id": "tactibench_operational",
         "locator": "function run_in_behind",
+        "quote": null
+      },
+      {
+        "source_id": "idsse_2025",
+        "locator": "positions_raw_observed, 7 matches",
         "quote": null
       }
     ],
@@ -51,11 +56,11 @@
   },
   "phrasings": [
     {
-      "text": "When we've got it no deeper than ten metres into our half, start level with their second-last man or behind him, keeper counted, and inside two seconds be two metres past him, hitting six metres a second on the way, while we keep the ball for those two seconds.",
+      "text": "When we've got it no deeper than ten metres into our half, start level with their second-last man or behind him, keeper counted, and inside two seconds be at least two metres past the line their second-last man makes at that moment, hitting six metres a second or more on the way, while we keep the ball for those two seconds.",
       "source_register": "coaching"
     },
     {
-      "text": "He's gone in behind: his side have it no deeper than ten metres into their own half, he starts level with the second-last opponent, and inside two seconds he's two metres beyond that line, touching six metres a second, with the ball kept throughout.",
+      "text": "He's gone in behind: his side have it no deeper than ten metres into their own half, he starts level with the second-last opponent or behind him, and inside two seconds he's at least two metres beyond that line, touching six metres a second or more, with the ball kept throughout.",
       "source_register": "broadcast"
     },
     {
@@ -64,7 +69,7 @@
     }
   ],
   "sketch": {
-    "caption": "Our striker starts level with the line and is two metres past it within two seconds. We attack left to right.",
+    "caption": "One of our outfielders starts level with the line and is at least two metres past it within two seconds. We attack left to right.",
     "markers": [
       {
         "marker_id": "runner",
@@ -166,7 +171,7 @@
     "zones": []
   },
   "query": {
-    "pitchql": "PATTERN run_in_behind ON match M FOR team US:\n  r : player(outfield(US)) AT t0 WHERE ball.x >= halfway - 10m AND x <= offside_line(OPP)\n      AND possession = US DURING [t0, t0 + run_time];\n  e : r AT t WITHIN run_time AFTER t0 WHERE x >= offside_line(OPP) + beyond_margin\n      AND max(speed(r) DURING [t0, e.t]) >= min_speed;\n  w : window(t0, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
+    "pitchql": "PATTERN run_in_behind ON match M FOR team US:\n  r : player(outfield(US)) AT t0 WHERE ball.x >= halfway - 10m AND x <= offside_line(OPP)\n      AND possession = US DURING [t0, t0 + run_time];\n  e : r AT t WITHIN run_time AFTER t0 WHERE x >= offside_line(OPP) + beyond_margin\n      AND max(speed(r) DURING (t0, e.t]) >= min_speed;\n  w : window(t0, first e.t)\nRETURN merge(w, max_gap = 10s, same_period, ball_in_play_between);",
     "pitchql_version": "0.1.0",
     "logic": {
       "steps": [
@@ -194,7 +199,7 @@
         "runner x at r <= offside line at r",
         "0 < e.t - r.t <= run_time",
         "runner x at e >= offside line at e + beyond_margin",
-        "runner's speed reaches min_speed on some frame from r to e",
+        "runner's speed reaches min_speed on some frame after r, up to e (frame-to-frame speed, so movement before r doesn't count)",
         "e is the first frame where all of these hold"
       ],
       "returns": "windows of frames (w.start, w.end), merged when no more than 10 s apart in the same period with the ball in play in between"
@@ -214,11 +219,11 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The thresholds were tuned on the four Düsseldorf home matches. The review sample (results/tier_b/sample.json) comes from the other three (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), where the rule finds 27 hits and a looser version of it 45 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Beyond the line is measured against the line on each frame, so defenders stepping up past a runner can also count, and the 6 m/s can be in any direction. The rule doesn't check for a pass or who has the ball. The definition and its thresholds are ours and still need an external source.",
+    "notes": "Tier B: needs every player's position, so it runs on IDSSE tracking (seven matches, two Bundesliga and five 2. Bundesliga; 25 Hz resampled to 5 Hz), once from each team's side. Possession and ball in/out of play are IDSSE's own per-frame flags. The review sample (results/tier_b/sample.json) is drawn only from three designated review matches (J03WMX Köln v Bayern, J03WN1 Bochum v Leverkusen, J03WR9 Düsseldorf v Kaiserslautern), chosen so two of the three don't involve Düsseldorf. They are not a clean held-out split: no tuning log was kept, and the same matches were in an earlier, discarded sample. In them the rule finds 26 hits and a looser version of it 46 near-misses (windows that overlap no hit); 5 hits and 2 near-misses are drawn for two raters to label on 2-D animations. No one has labelled them yet, so there is no precision figure; the labels will give precision and agreement, not recall. Beyond the line is measured against the line on each frame, so defenders stepping up past a runner can also count, and the 6 m/s can be in any direction. The rule doesn't check for a pass or who has the ball. The definition and its thresholds are ours and still need an external source.",
     "verification": {
       "dataset": "idsse",
       "matches": 3,
-      "hits_found": 27,
+      "hits_found": 26,
       "review_matches": [
         "J03WMX",
         "J03WN1",

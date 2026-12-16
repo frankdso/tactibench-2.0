@@ -26,11 +26,11 @@
   },
   "phrasings": [
     {
-      "text": "However we win it off them in open play, it counts from our first controlled touch; getting it back from a restart doesn't.",
+      "text": "However we win it off them, straight after their possession and in the same period, it counts from our first controlled action, unless a set piece of ours comes before or at that action.",
       "source_register": "coaching"
     },
     {
-      "text": "They've won it back from the opposition in open play, and they've got it under control.",
+      "text": "They've won it back from the opposition in open play, in the same period, and they've got it under control.",
       "source_register": "broadcast"
     },
     {
@@ -137,7 +137,7 @@
     "competitions": [],
     "provider_flag": null,
     "results": [],
-    "notes": "Contested with ball_recovery_opta. Wyscout's glossary also counts 'positioning recoveries', where no duel or interception was needed; checked on 2026-12-16, paraphrased, not quoted. On StatsBomb data the recovery is rebuilt from possession changes rather than an event type. Dev (WC 2022 group stage, 48 matches): 3029 open-play possession starts. This reading takes the whole pool by construction, so it contains the Opta set (1309) and kappa is reported as null; the Jaccard of 0.432 only says what share the Opta reading takes.",
+    "notes": "Contested with ball_recovery_opta. Wyscout's glossary also counts 'positioning recoveries', where no duel or interception was needed; checked on 2026-12-16, paraphrased, not quoted. On StatsBomb data the recovery is rebuilt from possession changes rather than an event type. Dev (WC 2022 group stage, 48 matches): 3,029 open-play possession starts. This reading takes the whole pool by construction, so it contains the Opta set (1,309). Kappa is 0: when one reading takes the whole pool, observed agreement equals chance agreement, so kappa is defined but says nothing about the other reading. The Jaccard of 0.432 only says what share the Opta reading takes.",
     "overlaps": [
       {
         "other": "ball_recovery_opta",
@@ -149,7 +149,7 @@
         "pool": 3029,
         "both": 1309,
         "jaccard": 0.432,
-        "kappa": null,
+        "kappa": 0.0,
         "results_file": "results/contested/dev.json"
       }
     ]

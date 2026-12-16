@@ -45,6 +45,8 @@ def completed(e):
 def progressive_opta(evs, min_start_x=40, min_progress=0.25):
     found = set()
     for e in passes(evs):
+        if name(e, "pass", "type") == "Throw-in":
+            continue  # Opta keeps throw-ins apart from passes
         start, end = e["location"], e["pass"]["end_location"]
         if completed(e) and start[0] >= min_start_x and to_goal(*end) <= (1 - min_progress) * to_goal(*start):
             found.add(e["id"])
@@ -217,8 +219,11 @@ def counterattack_fifa(evs, max_time_to_final_third=10, max_passes=4, attacking_
                 end = e["pass"]["end_location"]
             elif kind == "Carry":
                 end = e["carry"]["end_location"]
-            # the ball has to get there under control: a completed pass, a carry, or a touch already in the third
-            reached = (gains_control(e) and e["location"][0] >= attacking_third_x) or bool(end and end[0] >= attacking_third_x)
+            # the ball has to get there under control and in time: a completed pass or carry that arrives
+            # within the limit (start time plus StatsBomb's duration), or a controlled touch already in the third
+            arrives = clock(e) + (e.get("duration") or 0) - start <= max_time_to_final_third
+            reached = ((gains_control(e) and e["location"][0] >= attacking_third_x)
+                       or bool(end and end[0] >= attacking_third_x and arrives))
             if kind == "Pass":
                 passes_made += 1
             if reached:
@@ -309,7 +314,7 @@ GROUPS = {
         "cutback_sb": flag("cutback_sb"),
         "cutback_opta": cutback_opta,
     }),
-    "through_ball": ("passes with a 360 frame showing 8+ outfield defenders", framed_passes, {
+    "through_ball": ("passes other than corners, goal kicks, kick-offs and throw-ins (free kicks stay in), with a 360 frame showing 8+ outfield defenders", framed_passes, {
         "through_ball": through_ball_flag,
         "through_ball_opta": through_ball_opta,
         "through_pass_wyscout": through_pass_wyscout,
@@ -343,9 +348,10 @@ RUNS_QUERY = {"progressive_pass_opta", "progressive_pass_wyscout", "cross_wyscou
 
 
 def kappa(a, b, pool):
-    """Cohen's kappa over the pool. None when a reading is empty or takes the whole pool, where it says nothing."""
+    """Cohen's kappa over the pool. When one reading takes the whole pool it is 0 by definition (agreement
+    equals chance), which says nothing about the other reading; None only when chance agreement is total."""
     n = len(pool)
-    if not n or not a or not b or len(a) == n or len(b) == n:
+    if not n:
         return None
     agree = (len(a & b) + n - len(a | b)) / n
     pa, pb = len(a) / n, len(b) / n
