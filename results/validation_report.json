@@ -32,10 +32,6 @@
         [
           "Tier C",
           "14 pairs of rival definitions compared. Agreement (kappa) runs from 0.00 to 0.75."
-        ],
-        [
-          "Hard set",
-          "0 of 24 moments ruled on so far."
         ]
       ]
     },
@@ -54,7 +50,7 @@
             "A query we run has to say what runs it. One we haven't settled has to list what's still open.",
             "A Tier A entry has to say which StatsBomb flag it's checked against, and its query can't peek at that flag. Tier B needs a dataset. Tier C has to name its rivals.",
             "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. Nothing gets frozen while its query syntax is still open.",
-            "The generated pages (coverage, card, this report, the clips and the hard set) have to be up to date."
+            "The generated pages (coverage, card, this report and the clips) have to be up to date."
           ]
         }
       ]
@@ -598,80 +594,6 @@
       "paragraphs": [
         "A clip only counts as yes or no once two of us have given the same answer. Anything else stays undecided. Precision is the share of decided clips that were a yes."
       ]
-    },
-    {
-      "id": "hard_set",
-      "title": "Hard set",
-      "paragraphs": [
-        "24 moments where two definitions of the same thing disagree, 3 for each idea. We each say whether it's the real thing before seeing which definition said what."
-      ],
-      "table": {
-        "columns": [
-          "Idea",
-          "Moments",
-          "Ruled on",
-          "Said 'depends'",
-          "Closest to what we said"
-        ],
-        "rows": [
-          [
-            "Progressive pass",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Cross",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Cutback",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Through ball",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "High regain",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Recovery",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Counterattack",
-            3,
-            0,
-            0,
-            "–"
-          ],
-          [
-            "Counterpress",
-            3,
-            0,
-            0,
-            "–"
-          ]
-        ]
-      }
     }
   ],
   "entries": {

@@ -37,7 +37,7 @@ def test_stated_misses_what_is_not_there(value, unit, text):
 def test_report_has_its_sections_and_is_current():
     report = validation.build()
     ids = [s["id"] for s in report["sections"]]
-    assert ids[0] == "summary" and "rules" in ids and "hard_set" in ids
+    assert ids[0] == "summary" and "rules" in ids
     assert not validation.stale()
 
 

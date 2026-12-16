@@ -126,67 +126,6 @@ def coverage(query):
     return {**matrix, "count": len(rows), "rows": rows}
 
 
-def hard_set():
-    from .hardset import SET_FILE
-
-    return read(SET_FILE)
-
-
-def hard_scene(case_id):
-    from .hardset import scene
-
-    case = next((c for c in hard_set()["cases"] if c["case"] == case_id), None)
-    if case is None:
-        raise Problem(404, f"no case {case_id}")
-    try:
-        return scene(case)
-    except (OSError, ValueError) as e:
-        raise Problem(503, f"needs the StatsBomb open data on this machine; run python -m tactibench run all "
-                           f"--split dev once to download it ({e.__class__.__name__})")
-
-
-def rulings():
-    from .hardset import RULINGS, score
-
-    try:
-        result = score(RULINGS)
-    except SystemExit as e:
-        raise Problem(409, str(e))
-    return result
-
-
-def reviewer_file(name, folder):
-    slug = re.sub(r"\W+", "_", name.strip().lower()).strip("_")
-    if not slug:
-        raise Problem(400, "a name is needed")
-    return folder / f"{slug}.json"
-
-
-def rulings_of(name):
-    from .hardset import RULINGS
-
-    return read(reviewer_file(name, RULINGS))
-
-
-def save_rulings(body):
-    from . import hardset
-
-    hard = hard_set()
-    problems = hardset.check_rulings(body, hard)
-    if problems:
-        status = 409 if any("hard set" in p and "current one" in p for p in problems) else 400
-        raise Problem(status, "; ".join(problems[:5]))
-    path = reviewer_file(body["reviewer"], hardset.RULINGS)
-    record = {"set": hard["set"], "reviewer": body["reviewer"].strip(),
-              "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "rulings": {c: {"answer": r["answer"], "note": r.get("note", "").strip()}
-                          for c, r in sorted(body["rulings"].items())}}
-    hardset.RULINGS.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
-    refresh_reports()
-    return {"saved": f"/api/hardset/rulings/{path.stem}", "ruled": len(record["rulings"]), "score": rulings()}
-
-
 def save_audits(pid, body):
     """Record phrasing audits on an entry: [{index, text, same_meaning, notes}], checked by one person."""
     from pydantic import ValidationError
@@ -335,11 +274,6 @@ ROUTES = [
     ("GET", r"/api/review/labels", lambda q: {"raters": raters()}),
     ("GET", r"/api/review/labels/([^/]+)", lambda q, name: labels_of(name)),
     ("POST", r"/api/review/labels", None),
-    ("GET", r"/api/hardset", lambda q: hard_set()),
-    ("GET", r"/api/hardset/cases/([^/]+)/scene", lambda q, cid: hard_scene(cid)),
-    ("GET", r"/api/hardset/rulings", lambda q: rulings()),
-    ("GET", r"/api/hardset/rulings/([^/]+)", lambda q, name: rulings_of(name)),
-    ("POST", r"/api/hardset/rulings", "rulings"),
     ("POST", r"/api/entries/([^/]+)/audits", "audits"),
 ]
 
@@ -360,11 +294,6 @@ INDEX = {
         "GET /api/review/labels": "who has sent labels",
         "GET /api/review/labels/{rater}": "one rater's labels",
         "POST /api/review/labels": "send the file Verify's Export button makes: {sample, rater, labels}",
-        "GET /api/hardset": "the Tier C hard set: cases where rival readings disagree",
-        "GET /api/hardset/cases/{case}/scene": "the moment as a pitch scene, built from your local StatsBomb download",
-        "GET /api/hardset/rulings": "rulings so far, scored per idea",
-        "GET /api/hardset/rulings/{reviewer}": "one reviewer's rulings",
-        "POST /api/hardset/rulings": "send rulings: {set, reviewer, rulings: {case: {answer: yes|no|depends, note}}}",
         "POST /api/entries/{id}/audits": "record phrasing audits: {checked_by, audits: [{index, text, same_meaning, notes}]}",
     },
 }
@@ -386,8 +315,6 @@ def handle(method, url, body=None):
                 continue
             if fn is None:
                 return 201, save_labels(body)
-            if fn == "rulings":
-                return 201, save_rulings(body)
             if fn == "audits":
                 return 201, save_audits(*m.groups(), body)
             return 200, fn(query, *m.groups())

@@ -34,14 +34,12 @@ def sha256(path):
 
 def counts():
     entries = [json.loads(p.read_text()) for p in sorted((ROOT / "corpus/entries").glob("*.json"))]
-    hard = ROOT / "results/tier_c/hard_set.json"
     return {
         "entries": len(entries),
         "sources": len(list((ROOT / "corpus/sources").glob("*.json"))),
         "tiers": dict(sorted(Counter(e["evidence"]["tier"] for e in entries).items())),
         "review_status": dict(sorted(Counter(e["review"]["status"] for e in entries).items())),
         "phrasings": sum(len(e["phrasings"]) for e in entries),
-        "hard_set_cases": len(json.loads(hard.read_text())["cases"]) if hard.exists() else 0,
     }
 
 

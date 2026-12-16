@@ -625,10 +625,7 @@
             0.124
           ]
         ]
-      },
-      "paragraphs": [
-        "We also picked 24 moments where two definitions disagree (3 for each idea) for the hard set. Each of us says whether it's the real thing before seeing which definition said what, and 'depends' marks a genuine borderline case. None ruled on yet."
-      ]
+      }
     },
     {
       "id": "limits",
@@ -698,10 +695,6 @@
           [
             "python -m tactibench agreement",
             "score the clip labels"
-          ],
-          [
-            "python -m tactibench hardset",
-            "draw the hard set (only once)"
           ],
           [
             "python -m tactibench review <entry> reviewed --by A --by B",

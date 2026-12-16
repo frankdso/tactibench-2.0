@@ -170,20 +170,6 @@ def reports(args):
     return 0
 
 
-def hardset(args):
-    from .hardset import SET_FILE, draw
-
-    if SET_FILE.exists() and not args.again:
-        print("results/tier_c/hard_set.json already exists; it is drawn once. Use --again to redraw.")
-        return 1
-    payload = draw(per_group=args.per_group)
-    print(f"hard set {payload['set']}: {len(payload['cases'])} cases where rival readings disagree")
-    for group, n in payload["disagreements_found"].items():
-        print(f"  {group:18} {n:6} disagreements on dev")
-    refresh_coverage()
-    return 0
-
-
 def review(args):
     import json
 
@@ -230,7 +216,7 @@ def release(args):
         return 1
     c = manifest["counts"]
     print(f"TactiBench {args.version} at {manifest['commit'][:7]}{' (with uncommitted changes)' if manifest['dirty'] else ''}")
-    print(f"  {len(manifest['files'])} files, {c['entries']} entries, {c['phrasings']} phrasings, {c['hard_set_cases']} hard set cases")
+    print(f"  {len(manifest['files'])} files, {c['entries']} entries, {c['phrasings']} phrasings")
     print(f"  {folder.relative_to(ROOT)}/ and {zip_path.relative_to(ROOT)} (checksums in manifest.json)")
     return 0
 
@@ -288,11 +274,6 @@ def main():
 
     p = commands.add_parser("reports", help="rewrite the coverage matrix, benchmark card and validation report")
     p.set_defaults(run=reports)
-
-    p = commands.add_parser("hardset", help="draw the Tier C hard set: cases where rival readings disagree")
-    p.add_argument("--per-group", type=int, default=3)
-    p.add_argument("--again", action="store_true", help="redraw even though a hard set exists")
-    p.set_defaults(run=hardset)
 
     p = commands.add_parser("review", help="set an entry's review status (in_review, reviewed, frozen)")
     p.add_argument("pattern")

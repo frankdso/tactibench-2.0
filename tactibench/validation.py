@@ -25,7 +25,7 @@ RULES = [
     "Tier B needs a dataset. Tier C has to name its rivals.",
     "Nothing gets marked reviewed without two reviewers and every phrasing we wrote checked as meaning the same thing. "
     "Nothing gets frozen while its query syntax is still open.",
-    "The generated pages (coverage, card, this report, the clips and the hard set) have to be up to date.",
+    "The generated pages (coverage, card, this report and the clips) have to be up to date.",
 ]
 
 UNIT_WORDS = {"seconds": "s", "metres": " m", "m_per_s": " m/s", "sb_units": " units", "degrees": "°",
@@ -109,14 +109,6 @@ def review_state():
         return {"error": str(e)}
 
 
-def hard_set_state():
-    from .hardset import RULINGS, SET_FILE, score
-
-    if not SET_FILE.exists():
-        return None
-    return score(RULINGS)
-
-
 def build(report=None):
     report = report or check()
     if report.errors:
@@ -142,9 +134,6 @@ def build(report=None):
             gaps.append([entries[pid].title, "No phrasing writes " + " or ".join(r["unstated"])
                          + ". Probably said another way, but worth checking."])
 
-    def titled(ids):
-        return " and ".join(entries[i].title if i in entries else i for i in ids.split(", ")) if ids else "–"
-
     review = review_state()
     review_rows = []
     if review and "patterns" in review:
@@ -155,7 +144,6 @@ def build(report=None):
                                 "–" if row["precision"] is None else row["precision"],
                                 "–" if row["kappa"] is None else row["kappa"]])
 
-    hard = hard_set_state()
     tier_a = [r for r in cov["rows"] if r["held_out"]]
     held = [s for r in tier_a for s in r["held_out"].values()]
     pairs = [p for g in json.loads((ROOT / "results" / "contested" / "dev.json").read_text())["groups"].values()
@@ -184,8 +172,6 @@ def build(report=None):
                              f"Labelled by {len(review['raters'])} of us, agreement (kappa) {review.get('kappa')}."],
             ["Tier C", f"{len(pairs)} pairs of rival definitions compared. Agreement (kappa) runs from "
                        f"{min(kappas):.2f} to {max(kappas):.2f}."],
-            ["Hard set", "Not drawn yet." if not hard else
-                         f"{hard['ruled']} of {hard['cases']} moments ruled on so far."],
         ]),
         section("rules", "What the checker won't let through", lists=[{"title": None, "items": RULES}],
                 paragraphs=None if not report.warnings else ["Current warnings: " + "; ".join(report.warnings)]),
@@ -210,14 +196,6 @@ def build(report=None):
                 paragraphs=["A clip only counts as yes or no once two of us have given the same answer. Anything "
                             "else stays undecided. Precision is the share of decided clips that were a yes."]),
     ]
-    if hard:
-        sections.append(section("hard_set", "Hard set", paragraphs=[
-            f"{hard['cases']} moments where two definitions of the same thing disagree, "
-            f"{hard['cases'] // max(len(hard['groups']), 1)} for each idea. We each say whether it's the real thing "
-            "before seeing which definition said what."],
-            table={"columns": ["Idea", "Moments", "Ruled on", "Said 'depends'", "Closest to what we said"],
-                   "rows": [[g.replace("_", " ").capitalize(), r["cases"], r["ruled"], r["boundary"],
-                             titled(r["favoured"])] for g, r in hard["groups"].items()]}))
     for s in sections:
         for key in ("table", "paragraphs"):
             if s.get(key) is None:

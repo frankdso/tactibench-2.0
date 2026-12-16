@@ -103,7 +103,6 @@ REPRODUCE = [
     ["python -m tactibench count", "count the Tier B event rules"],
     ["python -m tactibench compare", "run the Tier C rival definitions side by side"],
     ["python -m tactibench agreement", "score the clip labels"],
-    ["python -m tactibench hardset", "draw the hard set (only once)"],
     ["python -m tactibench review <entry> reviewed --by A --by B", "mark an entry reviewed or frozen"],
     ["python -m tactibench reports", "rewrite the coverage table, this card and the validation report"],
     ["python -m tactibench release --version 0.1.0", "bundle a release with checksums"],
@@ -155,18 +154,6 @@ def tier_b_tracking(entries):
             for p, c in sorted(sample["counts"].items())]
     return sample, {"columns": ["Entry", "Found", "Near misses", "Clips of hits", "Clips of near misses"],
                     "rows": rows}
-
-
-def hard_set_note():
-    from .hardset import RULINGS, SET_FILE, score
-
-    if not SET_FILE.exists():
-        return None
-    h = score(RULINGS)
-    return [f"We also picked {h['cases']} moments where two definitions disagree ({h['cases'] // len(h['groups'])} "
-            "for each idea) for the hard set. Each of us says whether it's the real thing before seeing which "
-            "definition said what, and 'depends' marks a genuine borderline case. "
-            + (f"{h['ruled']} of {h['cases']} ruled on so far." if h["ruled"] else "None ruled on yet.")]
 
 
 def tier_c_table(entries):
@@ -298,8 +285,7 @@ def build(report=None):
                 f"Labelled so far: none of the {t['review_clips']} clips."
                 if not any(r["raters"] for r in rows) else
                 "The scored labels are in results/tier_b/report.json."]),
-            section("tier_c", "Tier C overlaps (group stage)", table=tier_c_table(entries),
-                    paragraphs=hard_set_note()),
+            section("tier_c", "Tier C overlaps (group stage)", table=tier_c_table(entries)),
             section("limits", "What it can't tell you", lists=[{"title": None, "items": [
                 line.format(**numbers) for line in LIMITATIONS]}]),
             section("ethics", "Licences and the people in the data", lists=[{"title": None, "items": ETHICS}]),

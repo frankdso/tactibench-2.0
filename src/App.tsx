@@ -9,7 +9,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import Card from './Card'
-import HardSet from './HardSet'
 import Validation from './Validation'
 import Coverage from './Coverage'
 import ExportSvg from './ExportSvg'
@@ -482,7 +481,7 @@ export default function App() {
   const [hoveredRole, setHoveredRole] = useState<string | null>(null)
   const [editorDirty, setEditorDirty] = useState(false)
   const [view, setView] = useState<'perspective' | 'plan' | 'edit'>('perspective')
-  const [page, setPage] = useState<'catalogue' | 'coverage' | 'card' | 'validation' | 'hardset'>('catalogue')
+  const [page, setPage] = useState<'catalogue' | 'coverage' | 'card' | 'validation'>('catalogue')
 
   /**
    * Ask before throwing away unsaved work.
@@ -565,7 +564,6 @@ export default function App() {
                 ['catalogue', 'Tactics'],
                 ['coverage', 'Coverage'],
                 ['validation', 'Validation'],
-                ['hardset', 'Hard set'],
                 ['card', 'Benchmark card'],
               ] as const
             ).map(([target, label]) => (
@@ -615,8 +613,6 @@ export default function App() {
         <Card />
       ) : page === 'validation' ? (
         <Validation />
-      ) : page === 'hardset' ? (
-        <HardSet titles={titles} />
       ) : page === 'coverage' ? (
         <Coverage
           onOpen={(id) => {

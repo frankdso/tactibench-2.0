@@ -8,8 +8,8 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('api client', () => {
   it('returns the data on success', async () => {
-    vi.stubGlobal('fetch', reply(201, '{"ruled": 3}'))
-    expect(await post('/api/hardset/rulings', {})).toEqual({ ok: true, data: { ruled: 3 } })
+    vi.stubGlobal('fetch', reply(201, '{"labelled": 3}'))
+    expect(await post('/api/review/labels', {})).toEqual({ ok: true, data: { labelled: 3 } })
   })
 
   it("passes on the API's own error", async () => {
