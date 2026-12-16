@@ -1,0 +1,27 @@
+TactiBench corpus and results
+Copyright (c) 2026 Khush Golani and Francis D Souza
+
+The entries and sources in corpus/ and the results files in results/ are
+licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt them for any purpose, as long as you give credit,
+link to the licence and say whether you made changes. Suggested credit:
+
+  Khush Golani and Francis D Souza. TactiBench: a visual and reproducible
+  benchmark of soccer tactical queries. Carleton University, 2026.
+  https://github.com/frankdso/tactibench-2.0
+
+This covers only what we wrote and computed. It does not change the terms of
+the data or text we drew on:
+- Quotes from provider definitions (Opta, Wyscout, FIFA, StatsBomb) and from
+  the cited papers stay with their owners and are included for citation.
+- Results computed from StatsBomb open data (results/*.json, results/events/,
+  results/contested/, and the evidence numbers in corpus/entries/) are derived
+  from data StatsBomb licenses for non-commercial use with attribution; check
+  their terms before any commercial use.
+- Results computed from IDSSE tracking (results/tier_b/) also need the IDSSE
+  citation: Bassek, Rein, Weber & Memmert (2025), An integrated dataset of
+  spatiotemporal and event data in elite soccer, Scientific Data 12:195,
+  https://doi.org/10.1038/s41597-025-04505-y (CC BY 4.0).

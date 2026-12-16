@@ -83,6 +83,9 @@ LIMITATIONS = [
 ]
 
 ETHICS = [
+    "Our code is MIT licensed. Our entries, sources and results are CC BY 4.0: use and adapt them for anything, "
+    "with credit. That covers only what we wrote and computed; quotes stay with their owners, and results "
+    "computed from StatsBomb data are still bound by StatsBomb's non-commercial terms.",
     "Match data covers professional matches that were broadcast publicly. StatsBomb events name players; they are "
     "not redistributed here and are downloaded by each user under StatsBomb's terms.",
     "The review clips redistribute IDSSE positions only, with no player names or shirt numbers, and carry the "
@@ -208,7 +211,8 @@ def build(report=None):
                 ["Versions", f"entry schema {', '.join(schema)}; PitchQL {', '.join(versions)}; "
                              f"StatsBomb open data 1.1.0"],
                 ["Status", "every entry is a draft; nothing is frozen yet"],
-                ["Licence", "none chosen yet for the code or the corpus; data keeps its own licences (below)"],
+                ["Licence", "code MIT (LICENSE); corpus and results CC BY 4.0 (corpus/LICENSE); data keeps its own "
+                            "licences (below)"],
             ]),
             section("purpose", "What it's for", paragraphs=PURPOSE, lists=[
                 {"title": "Meant for", "items": USERS},
