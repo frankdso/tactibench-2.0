@@ -72,11 +72,12 @@ export function DocSection({ s }: { s: Section }) {
   )
 }
 
-export function Doc({ title, intro, meta, sections }: {
+export function Doc({ title, intro, meta, sections, footer }: {
   title: string
   intro?: string
   meta?: ReactNode
   sections: Section[]
+  footer?: ReactNode
 }) {
   return (
     <main className="card-page">
@@ -96,6 +97,7 @@ export function Doc({ title, intro, meta, sections }: {
         {sections.map((s) => (
           <DocSection key={s.id} s={s} />
         ))}
+        {footer}
       </article>
     </main>
   )

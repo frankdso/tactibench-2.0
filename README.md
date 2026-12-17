@@ -77,7 +77,9 @@ Going to `/api` lists everything it can do. The useful bits are `/api/entries` f
 
 None of the match data is in this repo, because we're not allowed to pass it on.
 
-StatsBomb's open data (version 1.1.0) downloads into `data/statsbomb/` by itself the first time something needs it. It's free for non-commercial use as long as you credit StatsBomb.
+<img src="public/statsbomb-logo.png" alt="StatsBomb" width="220">
+
+All the event data comes from StatsBomb's open data (version 1.1.0). It downloads into `data/statsbomb/` by itself the first time something needs it. It's free for non-commercial use as long as you credit StatsBomb and show their logo, which is why it's here and in the app.
 
 The IDSSE tracking data (Bassek et al. 2025) you'll have to grab yourself from https://doi.org/10.1038/s41597-025-04505-y. Put the raw XML files in `data/idsse/`. You only need it for `track`.
 

@@ -552,6 +552,44 @@
   }
 }
 
+/* StatsBomb's colour logo is made for a light background, so it sits on a white chip. */
+
+.data-credit {
+  align-items: flex-start;
+  border-top: 1px solid var(--rule);
+  color: var(--faint);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--step--2);
+  gap: 0.45rem;
+  margin-top: auto;
+  padding: 1rem 1.25rem 1.25rem;
+  text-decoration: none;
+}
+
+.data-credit img {
+  background: #fff;
+  border-radius: 4px;
+  box-sizing: content-box;
+  height: auto;
+  padding: 0.4rem 0.55rem;
+  width: 9rem;
+}
+
+.data-credit:hover {
+  color: var(--muted);
+}
+
+.data-credit:focus-visible {
+  outline: 2px solid var(--us);
+  outline-offset: -2px;
+}
+
+.card-body .data-credit {
+  margin-top: 2.5rem;
+  padding-left: 0;
+}
+
 /* --------------------------------------------------------------- coverage */
 
 /* One table, read left to right: the big numbers in the header drop as an

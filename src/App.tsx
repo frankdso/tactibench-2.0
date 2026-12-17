@@ -28,6 +28,7 @@ import {
   type LoadedEntry,
   type Source,
 } from './corpus'
+import DataCredit from './DataCredit'
 
 interface DatasetInfo {
   title: string
@@ -513,6 +514,7 @@ export default function App() {
             ))}
           </div>
         ))}
+        <DataCredit />
       </nav>
 
       {page === 'card' ? (

@@ -1,5 +1,6 @@
 // The benchmark card, as written by `python -m tactibench card` to results/benchmark_card.json.
 
+import DataCredit from './DataCredit'
 import { Doc, Missing, type Section } from './Doc'
 
 const files = import.meta.glob<BenchmarkCard>('../results/benchmark_card.json', { eager: true, import: 'default' })
@@ -29,6 +30,7 @@ export default function Card() {
         </>
       }
       sections={card.sections}
+      footer={<DataCredit />}
     />
   )
 }
