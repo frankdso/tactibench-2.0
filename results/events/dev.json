@@ -71,7 +71,82 @@
       "hits": 315,
       "per_match": 6.6,
       "unit": "dribble"
+    },
+    "direct_free_kick_on_target": {
+      "hits": 8,
+      "per_match": 0.2,
+      "unit": "shot"
+    },
+    "headed_shot_from_corner": {
+      "hits": 74,
+      "per_match": 1.5,
+      "unit": "shot"
+    },
+    "blocked_open_play_box_shot": {
+      "hits": 139,
+      "per_match": 2.9,
+      "unit": "shot"
+    },
+    "aerial_clearance": {
+      "hits": 412,
+      "per_match": 8.6,
+      "unit": "clearance"
+    },
+    "goal_saving_block": {
+      "hits": 5,
+      "per_match": 0.1,
+      "unit": "block"
+    },
+    "carry_into_penalty_area": {
+      "hits": 453,
+      "per_match": 9.4,
+      "unit": "carry"
+    },
+    "carry_across_halfway": {
+      "hits": 1714,
+      "per_match": 35.7,
+      "unit": "carry"
+    },
+    "completed_keeper_throw": {
+      "hits": 412,
+      "per_match": 8.6,
+      "unit": "pass"
+    },
+    "goal_kick_beyond_halfway": {
+      "hits": 310,
+      "per_match": 6.5,
+      "unit": "pass"
+    },
+    "retained_backward_throw_in": {
+      "hits": 923,
+      "per_match": 19.2,
+      "unit": "pass"
+    },
+    "forward_interception_pass": {
+      "hits": 172,
+      "per_match": 3.6,
+      "unit": "pass"
+    },
+    "pressured_retention_backpass": {
+      "hits": 1926,
+      "per_match": 40.1,
+      "unit": "pass"
+    },
+    "ground_pass_into_penalty_area": {
+      "hits": 341,
+      "per_match": 7.1,
+      "unit": "pass"
+    },
+    "dummy_pass_retained": {
+      "hits": 40,
+      "per_match": 0.8,
+      "unit": "pass"
+    },
+    "completed_inswinging_corner": {
+      "hits": 30,
+      "per_match": 0.6,
+      "unit": "pass"
     }
   },
-  "run_at": "2026-12-16T16:45:50+00:00"
+  "run_at": "2026-12-17T23:50:01+00:00"
 }

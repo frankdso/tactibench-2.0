@@ -1,0 +1,118 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "completed_inswinging_corner",
+  "title": "Completed inswinging corner",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed corner pass marked with the Inswinging technique. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: type, technique and outcome"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/completed_inswinging_corner.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A completed corner pass marked with the Inswinging technique.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show inswinging corners that the provider records as completed passes.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find completed passes with type Corner and technique Inswinging.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed inswinging corner example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.99167,
+          "y": 0.0125
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.99167,
+          "y": 0.0125
+        },
+        "to": {
+          "x": 0.925,
+          "y": 0.4625
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN completed_inswinging_corner ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.type = 'Corner' AND e.pass.technique = 'Inswinging' AND e.pass.outcome IS NULL\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.type = 'Corner'",
+        "e.pass.technique = 'Inswinging'",
+        "e.pass.outcome IS NULL"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 30,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

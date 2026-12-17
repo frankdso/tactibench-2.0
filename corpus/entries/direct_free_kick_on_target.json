@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "direct_free_kick_on_target",
+  "title": "Direct free-kick shot on target",
+  "family": "other",
+  "definition": {
+    "text": "A shot coded as a direct free kick with outcome Goal or Saved. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Shot attributes: type and outcome"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/direct_free_kick_on_target.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the shot."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A shot coded as a direct free kick with outcome Goal or Saved.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show direct free-kick shots recorded as either a goal or a regular save.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find shots typed Free Kick whose results are Goal or Saved.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative direct free-kick shot on target example in the acting team's frame. The arrow shows the ball path.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.78333,
+          "y": 0.45
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.78333,
+          "y": 0.45
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.5
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN direct_free_kick_on_target ON match M FOR team US:\n  e : event(type = Shot, team = US)\n      WHERE e.shot.type = 'Free Kick' AND e.shot.outcome IN ['Goal', 'Saved']\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.shot.type = 'Free Kick'",
+        "e.shot.outcome IN ['Goal', 'Saved']"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification. This deliberately counts the exact Goal and Saved categories. Saved To Post and Saved Off T are excluded.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 8,
+      "unit": "shot",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

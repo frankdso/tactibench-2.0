@@ -20,7 +20,7 @@ def test_index_lists_endpoints():
 
 def test_entries_and_filters():
     status, body = get("/api/entries")
-    assert status == 200 and body["count"] == 60
+    assert status == 200 and body["count"] == 75
     _, tier_a = get("/api/entries?tier=A")
     assert tier_a["count"] == 8 and all(e["tier"] == "A" for e in tier_a["entries"])
     _, found = get("/api/entries?q=through")

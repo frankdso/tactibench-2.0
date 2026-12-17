@@ -1,0 +1,116 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "aerial_clearance",
+  "title": "Aerial clearance won",
+  "family": "other",
+  "definition": {
+    "text": "A clearance that StatsBomb marks as having been made by winning an aerial. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Clearance attributes: aerial_won"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/aerial_clearance.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the clearance."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A clearance that StatsBomb marks as having been made by winning an aerial.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Find clearances made after the clearing player wins the aerial ball, as tagged by StatsBomb.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Show Clearance events whose aerial_won field is true.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative aerial clearance won example in the acting team's frame. The arrow shows the ball path.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.09167,
+          "y": 0.5875
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.09167,
+          "y": 0.5875
+        },
+        "to": {
+          "x": 0.23333,
+          "y": 0.6875
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN aerial_clearance ON match M FOR team US:\n  e : event(type = Clearance, team = US)\n      WHERE e.clearance.aerial_won = true\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Clearance",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.clearance.aerial_won = true"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 412,
+      "unit": "clearance",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

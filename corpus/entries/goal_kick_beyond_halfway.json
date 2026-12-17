@@ -1,0 +1,124 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "goal_kick_beyond_halfway",
+  "title": "Goal kick beyond halfway",
+  "family": "other",
+  "definition": {
+    "text": "A goal-kick pass ending strictly in the opposition half, whether completed or not. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: type and end_location; pitch coordinates appendix"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/goal_kick_beyond_halfway.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "halfway_x",
+        "comparator": "gt",
+        "value": 60,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "A goal-kick pass ending strictly in the opposition half, whether completed or not.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show goal kicks that finish beyond halfway, regardless of whether the team keeps the ball.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find Goal Kick passes with an endpoint x greater than 60, for any outcome.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative goal kick beyond halfway example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.05,
+          "y": 0.55
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.05,
+          "y": 0.55
+        },
+        "to": {
+          "x": 0.575,
+          "y": 0.725
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN goal_kick_beyond_halfway ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.type = 'Goal Kick' AND e.pass.end_location.x > halfway_x\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.type = 'Goal Kick'",
+        "e.pass.end_location.x > halfway_x"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 310,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "blocked_open_play_box_shot",
+  "title": "Blocked open-play box shot",
+  "family": "other",
+  "definition": {
+    "text": "A blocked open-play shot taken from inside or on the boundary of the opposition penalty area. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Shot attributes: type and outcome; pitch coordinates appendix"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/blocked_open_play_box_shot.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the shot."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A blocked open-play shot taken from inside or on the boundary of the opposition penalty area.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Find attempts from inside or on the edge of their box that are coded Open Play and Blocked.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Show shots whose type is Open Play, whose start is in or on the opponent box, and whose outcome is Blocked.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative blocked open-play box shot example in the acting team's frame. The arrow shows the ball path.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.90833,
+          "y": 0.4
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.90833,
+          "y": 0.4
+        },
+        "to": {
+          "x": 0.94167,
+          "y": 0.45
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN blocked_open_play_box_shot ON match M FOR team US:\n  e : event(type = Shot, team = US)\n      WHERE e.shot.type = 'Open Play' AND in_opp_box(e.location) AND e.shot.outcome = 'Blocked'\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.shot.type = 'Open Play'",
+        "in_opp_box(e.location)",
+        "e.shot.outcome = 'Blocked'"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 139,
+      "unit": "shot",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

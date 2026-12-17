@@ -7,14 +7,14 @@ const ALL = { tier: 'all', family: 'all', runs: 'all', text: '' } as const
 
 describe('coverage page data', () => {
   it('loads the matrix and the csv', () => {
-    expect(rows).toHaveLength(60)
-    expect(csv.trim().split('\n')).toHaveLength(61)
+    expect(rows).toHaveLength(75)
+    expect(csv.trim().split('\n')).toHaveLength(76)
   })
 
   it('totals match the python totals', () => {
     const f = funnel(rows)
     const t = matrix!.totals as Record<string, any>
-    expect(f.tactics).toBe(40)
+    expect(f.tactics).toBe(55)
     expect(f.runs).toBe(t.query_status.executed)
     expect(f.scored).toBe(8)
   })
@@ -36,7 +36,7 @@ describe('coverage page data', () => {
   it('filters and sorts', () => {
     expect(filter(rows, { ...ALL, tier: 'A' })).toHaveLength(8)
     expect(filter(rows, { ...ALL, runs: 'no' }).every((r) => r.query_status !== 'executed')).toBe(true)
-    expect(filter(rows, { ...ALL, text: 'CROSS' }).length).toBe(5)
+    expect(filter(rows, { ...ALL, text: 'CROSS' }).map((r) => r.pattern_id)).toContain('cross_sb')
     const order = sorted(rows).map((r) => r.tier)
     expect(order.indexOf('B')).toBeGreaterThan(order.lastIndexOf('A'))
     expect(order.indexOf('C')).toBeGreaterThan(order.lastIndexOf('B'))

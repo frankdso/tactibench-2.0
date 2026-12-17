@@ -12,7 +12,7 @@ def test_release_bundles_with_matching_checksums(tmp_path, monkeypatch):
     paths = {f["path"] for f in manifest["files"]}
     assert "LICENSE" in paths and "corpus/LICENSE" in paths
     assert not any(p.startswith(("data/", "public/")) for p in paths)
-    assert manifest["counts"]["entries"] == 60
+    assert manifest["counts"]["entries"] == 75
     assert release.check(folder) == []
 
     first = manifest["files"][0]["path"]

@@ -1,0 +1,124 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "carry_across_halfway",
+  "title": "Carry across halfway",
+  "family": "spatial_run",
+  "definition": {
+    "text": "A carry starting strictly in our half and ending strictly in the opposition half. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Carry attributes: end_location; pitch coordinates appendix"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/carry_across_halfway.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the carry."
+      }
+    ],
+    "thresholds": [
+      {
+        "name": "halfway_x",
+        "comparator": "gt",
+        "value": 60,
+        "unit": "sb_units"
+      }
+    ]
+  },
+  "phrasings": [
+    {
+      "text": "A carry starting strictly in our half and ending strictly in the opposition half.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show players carrying from their own half to beyond the halfway line.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find carries whose starting x is below 60 and whose ending x is above 60.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative carry across halfway example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.45833,
+          "y": 0.5625
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "movement",
+        "from": {
+          "x": 0.45833,
+          "y": 0.5625
+        },
+        "to": {
+          "x": 0.55,
+          "y": 0.6125
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN carry_across_halfway ON match M FOR team US:\n  e : event(type = Carry, team = US)\n      WHERE e.location.x < halfway_x AND e.carry.end_location.x > halfway_x\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Carry",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.location.x < halfway_x",
+        "e.carry.end_location.x > halfway_x"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 1714,
+      "unit": "carry",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

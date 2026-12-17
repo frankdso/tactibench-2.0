@@ -25,7 +25,7 @@ def test_no_unfilled_placeholders():
 def test_numbers_agree_with_the_coverage_matrix():
     totals = coverage.build()["totals"]
     facts = dict(SECTIONS["glance"]["facts"])
-    assert facts["Entries"].startswith("60 (40 distinct tactics")
+    assert facts["Entries"].startswith("75 (55 distinct tactics")
     assert f"{totals['query_status']['executed']} run" in facts["Queries"]
     assert facts["Phrasings"].startswith(f"{totals['phrasings']},")
 

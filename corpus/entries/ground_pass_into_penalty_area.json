@@ -1,0 +1,120 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "ground_pass_into_penalty_area",
+  "title": "Completed ground pass into the penalty area",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed standard ground pass from outside the opposition box to inside or on its boundary. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: type, height, end_location and outcome; pitch coordinates appendix"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/ground_pass_into_penalty_area.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A completed standard ground pass from outside the opposition box to inside or on its boundary.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show ground passes of the standard type that reach a teammate in or on the edge of their box from outside.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find completed Ground Pass events with no special pass type, starting outside the opponent box and ending in or on it.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed ground pass into the penalty area example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.8,
+          "y": 0.3625
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.8,
+          "y": 0.3625
+        },
+        "to": {
+          "x": 0.9,
+          "y": 0.4625
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN ground_pass_into_penalty_area ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.type IS NULL AND e.pass.height = 'Ground Pass' AND e.pass.outcome IS NULL AND NOT in_opp_box(e.location) AND in_opp_box(e.pass.end_location)\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.type IS NULL",
+        "e.pass.height = 'Ground Pass'",
+        "e.pass.outcome IS NULL",
+        "NOT in_opp_box(e.location)",
+        "in_opp_box(e.pass.end_location)"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 341,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

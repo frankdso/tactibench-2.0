@@ -261,9 +261,9 @@ def build(report=None):
                 f"Tier A ({tiers['A']} entries): our rule rebuilds one of StatsBomb's labels from the raw events, "
                 "without looking at the label, and we score it with precision and recall. The rules are Python we "
                 "wrote by hand, not a compiled query, and the held-out games were only run once.",
-                f"Tier B ({tiers['B']} entries): no provider labels these. We count the event rules on the group "
+                f"Tier B ({tiers['B']} entries): we report candidate counts for these rules. The event rules run on the group "
                 f"stage ({len(events['patterns'])} rules, {events['matches']} games), and the tracking rules on three "
-                "IDSSE games. Nobody labels these, so it's a count, not a score.",
+                "IDSSE games. We use provider attributes as inputs where applicable. These counts have no independent labels.",
                 f"Tier C ({tiers['C']} entries): rival definitions of the same idea. {tier_c_runs} of them run, on "
                 f"the same {contested['matches']} games, and we compare how much they overlap (Jaccard) and agree "
                 f"(kappa); the other {tiers['C'] - tier_c_runs} still have open questions about the query. Every "

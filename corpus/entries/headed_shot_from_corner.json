@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "headed_shot_from_corner",
+  "title": "Headed shot in a corner phase",
+  "family": "other",
+  "definition": {
+    "text": "A headed shot during a phase coded From Corner, with any shot outcome. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Common attributes: play_pattern; Shot attributes: body_part"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/headed_shot_from_corner.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the shot."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A headed shot during a phase coded From Corner, with any shot outcome.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show headers at goal in phases marked From Corner, regardless of outcome.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find shots with body part Head and play pattern From Corner. The outcome is unrestricted.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative headed shot in a corner phase example in the acting team's frame. The arrow shows the ball path.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.925,
+          "y": 0.4875
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.925,
+          "y": 0.4875
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.5125
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN headed_shot_from_corner ON match M FOR team US:\n  e : event(type = Shot, team = US)\n      WHERE e.play_pattern = 'From Corner' AND e.shot.body_part = 'Head'\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Shot",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.play_pattern = 'From Corner'",
+        "e.shot.body_part = 'Head'"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 74,
+      "unit": "shot",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

@@ -1,6 +1,6 @@
 {
   "name": "TactiBench",
-  "summary": "60 entries covering 40 football tactics. Each one has a definition with its source, a few ways of saying it, a sketch and a query, and we've checked them against real matches wherever the data lets us.",
+  "summary": "75 entries covering 55 football tactics. Each one has a definition with its source, a few ways of saying it, a sketch and a query, and we've checked them against real matches wherever the data lets us.",
   "authors": [
     "Khush Golani",
     "Francis D Souza"
@@ -14,23 +14,23 @@
       "facts": [
         [
           "Entries",
-          "60 (40 distinct tactics; 32 of the entries are rival definitions of 12 ideas)"
+          "75 (55 distinct tactics; 32 of the entries are rival definitions of 12 ideas)"
         ],
         [
           "Families",
-          "other 11, passing combinations 22, pressing 9, spatial runs 9, transitions 9"
+          "other 17, passing combinations 27, pressing 10, spatial runs 11, transitions 10"
         ],
         [
           "Tiers",
-          "A 8, B 28, C 24"
+          "A 8, B 43, C 24"
         ],
         [
           "Queries",
-          "49 run on our own code, 11 still have open syntax questions"
+          "64 run on our own code, 11 still have open syntax questions"
         ],
         [
           "Phrasings",
-          "190, of which 6 are quoted from a source"
+          "235, of which 6 are quoted from a source"
         ],
         [
           "Sources",
@@ -108,7 +108,7 @@
         ]
       },
       "paragraphs": [
-        "Phrasings by style: academic 2, analyst 59, commentator 60, coach 60, the source's own words 9."
+        "Phrasings by style: academic 2, analyst 89, commentator 60, coach 75, the source's own words 9."
       ]
     },
     {
@@ -205,7 +205,7 @@
           "title": null,
           "items": [
             "Tier A (8 entries): our rule rebuilds one of StatsBomb's labels from the raw events, without looking at the label, and we score it with precision and recall. The rules are Python we wrote by hand, not a compiled query, and the held-out games were only run once.",
-            "Tier B (28 entries): no provider labels these. We count the event rules on the group stage (14 rules, 48 games), and the tracking rules on three IDSSE games. Nobody labels these, so it's a count, not a score.",
+            "Tier B (43 entries): we report candidate counts for these rules. The event rules run on the group stage (29 rules, 48 games), and the tracking rules on three IDSSE games. We use provider attributes as inputs where applicable. These counts have no independent labels.",
             "Tier C (24 entries): rival definitions of the same idea. 13 of them run, on the same 48 games, and we compare how much they overlap (Jaccard) and agree (kappa); the other 11 still have open questions about the query. Every version runs on StatsBomb events, so comparing Opta with Wyscout really compares our stand-ins for them. Neither side is scored as right."
           ]
         }
@@ -300,6 +300,30 @@
             "carry"
           ],
           [
+            "Completed backpass by a pressured player",
+            "1,926",
+            40.1,
+            "pass"
+          ],
+          [
+            "Carry across halfway",
+            "1,714",
+            35.7,
+            "carry"
+          ],
+          [
+            "Completed backward throw-in",
+            "923",
+            19.2,
+            "pass"
+          ],
+          [
+            "Carry into the penalty area",
+            "453",
+            9.4,
+            "carry"
+          ],
+          [
             "Direct long ball from the back",
             "451",
             9.4,
@@ -309,6 +333,18 @@
             "Press triggered by a back pass",
             "418",
             8.7,
+            "pass"
+          ],
+          [
+            "Aerial clearance won",
+            "412",
+            8.6,
+            "clearance"
+          ],
+          [
+            "Completed goalkeeper distribution by hand",
+            "412",
+            8.6,
             "pass"
           ],
           [
@@ -330,16 +366,34 @@
             "pass"
           ],
           [
+            "Completed ground pass into the penalty area",
+            "341",
+            7.1,
+            "pass"
+          ],
+          [
             "Successful take-on in the final third",
             "315",
             6.6,
             "dribble"
           ],
           [
+            "Goal kick beyond halfway",
+            "310",
+            6.5,
+            "pass"
+          ],
+          [
             "Foul soon after losing the ball",
             "273",
             5.7,
             "turnover"
+          ],
+          [
+            "Completed forward pass off an interception",
+            "172",
+            3.6,
+            "pass"
           ],
           [
             "Pressing the goalkeeper",
@@ -354,6 +408,12 @@
             "possession"
           ],
           [
+            "Blocked open-play box shot",
+            "139",
+            2.9,
+            "shot"
+          ],
+          [
             "Shot within 10 seconds of a regain",
             "83",
             1.7,
@@ -366,10 +426,40 @@
             "pass"
           ],
           [
+            "Headed shot in a corner phase",
+            "74",
+            1.5,
+            "shot"
+          ],
+          [
             "Short corner",
             "54",
             1.1,
             "pass"
+          ],
+          [
+            "Completed dummy pass",
+            "40",
+            0.8,
+            "pass"
+          ],
+          [
+            "Completed inswinging corner",
+            "30",
+            0.6,
+            "pass"
+          ],
+          [
+            "Direct free-kick shot on target",
+            "8",
+            0.2,
+            "shot"
+          ],
+          [
+            "On-target shot stopped by a block",
+            "5",
+            0.1,
+            "block"
           ]
         ]
       }
@@ -580,11 +670,11 @@
         {
           "title": null,
           "items": [
-            "There's no PitchQL compiler. The 49 queries that run go through Python we wrote by hand to follow each definition. That's a stand-in, not a compiler.",
+            "There's no PitchQL compiler. The 64 queries that run go through Python we wrote by hand to follow each definition. That's a stand-in, not a compiler.",
             "Tier A reads StatsBomb's events and is scored against StatsBomb's labels, so it measures how closely we follow StatsBomb, not whether either of us is right about what happened.",
             "Nobody labels the tracking rules for us, so they have counts but no precision. We can't say how often they're wrong or what they miss.",
-            "We didn't go through the 190 phrasings one by one against their definitions (6 are quoted straight from a source), so a phrasing can say a little more or less than the definition does.",
-            "36 entries use numbers we picked ourselves. They're written down, but nobody has tested whether they're the right numbers.",
+            "We didn't go through the 235 phrasings one by one against their definitions (6 are quoted straight from a source), so a phrasing can say a little more or less than the definition does.",
+            "51 entries use numbers we picked ourselves. They're written down, but nobody has tested whether they're the right numbers.",
             "We kept the knockouts and Euro 2020 out of tuning, and the code only lets each rule run on them once. We didn't keep a dated log of when each rule was frozen, though, so that part is our word for it.",
             "The three IDSSE games were picked by us, not held out. We didn't keep a log of tuning, and five of the seven IDSSE games involve Fortuna Düsseldorf.",
             "StatsBomb's 360 frames only show players who are on the TV picture, so the through-ball rules can't see anyone off screen.",

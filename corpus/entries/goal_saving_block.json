@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "goal_saving_block",
+  "title": "On-target shot stopped by a block",
+  "family": "other",
+  "definition": {
+    "text": "A block that StatsBomb marks as definitely having prevented an on-target shot. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Block attributes: save_block"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/goal_saving_block.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the block."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A block that StatsBomb marks as definitely having prevented an on-target shot.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show blocks tagged as stopping a shot that was definitely on target.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find Block events with save_block set to true.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative on-target shot stopped by a block example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.04167,
+          "y": 0.5
+        }
+      }
+    ],
+    "arrows": [],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN goal_saving_block ON match M FOR team US:\n  e : event(type = Block, team = US)\n      WHERE e.block.save_block = true\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Block",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.block.save_block = true"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 5,
+      "unit": "block",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

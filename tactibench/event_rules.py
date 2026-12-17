@@ -11,6 +11,7 @@ from math import hypot
 from .contested import in_penalty_area, possession_starts, turnovers
 from .corpus import CORPUS, ROOT
 from .detectors import by_possession, team
+from .extension_rules import RULES as EXTENSION_RULES
 from .splits import match_ids
 from .statsbomb import clock, events, name
 
@@ -270,6 +271,7 @@ RULES = {
     "long_throw_into_box": (long_throw_into_box, "pass"),
     "progressive_carry": (progressive_carry, "carry"),
     "take_on_final_third": (take_on_final_third, "dribble"),
+    **EXTENSION_RULES,
 }
 
 

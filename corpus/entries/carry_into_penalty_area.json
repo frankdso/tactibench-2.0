@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "carry_into_penalty_area",
+  "title": "Carry into the penalty area",
+  "family": "spatial_run",
+  "definition": {
+    "text": "A carry starting outside the opposition penalty area and ending inside or on its boundary. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Carry attributes: end_location; pitch coordinates appendix"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/carry_into_penalty_area.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the carry."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A carry starting outside the opposition penalty area and ending inside or on its boundary.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show carries from outside their box that finish in it or on the line.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find carries with an outside start and an endpoint in or on the opponent box.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative carry into the penalty area example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.825,
+          "y": 0.65
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "movement",
+        "from": {
+          "x": 0.825,
+          "y": 0.65
+        },
+        "to": {
+          "x": 0.9,
+          "y": 0.6625
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN carry_into_penalty_area ON match M FOR team US:\n  e : event(type = Carry, team = US)\n      WHERE NOT in_opp_box(e.location) AND in_opp_box(e.carry.end_location)\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Carry",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "NOT in_opp_box(e.location)",
+        "in_opp_box(e.carry.end_location)"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 453,
+      "unit": "carry",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

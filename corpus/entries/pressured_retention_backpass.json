@@ -1,0 +1,119 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "pressured_retention_backpass",
+  "title": "Completed backpass by a pressured player",
+  "family": "pressing",
+  "definition": {
+    "text": "A standard pass with no special pass type that is marked under pressure, is completed, and moves backward in x. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Common attributes: under_pressure; Pass attributes: type, end_location and outcome"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/pressured_retention_backpass.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A standard pass with no special pass type that is marked under pressure, is completed, and moves backward in x.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Find standard passes by a player marked under pressure that go backward and reach a teammate.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Show completed backward passes with no special type and under_pressure true on the pass itself.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed backpass by a pressured player example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.34167,
+          "y": 0.6
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.34167,
+          "y": 0.6
+        },
+        "to": {
+          "x": 0.24167,
+          "y": 0.65
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN pressured_retention_backpass ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.type IS NULL AND e.under_pressure = true AND e.pass.outcome IS NULL AND e.pass.end_location.x < e.location.x\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.type IS NULL",
+        "e.under_pressure = true",
+        "e.pass.outcome IS NULL",
+        "e.pass.end_location.x < e.location.x"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 1926,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "retained_backward_throw_in",
+  "title": "Completed backward throw-in",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed throw-in whose endpoint is closer to the taker's own goal line than its start. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: type, end_location and outcome"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/retained_backward_throw_in.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A completed throw-in whose endpoint is closer to the taker's own goal line than its start.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Find throw-ins that reach a teammate and move backward along the length of the pitch.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Show completed Throw-in passes with endpoint x below start x.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed backward throw-in example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.425,
+          "y": 0.0125
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.425,
+          "y": 0.0125
+        },
+        "to": {
+          "x": 0.36667,
+          "y": 0.1
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN retained_backward_throw_in ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.type = 'Throw-in' AND e.pass.outcome IS NULL AND e.pass.end_location.x < e.location.x\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.type = 'Throw-in'",
+        "e.pass.outcome IS NULL",
+        "e.pass.end_location.x < e.location.x"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 923,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

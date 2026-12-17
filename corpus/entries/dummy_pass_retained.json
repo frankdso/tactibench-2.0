@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "dummy_pass_retained",
+  "title": "Completed dummy pass",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed pass whose body part is coded No Touch, the provider's dummy-pass category. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: body_part No Touch and outcome"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/dummy_pass_retained.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A completed pass whose body part is coded No Touch, the provider's dummy-pass category.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Find dummies recorded as completed passes with the No Touch body-part code.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Show passes with the No Touch body part that are completed.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed dummy pass example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.6,
+          "y": 0.525
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.6,
+          "y": 0.525
+        },
+        "to": {
+          "x": 0.69167,
+          "y": 0.525
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN dummy_pass_retained ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.pass.body_part = 'No Touch' AND e.pass.outcome IS NULL\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.pass.body_part = 'No Touch'",
+        "e.pass.outcome IS NULL"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 40,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

@@ -31,13 +31,13 @@
     "gap": "what stops it being run, for entries that haven't been"
   },
   "totals": {
-    "entries": 60,
+    "entries": 75,
     "tier_by_availability": {
       "A": {
         "provider_labels": 8
       },
       "B": {
-        "events": 14,
+        "events": 29,
         "tracking": 14
       },
       "C": {
@@ -50,74 +50,114 @@
     "family_by_tier": {
       "other": {
         "A": 1,
-        "B": 6,
+        "B": 12,
         "C": 4
       },
       "passing_combination": {
         "A": 5,
-        "B": 6,
+        "B": 11,
         "C": 11
       },
       "pressing": {
         "A": 1,
-        "B": 5,
+        "B": 6,
         "C": 3
       },
       "spatial_run": {
-        "B": 7,
+        "B": 9,
         "C": 2
       },
       "transition": {
         "A": 1,
-        "B": 4,
+        "B": 5,
         "C": 4
       }
     },
     "query_status": {
-      "executed": 49,
+      "executed": 64,
       "unresolved_syntax": 11
     },
     "evaluator": {
       "contested": 13,
       "detectors": 8,
-      "event_rules": 14,
+      "event_rules": 29,
       "none": 11,
       "tracking_detectors": 14
     },
     "primitives": {
-      "event": 42,
+      "event": 57,
       "tracking": 17
     },
     "needs_360": {
-      "false": 57,
+      "false": 72,
       "true": 3
     },
     "source_kinds": {
       "academic": 20,
       "coaching": 1,
-      "internal": 36,
-      "provider_spec": 35
+      "internal": 51,
+      "provider_spec": 50
     },
     "provider_definition": {
       "false": 25,
-      "true": 35
+      "true": 50
     },
     "own_thresholds": {
       "false": 24,
-      "true": 36
+      "true": 51
     },
     "evidence": {
       "held-out scores": 8,
-      "hit counts": 28,
+      "hit counts": 43,
       "none": 11,
       "overlap with rivals": 18
     },
     "conflict_groups": 12,
     "in_a_conflict_group": 32,
-    "phrasings": 190,
+    "phrasings": 235,
     "phrasings_cited": 6
   },
   "rows": [
+    {
+      "pattern_id": "aerial_clearance",
+      "title": "Aerial clearance won",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 412,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
     {
       "pattern_id": "ball_recovery_opta",
       "title": "Ball recovery (Opta, StatsBomb Ball Recovery proxy)",
@@ -270,6 +310,126 @@
       "gap": "Is 0.3 the right cut-off, and should it be calibrated against Opta big-chance counts where both exist?"
     },
     {
+      "pattern_id": "blocked_open_play_box_shot",
+      "title": "Blocked open-play box shot",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 139,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "carry_across_halfway",
+      "title": "Carry across halfway",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 1714,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "carry_into_penalty_area",
+      "title": "Carry into the penalty area",
+      "family": "spatial_run",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 453,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
       "pattern_id": "check_to_ball",
       "title": "Front-three player comes short",
       "family": "spatial_run",
@@ -304,6 +464,86 @@
       ],
       "held_out": null,
       "hits": 273,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "completed_inswinging_corner",
+      "title": "Completed inswinging corner",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 30,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "completed_keeper_throw",
+      "title": "Completed goalkeeper distribution by hand",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 412,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
@@ -917,6 +1157,86 @@
       "gap": null
     },
     {
+      "pattern_id": "direct_free_kick_on_target",
+      "title": "Direct free-kick shot on target",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 8,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "dummy_pass_retained",
+      "title": "Completed dummy pass",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 40,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
       "pattern_id": "false_nine_drop",
       "title": "Most advanced player drops deep (false-nine style)",
       "family": "spatial_run",
@@ -1025,6 +1345,206 @@
       ],
       "held_out": null,
       "hits": 4296,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "forward_interception_pass",
+      "title": "Completed forward pass off an interception",
+      "family": "transition",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 172,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "goal_kick_beyond_halfway",
+      "title": "Goal kick beyond halfway",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 310,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "goal_saving_block",
+      "title": "On-target shot stopped by a block",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 5,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "ground_pass_into_penalty_area",
+      "title": "Completed ground pass into the penalty area",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 341,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "headed_shot_from_corner",
+      "title": "Headed shot in a corner phase",
+      "family": "other",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 74,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,
@@ -1725,6 +2245,46 @@
       "gap": "Do pressures on the goalkeeper count? StatsBomb records them, and keeper presses inflate the count."
     },
     {
+      "pattern_id": "pressured_retention_backpass",
+      "title": "Completed backpass by a pressured player",
+      "family": "pressing",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 1926,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
       "pattern_id": "progressive_carry",
       "title": "Progressive carry",
       "family": "other",
@@ -1956,6 +2516,46 @@
       ],
       "held_out": null,
       "hits": 155,
+      "overlaps_with": [],
+      "phrasings": 3,
+      "phrasings_cited": 0,
+      "gap": null
+    },
+    {
+      "pattern_id": "retained_backward_throw_in",
+      "title": "Completed backward throw-in",
+      "family": "passing_combination",
+      "conflict_group": null,
+      "tier": "B",
+      "availability": "events",
+      "source_kinds": [
+        "internal",
+        "provider_spec"
+      ],
+      "sources": [
+        "statsbomb_spec",
+        "tactibench_operational"
+      ],
+      "provider_definition": true,
+      "own_thresholds": true,
+      "primitives": [
+        "event"
+      ],
+      "needs_360": false,
+      "datasets": [
+        "statsbomb_open"
+      ],
+      "provider_flag": null,
+      "query_status": "executed",
+      "evaluator": "event_rules",
+      "evaluated_on": [
+        "dev (48 matches)"
+      ],
+      "evidence": [
+        "hit counts"
+      ],
+      "held_out": null,
+      "hits": 923,
       "overlaps_with": [],
       "phrasings": 3,
       "phrasings_cited": 0,

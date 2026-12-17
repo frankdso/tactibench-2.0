@@ -1,0 +1,118 @@
+{
+  "schema_version": "2.0",
+  "pattern_id": "completed_keeper_throw",
+  "title": "Completed goalkeeper distribution by hand",
+  "family": "passing_combination",
+  "definition": {
+    "text": "A completed pass from a player recorded as Goalkeeper, with body part coded Keeper Arm. Return each matching event once.",
+    "citations": [
+      {
+        "source_id": "statsbomb_spec",
+        "locator": "Pass attributes: body_part and outcome; common attributes: position"
+      },
+      {
+        "source_id": "tactibench_operational",
+        "locator": "corpus/entries/completed_keeper_throw.json: event selection and boundaries"
+      }
+    ],
+    "coordinate_convention": "statsbomb_120x80",
+    "participants": [
+      {
+        "name": "actor",
+        "team": "us",
+        "cardinality": "1",
+        "description": "Player who performs the pass."
+      }
+    ],
+    "thresholds": []
+  },
+  "phrasings": [
+    {
+      "text": "A completed pass from a player recorded as Goalkeeper, with body part coded Keeper Arm.",
+      "source_register": "analyst",
+      "origin": "written"
+    },
+    {
+      "text": "Show the keeper throwing the ball to a teammate successfully, using the provider's Keeper Arm code.",
+      "source_register": "coaching",
+      "origin": "written"
+    },
+    {
+      "text": "Find completed passes by Goalkeeper with body part Keeper Arm.",
+      "source_register": "analyst",
+      "origin": "written"
+    }
+  ],
+  "sketch": {
+    "caption": "Illustrative completed goalkeeper distribution by hand example in the acting team's frame.",
+    "markers": [
+      {
+        "marker_id": "actor",
+        "team": "us",
+        "participant": "actor",
+        "at": {
+          "x": 0.06667,
+          "y": 0.5
+        }
+      }
+    ],
+    "arrows": [
+      {
+        "arrow_id": "path",
+        "kind": "pass",
+        "from": {
+          "x": 0.06667,
+          "y": 0.5
+        },
+        "to": {
+          "x": 0.225,
+          "y": 0.775
+        },
+        "marker_id": "actor"
+      }
+    ],
+    "zones": []
+  },
+  "query": {
+    "pitchql": "PATTERN completed_keeper_throw ON match M FOR team US:\n  e : event(type = Pass, team = US)\n      WHERE e.position = 'Goalkeeper' AND e.pass.body_part = 'Keeper Arm' AND e.pass.outcome IS NULL\nRETURN event(e);",
+    "pitchql_version": "0.1.0",
+    "logic": {
+      "steps": [
+        {
+          "name": "e",
+          "source": "event",
+          "match": {
+            "type": "Pass",
+            "team": "us"
+          }
+        }
+      ],
+      "conditions": [
+        "e.position = 'Goalkeeper'",
+        "e.pass.body_part = 'Keeper Arm'",
+        "e.pass.outcome IS NULL"
+      ],
+      "returns": "one hit per qualifying event e"
+    },
+    "status": "executed",
+    "evaluator": "tactibench/event_rules.py (handwritten reference rule on StatsBomb events, not a PitchQL compiler)",
+    "open_questions": []
+  },
+  "evidence": {
+    "tier": "B",
+    "availability": "events",
+    "datasets": [
+      "statsbomb_open"
+    ],
+    "notes": "Project-defined selection over StatsBomb-documented fields. Event-hit counts are not independent match labels or human verification.",
+    "hits": {
+      "split": "dev",
+      "matches": 48,
+      "count": 412,
+      "unit": "pass",
+      "results_file": "results/events/dev.json"
+    }
+  },
+  "conflicts_with": [],
+  "related": []
+}

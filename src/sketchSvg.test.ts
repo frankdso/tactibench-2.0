@@ -64,7 +64,7 @@ describe('sketchToSvg', () => {
         import: 'default',
       }),
     )
-    expect(entries.length).toBe(60)
+    expect(entries.length).toBe(75)
     for (const entry of entries) {
       const sketch = { ...entry.sketch, arrows: entry.sketch.arrows ?? [], zones: entry.sketch.zones ?? [] }
       const svg = sketchToSvg(sketch, { id: entry.pattern_id, title: entry.title })
