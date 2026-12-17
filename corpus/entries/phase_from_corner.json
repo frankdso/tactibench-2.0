@@ -234,9 +234,7 @@
     },
     "status": "executed",
     "evaluator": "tactibench/detectors.py (handwritten reference rule, not a PitchQL compiler)",
-    "open_questions": [
-      "Does StatsBomb's label ever start on something other than the team's first pass or shot? The rule matches every flag on all three splits, so not here."
-    ]
+    "open_questions": []
   },
   "evidence": {
     "tier": "A",
@@ -267,7 +265,7 @@
         "results_file": "results/phase_from_corner.euro2020.json"
       }
     ],
-    "notes": "A baseline: the rule is close to reading the restart type, and it matches the flag exactly on dev, test and Euro 2020 (432, 139 and 461 possessions). It is kept to show the easy end of the range, like switch_sb. A shot taken directly from a corner is a corner-type Shot, not a Pass; the rule counts it, and dev has two such possessions. The cited phrasing is StatsBomb's broader wording; the other phrasings carry the rule."
+    "notes": "A baseline: the rule is close to reading the restart type, and it matches the flag exactly on dev, test and Euro 2020 (432, 139 and 461 possessions). It is kept to show the easy end of the range, like switch_sb. A shot taken directly from a corner is a corner-type Shot, not a Pass; the rule counts it, and dev has two such possessions. The cited phrasing is StatsBomb's broader wording; the other phrasings carry the rule. Settled: across all three splits the rule's possessions are exactly StatsBomb's 1,032 flagged ones, none extra and none missing, so in these games the label never starts on anything but the team's first pass or shot."
   },
   "conflicts_with": [],
   "related": []
